@@ -1,7 +1,7 @@
 {
-  "issue": 5,
+  "issue": 6,
   "round": 1,
-  "ts": "20261206T174121",
+  "ts": "20261206T181824",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "REJECT",
@@ -10,25 +10,25 @@
     {
       "id": 1,
       "severity": "MAJOR",
-      "description": "Post-Coventry værdi må ikke reduceres dobbelt til £158M",
+      "description": "Zirkzees metrikker skal være 4.6 xG og -3.6 delta jf. kildedata",
       "disposition": "fixed"
     },
     {
       "id": 2,
       "severity": "MAJOR",
-      "description": "Kategorier i LossWaterfall skal afspejle components.md:54-61 og summere rent til overskriftstal",
+      "description": "SquadFlopIndex kolonner skal have tydelige labels på mobil og korrekt a11y relation",
       "disposition": "fixed"
     },
     {
       "id": 3,
-      "severity": "MODERATE",
-      "description": "Sektion 06 i page.tsx viser statisk £350M i stedet for snapshot-afledt værdi",
+      "severity": "MINOR",
+      "description": ".league-table .relegation-rule td specificitet skal sikre centreret skillelinje",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "241988d",
+  "head_sha": "6287d9d",
   "next_action": "repair_round_2",
-  "branch": "feat/5-financial-abyss-audit-section",
-  "duration_s": 190,
-  "diff_loc": 387
+  "branch": "feat/6-cursed-archive-and-flop-index",
+  "duration_s": 175,
+  "diff_loc": 865
 }

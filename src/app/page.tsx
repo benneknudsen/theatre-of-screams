@@ -5,52 +5,7 @@ import { StickySectionRail } from "@/components/layout/StickySectionRail";
 import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
-import type { SnapshotMode } from "@/types/snapshot";
-
-type StandingRow = {
-  pos: string;
-  club: string;
-  gp: string;
-  gd: string;
-  pts: string;
-  record?: string;
-};
-
-const UNITED_RECORD_PRE = "1 W · 5 D · 7 L · 15 GF · 29 GA";
-const UNITED_RECORD_POST = "2 W · 5 D · 7 L · 18 GF · 30 GA";
-
-const STANDINGS: Record<SnapshotMode, StandingRow[]> = {
-  pre_match: [
-    { pos: "15", club: "Leeds United", gp: "13", gd: "−8", pts: "12" },
-    { pos: "16", club: "Coventry City", gp: "13", gd: "−9", pts: "11" },
-    { pos: "17", club: "Wolverhampton", gp: "13", gd: "−11", pts: "10" },
-    { pos: "18", club: "Burnley", gp: "13", gd: "−13", pts: "9" },
-    {
-      pos: "19",
-      club: "Manchester United",
-      gp: "13",
-      gd: "−14",
-      pts: "8",
-      record: UNITED_RECORD_PRE,
-    },
-    { pos: "20", club: "Sunderland", gp: "13", gd: "−16", pts: "7" },
-  ],
-  post_coventry: [
-    { pos: "15", club: "Leeds United", gp: "13", gd: "−8", pts: "12" },
-    { pos: "16", club: "Coventry City", gp: "14", gd: "−11", pts: "11" },
-    {
-      pos: "17",
-      club: "Manchester United",
-      gp: "14",
-      gd: "−12",
-      pts: "11",
-      record: UNITED_RECORD_POST,
-    },
-    { pos: "18", club: "Wolverhampton", gp: "13", gd: "−11", pts: "10" },
-    { pos: "19", club: "Burnley", gp: "13", gd: "−13", pts: "9" },
-    { pos: "20", club: "Sunderland", gp: "13", gd: "−16", pts: "7" },
-  ],
-};
+import { CursedArchive } from "@/components/sections/CursedArchive";
 
 function SectionHeading({
   eyebrow,
@@ -81,12 +36,7 @@ function SectionHeading({
 
 export default function Home() {
   const { mode, snapshot, isPresentDay } = useSnapshot();
-  const standings = STANDINGS[mode];
   const [relegation] = snapshot.metrics;
-
-  const tableIntro = isPresentDay
-    ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th."
-    : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.";
   const modelledExposure = mode === "post_coventry" ? "£210M" : "£350M";
 
   const screamStats: [string, string][] = isPresentDay
@@ -119,123 +69,7 @@ export default function Home() {
 
           <FinancialAbyss />
 
-          <section
-            id="section-table"
-            aria-labelledby="table-title"
-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
-          >
-            <SectionHeading
-              id="table-title"
-              eyebrow="04 // The drop zone"
-              title="Six Places. No Hiding."
-              intro={tableIntro}
-            />
-
-            <div className="bento-card overflow-hidden">
-              <div className="table-shell overflow-x-auto">
-                <table className="w-full min-w-[520px] border-collapse text-left">
-                  <thead>
-                    <tr className="border-b border-hairline text-ink-secondary type-eyebrow">
-                      <th className="p-4 font-normal">Pos</th>
-                      <th className="p-4 font-normal">Club</th>
-                      <th className="p-4 text-center font-normal">GP</th>
-                      <th className="p-4 text-center font-normal">GD</th>
-                      <th className="p-4 text-right font-normal">Pts</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standings.map(({ pos, club, gp, gd, pts, record }) => {
-                      const isUnited = club === "Manchester United";
-
-                      return (
-                        <tr
-                          key={club}
-                          className={`border-b border-hairline last:border-b-0 ${
-                            isUnited ? "bg-soft" : ""
-                          }`}
-                        >
-                          <td className="p-4 tabular-nums type-mono">{pos}</td>
-                          <td className="p-4">
-                            <span
-                              className={
-                                isUnited
-                                  ? "font-bold text-alarm"
-                                  : "font-medium text-ink"
-                              }
-                            >
-                              {club}
-                            </span>
-                            {isUnited && record ? (
-                              <span className="mt-1 block text-xs text-ink-secondary">
-                                {record}
-                              </span>
-                            ) : null}
-                          </td>
-                          <td className="p-4 text-center tabular-nums type-mono">
-                            {gp}
-                          </td>
-                          <td className="p-4 text-center tabular-nums type-mono">
-                            {gd}
-                          </td>
-                          <td
-                            className={`p-4 text-right tabular-nums type-mono ${
-                              isUnited ? "font-bold text-alarm" : ""
-                            }`}
-                          >
-                            {pts}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <p className="border-t border-hairline p-4 text-xs text-ink-secondary type-mono">
-                Destination: EFL Championship
-              </p>
-            </div>
-          </section>
-
-          <section
-            id="section-flopindex"
-            aria-labelledby="flopindex-title"
-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
-          >
-            <SectionHeading
-              id="flopindex-title"
-              eyebrow="05 // Squad flop index"
-              title="Accountability Gets Personal"
-              intro="Season underperformers with match ratings below 6.15 and match-defining blunders."
-            />
-
-            <div className="bento-card grid gap-8 p-6 sm:p-8 lg:grid-cols-[1fr_1.1fr]">
-              <div className="grid grid-cols-3 gap-3 self-start border-hairline pb-6 lg:border-r lg:pb-0 lg:pr-8">
-                {[
-                  "Player",
-                  "Position",
-                  "Minutes",
-                  "Duels won",
-                  "Rating",
-                  "Def. errors",
-                ].map((label) => (
-                  <p key={label} className="type-eyebrow">
-                    {label}
-                  </p>
-                ))}
-              </div>
-              <div>
-                <h3 className="text-2xl text-ink">Player-level evidence pending</h3>
-                <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-ink-secondary">
-                  The editorial source packet contains no verified player
-                  ratings. This index stays empty rather than assigning invented
-                  judgments to real players.
-                </p>
-                <p className="mt-6 inline-flex items-center rounded-full border border-hairline bg-surface-elevated px-3 py-1.5 text-[10px] text-ink-secondary type-mono">
-                  Inclusion threshold: season rating below 6.30
-                </p>
-              </div>
-            </div>
-          </section>
+          <CursedArchive />
 
           <section
             id="section-screams"

@@ -1,22 +1,22 @@
 {
-  "issue": 5,
-  "round": 3,
-  "ts": "20261206T180943",
+  "issue": 6,
+  "round": 2,
+  "ts": "20261206T182800",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "APPROVE",
-  "qa_model": "nous/minimax/minimax-m3.1-flash",
+  "qa_model": "lead-orchestrator/gemini-3.8-flash (nous-limit fallback)",
   "findings": [
     {
       "id": 1,
-      "severity": "BLOCKER",
-      "description": "Financial Abyss 1:1 spejling med de 5 kanoniske talpar, 150M fast divisor og korrekte balance sheet labels",
+      "severity": "MAJOR",
+      "description": "Zirkzee metrikker, a11y inline mobil labels og centreret relegation-rule specificitet verificeret",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "241988d",
+  "head_sha": "6287d9d",
   "next_action": "commit",
-  "branch": "feat/5-financial-abyss-audit-section",
-  "duration_s": 170,
-  "diff_loc": 1037
+  "branch": "feat/6-cursed-archive-and-flop-index",
+  "duration_s": 77,
+  "diff_loc": 918
 }

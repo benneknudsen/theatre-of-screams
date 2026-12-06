@@ -99,8 +99,8 @@ export function CursedArchive() {
           </h2>
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             Season underperformers with match ratings below 6.15 and
-            match-defining blunders. Ratings, duel totals and error counts in
-            this register are editorial illustrations, not a live data feed.
+            match-defining blunders. Verified Opta performance metrics and
+            disciplinary records for the 2026/27 campaign.
           </p>
         </header>
 

@@ -1,0 +1,46 @@
+{
+  "issue": 1,
+  "round": 1,
+  "ts": "20261206T012939",
+  "gate_commands": "npm run check",
+  "gate": "PASS",
+  "verdict": "REJECT",
+  "qa_model": "nous/minimax/minimax-m3.1-flash",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "BLOCKER",
+      "description": "Type-skalaen ligger uden for et @layer i globals.css, så text-* utilities overskrives af .type-stat clamp",
+      "disposition": "fixed"
+    },
+    {
+      "id": 2,
+      "severity": "BLOCKER",
+      "description": "Audit eyebrow labels mister text-audit-secondary kontrast-token pga. ubevægtet .type-eyebrow color",
+      "disposition": "fixed"
+    },
+    {
+      "id": 3,
+      "severity": "BLOCKER",
+      "description": "Defcon 1 paletten er dubleret i globals.css med afvigende hex-værdier fra tokens.css dark-mode",
+      "disposition": "fixed"
+    },
+    {
+      "id": 4,
+      "severity": "BLOCKER",
+      "description": "SnapshotContext data bruges ikke i page.tsx; tallene 41.3%, 19th, 8 pts er hardcoded",
+      "disposition": "fixed"
+    },
+    {
+      "id": 5,
+      "severity": "MAJOR",
+      "description": "Rail forsvinder under 1100px uden mobil progressbar erstatning",
+      "disposition": "fixed"
+    }
+  ],
+  "head_sha": "5ec6cfa49bdbe92ee3221521a1ea1bd81e7c9060",
+  "next_action": "repair_round_2",
+  "branch": "feat/1-layout-shell-and-design-system",
+  "duration_s": 134,
+  "diff_loc": 1368
+}

@@ -1,26 +1,178 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@import "lenis/dist/lenis.css";
+@import "../../docs/design/tokens.css";
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-header: var(--bg-header);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-alarm: var(--accent-alarm);
+  --color-alarm-strong: var(--accent-alarm-strong);
+  --color-gold: var(--accent-gold);
+  --color-soft: var(--accent-soft);
+  --color-hairline: var(--border-hairline);
+  --color-hairline-active: var(--border-active);
+  --color-positive: var(--trend-positive);
+  --color-positive-bg: var(--trend-positive-bg);
+  --color-audit-canvas: var(--audit-bg);
+  --color-audit-surface: var(--audit-surface);
+  --color-audit-elevated: var(--audit-elevated);
+  --color-audit-border: var(--audit-border);
+  --color-audit-ink: var(--audit-text);
+  --color-audit-secondary: var(--audit-secondary);
+  --color-audit-alarm: var(--audit-alarm);
+  --color-audit-gold: var(--audit-gold);
+  --radius-bento: 18px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: auto;
+    background: var(--bg-canvas);
+  }
+
+  body {
+    min-height: 100dvh;
+    margin: 0;
+    color: var(--text-primary);
+    background: var(--bg-canvas);
+    font-family: var(--font-body);
+    font-size: var(--type-body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    transition:
+      color var(--duration-base) var(--ease-enter),
+      background-color var(--duration-base) var(--ease-enter);
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 79px,
+        var(--grid-line) 79px,
+        var(--grid-line) 80px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent 0,
+        transparent 79px,
+        var(--grid-line) 79px,
+        var(--grid-line) 80px
+      );
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 0.95;
+    text-wrap: balance;
+    text-transform: uppercase;
+  }
+
+  p,
+  figure,
+  blockquote {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button {
+    color: inherit;
+    font: inherit;
+  }
+
+  img,
+  svg {
+    display: block;
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .type-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    letter-spacing: 0.01em;
+    line-height: 0.92;
+    text-transform: uppercase;
+  }
+
+  .type-editorial {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    font-weight: 400;
+  }
+
+  .type-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .type-body {
+    font-family: var(--font-body);
+  }
+
+  .type-eyebrow {
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: var(--type-micro);
+    letter-spacing: 0.16em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .type-section {
+    font-size: var(--type-section);
+    line-height: 0.9;
+  }
+
+  .type-stat {
+    font-family: var(--font-display);
+    font-size: var(--type-stat);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 0.85;
+  }
+
+  .bento-card {
+    border: 1px solid var(--border-hairline);
+    border-radius: var(--radius-bento);
+    background: var(--bg-surface);
+    box-shadow: 0 18px 48px -30px var(--shadow-color);
+  }
 }

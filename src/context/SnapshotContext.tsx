@@ -1,0 +1,114 @@
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import type {
+  SnapshotContent,
+  SnapshotContextValue,
+  SnapshotMode,
+} from "@/types/snapshot";
+
+const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
+  pre_match: {
+    mode: "pre_match",
+    announcement: "Matchday 13 pre-match crisis baseline displayed.",
+    headerStatus: "Matchday 13 · 8 points · 19th place",
+    heroLead:
+      "Thirteen matches have turned an era of restoration into a survival document.",
+    metrics: [
+      {
+        id: "relegation-probability",
+        label: "Relegation probability",
+        value: "41.3%",
+      },
+      {
+        id: "final-position",
+        label: "Likeliest final position",
+        value: "18th",
+      },
+      {
+        id: "projected-points",
+        label: "Projected season total",
+        value: "39.28 pts",
+      },
+    ],
+  },
+  post_coventry: {
+    mode: "post_coventry",
+    announcement:
+      "Post-Coventry present-day scenario displayed. Manchester United are 17th with 11 points.",
+    headerStatus: "Post-Coventry · 11 points · 17th place",
+    heroLead:
+      "A simulated 2–0 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
+    metrics: [
+      {
+        id: "relegation-probability",
+        label: "Relegation probability",
+        value: "24.8%",
+        trend: {
+          direction: "down",
+          value: "-16.5%",
+          label: "Relegation odds",
+        },
+      },
+      {
+        id: "final-position",
+        label: "Current league position",
+        value: "17th",
+        trend: {
+          direction: "up",
+          value: "+2",
+          label: "Positions",
+        },
+      },
+      {
+        id: "projected-points",
+        label: "Current points",
+        value: "11 pts",
+      },
+    ],
+  },
+};
+
+const SnapshotContext = createContext<SnapshotContextValue | null>(null);
+
+export function SnapshotProvider({ children }: { children: ReactNode }) {
+  const [mode, setMode] = useState<SnapshotMode>("pre_match");
+
+  const toggleMode = useCallback(() => {
+    setMode((current) => (current === "pre_match" ? "post_coventry" : "pre_match"));
+  }, []);
+
+  const value = useMemo<SnapshotContextValue>(
+    () => ({
+      mode,
+      snapshot: SNAPSHOT_CONTENT[mode],
+      isPresentDay: mode === "post_coventry",
+      setMode,
+      toggleMode,
+    }),
+    [mode, toggleMode],
+  );
+
+  return (
+    <SnapshotContext.Provider value={value}>
+      {children}
+    </SnapshotContext.Provider>
+  );
+}
+
+export function useSnapshot(): SnapshotContextValue {
+  const context = useContext(SnapshotContext);
+
+  if (!context) {
+    throw new Error("useSnapshot must be used within a SnapshotProvider");
+  }
+
+  return context;
+}

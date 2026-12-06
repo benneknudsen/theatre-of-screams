@@ -99,7 +99,8 @@
   --audit-positive-border: rgba(110, 231, 160, 0.3);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+:root[data-theme="defcon1"] {
   color-scheme: dark;
   --bg-canvas: #111012;
   --bg-surface: #1A181C;

@@ -1,0 +1,46 @@
+{
+  "issue": 1,
+  "round": 2,
+  "ts": "20261206T013854",
+  "gate_commands": "npm run check",
+  "gate": "PASS",
+  "verdict": "APPROVE",
+  "qa_model": "nous/minimax/minimax-m3.1-flash",
+  "findings": [
+    {
+      "id": 1,
+      "severity": "BLOCKER",
+      "description": "Type-skala flyttet til @layer components",
+      "disposition": "fixed"
+    },
+    {
+      "id": 2,
+      "severity": "BLOCKER",
+      "description": "Audit eyebrow kontrast rettet",
+      "disposition": "fixed"
+    },
+    {
+      "id": 3,
+      "severity": "BLOCKER",
+      "description": "Defcon 1 palettedublet fjernet og konsolideret med tokens.css",
+      "disposition": "fixed"
+    },
+    {
+      "id": 4,
+      "severity": "BLOCKER",
+      "description": "Snapshot-tilkobling forbundet reelt i page.tsx via useSnapshot",
+      "disposition": "fixed"
+    },
+    {
+      "id": 5,
+      "severity": "MAJOR",
+      "description": "Mobil progressbar tilføjet for skærme <= 1100px",
+      "disposition": "fixed"
+    }
+  ],
+  "head_sha": "5ec6cfa49bdbe92ee3221521a1ea1bd81e7c9060",
+  "next_action": "commit",
+  "branch": "feat/1-layout-shell-and-design-system",
+  "duration_s": 165,
+  "diff_loc": 3220
+}

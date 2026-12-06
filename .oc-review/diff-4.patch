@@ -1,0 +1,805 @@
+diff --git a/.oc-review/diff-4.patch b/.oc-review/diff-4.patch
+new file mode 100644
+index 0000000..e69de29
+diff --git a/.oc-review/state-1.json b/.oc-review/state-1.json
+index a18d952..1aeca95 100644
+--- a/.oc-review/state-1.json
++++ b/.oc-review/state-1.json
+@@ -1,7 +1,7 @@
+ {
+-  "issue": 3,
++  "issue": 4,
+   "round": 1,
+-  "ts": "20261206T170648",
++  "ts": "20261206T172813",
+   "gate_commands": "npm run check",
+   "gate": "PASS",
+   "verdict": "REJECT",
+@@ -9,32 +9,14 @@
+   "findings": [
+     {
+       "id": 1,
+-      "severity": "BLOCKER",
+-      "description": "Marquee er ikke seamless ved 1920px",
+-      "disposition": "fixed"
+-    },
+-    {
+-      "id": 2,
+       "severity": "MAJOR",
+-      "description": "Ticker mangler pause ved hover/focus for WCAG 2.2.2",
+-      "disposition": "fixed"
+-    },
+-    {
+-      "id": 3,
+-      "severity": "MAJOR",
+-      "description": "Gauge geometri skal matche components.md:26 og vision.html (340x340 med 60 ticks)",
+-      "disposition": "fixed"
+-    },
+-    {
+-      "id": 4,
+-      "severity": "MINOR",
+-      "description": "Gauge caption fontstørrelse for lille på mobil",
++      "description": "Uoverensstemmelse mellem 3-1 i Radar/Transformer og forældet 2-0 i Header.tsx/page.tsx/copy",
+       "disposition": "fixed"
+     }
+   ],
+-  "head_sha": "48ac798",
++  "head_sha": "29f5a9b",
+   "next_action": "repair_round_2",
+-  "branch": "feat/3-hero-barometer-and-gauge",
+-  "duration_s": 509,
+-  "diff_loc": 590
++  "branch": "feat/4-crisis-radar-bento-grid",
++  "duration_s": 324,
++  "diff_loc": 664
+ }
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 5023115..6c39eaf 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -3,6 +3,7 @@
+ import { useSnapshot } from "@/context/SnapshotContext";
+ import { StickySectionRail } from "@/components/layout/StickySectionRail";
+ import { HeroBarometer } from "@/components/sections/HeroBarometer";
++import { CrisisRadar } from "@/components/sections/CrisisRadar";
+ import type { SnapshotMode } from "@/types/snapshot";
+ 
+ type StandingRow = {
+@@ -15,7 +16,7 @@ type StandingRow = {
+ };
+ 
+ const UNITED_RECORD_PRE = "1 W · 5 D · 7 L · 15 GF · 29 GA";
+-const UNITED_RECORD_POST = "2 W · 5 D · 7 L · 17 GF · 29 GA";
++const UNITED_RECORD_POST = "2 W · 5 D · 7 L · 18 GF · 30 GA";
+ 
+ const STANDINGS: Record<SnapshotMode, StandingRow[]> = {
+   pre_match: [
+@@ -83,44 +84,12 @@ export default function Home() {
+   const [relegation] = snapshot.metrics;
+ 
+   const tableIntro = isPresentDay
+-    ? "Matchday 14 standings · the bottom six. United's 2–0 win over Coventry lifts them to 17th."
++    ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th."
+     : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.";
+ 
+-  const clock = isPresentDay
+-    ? {
+-        caption:
+-          "Time since the last league victory. Present day · Manchester United 2–0 Coventry City.",
+-        values: ["00", "00", "00", "00"],
+-      }
+-    : {
+-        caption:
+-          "Time since the last league victory. 30 August 2026 · Manchester United 5–2 Ipswich Town.",
+-        values: ["97", "04", "12", "38"],
+-      };
+-
+-  const lastFixture = isPresentDay
+-    ? {
+-        result: "Manchester United 2–0 Coventry City",
+-        meta: "Old Trafford · Survival interrupted",
+-      }
+-    : {
+-        result: "Newcastle United 2–1 Manchester United",
+-        meta: "St. James' Park · Another defeat",
+-      };
+-
+-  const nextFixture = isPresentDay
+-    ? {
+-        result: "Next fixture to be confirmed",
+-        meta: "Premier League · Matchday 15",
+-      }
+-    : {
+-        result: "Manchester United v Coventry City",
+-        meta: "Old Trafford · No margin left",
+-      };
+-
+   const screamStats: [string, string][] = isPresentDay
+     ? [
+-        ["2–0", "Last result, at Old Trafford"],
++        ["3–1", "Last result, at Old Trafford"],
+         ["11", "Points on the board"],
+         ["10", "Goals conceded in three matches"],
+         [relegation.value, "Chance of relegation"],
+@@ -144,100 +113,7 @@ export default function Home() {
+         <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--page-gutter)]">
+           <HeroBarometer />
+ 
+-          <section
+-            id="section-radar"
+-            aria-labelledby="radar-title"
+-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
+-          >
+-            <SectionHeading
+-              id="radar-title"
+-              eyebrow="02 // Crisis radar"
+-              title="A Season In Freefall"
+-              intro="Four readings from the wreckage: time, trajectory, precedent and what comes next."
+-            />
+-
+-            <div className="grid gap-4 lg:grid-cols-12">
+-              <article className="bento-card p-6 lg:col-span-7">
+-                <p className="type-eyebrow">Clock of Despair</p>
+-                <h3 className="mt-3 text-3xl text-ink">Time Since Victory</h3>
+-                <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-ink-secondary">
+-                  {clock.caption}
+-                </p>
+-                <div className="mt-8 grid grid-cols-4 gap-2">
+-                  {clock.values.map((value, index) => {
+-                    const label = ["Days", "Hours", "Minutes", "Seconds"][
+-                      index
+-                    ];
+-
+-                    return (
+-                      <div
+-                        key={label}
+-                        className="rounded-[12px] border border-hairline bg-surface-elevated p-3"
+-                      >
+-                        <p className="type-stat text-3xl text-ink sm:text-4xl">
+-                          {value}
+-                        </p>
+-                        <p className="type-eyebrow mt-2">{label}</p>
+-                      </div>
+-                    );
+-                  })}
+-                </div>
+-              </article>
+-
+-              <article className="bento-card p-6 lg:col-span-5">
+-                <p className="type-eyebrow">The 40-Point Mountain</p>
+-                <h3 className="mt-3 text-3xl text-ink">Pace Against Survival</h3>
+-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+-                  Current output against the pace needed from the remaining 25
+-                  fixtures.
+-                </p>
+-                <dl className="mt-8 grid gap-4">
+-                  <div className="flex items-end justify-between gap-4">
+-                    <dt className="text-sm text-ink-secondary">Current pace</dt>
+-                    <dd className="type-stat text-4xl text-alarm">0.62</dd>
+-                  </div>
+-                  <div className="h-px bg-[var(--track)]" />
+-                  <div className="flex items-end justify-between gap-4">
+-                    <dt className="text-sm text-ink-secondary">Required pace</dt>
+-                    <dd className="type-stat text-4xl text-gold">1.28</dd>
+-                  </div>
+-                </dl>
+-              </article>
+-
+-              <article className="bento-card p-6 lg:col-span-4">
+-                <p className="type-eyebrow">Pochettino&apos;s record</p>
+-                <p className="type-stat mt-4 text-6xl text-alarm">10</p>
+-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+-                  Goals conceded in his first three league matches. The first
+-                  United manager to lose his opening three since 1921.
+-                </p>
+-              </article>
+-
+-              <article className="bento-card p-6 lg:col-span-8">
+-                <p className="type-eyebrow">Fixture polarity</p>
+-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+-                  <div className="rounded-[12px] border border-hairline bg-surface-elevated p-4">
+-                    <p className="type-eyebrow">Last</p>
+-                    <p className="mt-2 font-semibold text-ink">
+-                      {lastFixture.result}
+-                    </p>
+-                    <p className="mt-1 text-sm text-ink-secondary">
+-                      {lastFixture.meta}
+-                    </p>
+-                  </div>
+-                  <div className="rounded-[12px] border border-hairline bg-surface-elevated p-4">
+-                    <p className="type-eyebrow">Next</p>
+-                    <p className="mt-2 font-semibold text-ink">
+-                      {nextFixture.result}
+-                    </p>
+-                    <p className="mt-1 text-sm text-ink-secondary">
+-                      {nextFixture.meta}
+-                    </p>
+-                  </div>
+-                </div>
+-              </article>
+-            </div>
+-          </section>
++          <CrisisRadar />
+ 
+           <section
+             id="section-abyss"
+diff --git a/src/components/layout/Header.tsx b/src/components/layout/Header.tsx
+index 7b811b4..63ffdb8 100644
+--- a/src/components/layout/Header.tsx
++++ b/src/components/layout/Header.tsx
+@@ -62,7 +62,7 @@ const SNAPSHOT_OPTIONS: {
+   {
+     mode: "post_coventry",
+     fullLabel: "Post-Coventry (Present Day)",
+-    shortLabel: "2–0 COV",
++    shortLabel: "3–1 COV",
+     ariaLabel: "Show the simulated post-Coventry present day",
+   },
+ ];
+diff --git a/src/components/radar/ClockOfDespair.tsx b/src/components/radar/ClockOfDespair.tsx
+new file mode 100644
+index 0000000..3a3046d
+--- /dev/null
++++ b/src/components/radar/ClockOfDespair.tsx
+@@ -0,0 +1,147 @@
++"use client";
++
++import { useEffect, useState } from "react";
++import { useSnapshot } from "@/context/SnapshotContext";
++
++const MONTHS = [
++  "January",
++  "February",
++  "March",
++  "April",
++  "May",
++  "June",
++  "July",
++  "August",
++  "September",
++  "October",
++  "November",
++  "December",
++];
++
++const LAST_WIN_TIME = "T17:30:00Z";
++
++interface ClockUnit {
++  value: string;
++  label: string;
++}
++
++function pad(value: number) {
++  return String(value).padStart(2, "0");
++}
++
++function formatDay(iso: string) {
++  const [year, month, day] = iso.split("-").map(Number);
++
++  if (!year || !month || !day) {
++    return iso;
++  }
++
++  return `${day} ${MONTHS[month - 1]} ${year}`;
++}
++
++function ClockPills({ units }: { units: ClockUnit[] }) {
++  return (
++    <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-3">
++      {units.map((unit) => (
++        <div
++          key={unit.label}
++          className="rounded-[12px] bg-[var(--bg-surface-elevated)] px-2 py-4 text-center"
++        >
++          <p className="type-stat text-3xl text-ink tabular-nums sm:text-4xl">
++            {unit.value}
++          </p>
++          <p className="type-eyebrow mt-2">{unit.label}</p>
++        </div>
++      ))}
++    </div>
++  );
++}
++
++export function ClockOfDespair({ className }: { className?: string }) {
++  const { data, isPresentDay } = useSnapshot();
++  const [now, setNow] = useState<number | null>(null);
++
++  useEffect(() => {
++    if (isPresentDay) {
++      return;
++    }
++
++    const tick = () => setNow(Date.now());
++    const timeout = window.setTimeout(tick, 0);
++    const interval = window.setInterval(tick, 1000);
++
++    return () => {
++      window.clearTimeout(timeout);
++      window.clearInterval(interval);
++    };
++  }, [isPresentDay]);
++
++  const lastWin = data.lastWin;
++  const droughtBroken = isPresentDay || data.droughtBroken;
++
++  let units: ClockUnit[];
++
++  if (droughtBroken) {
++    units = [
++      { value: "00", label: "Days" },
++      { value: "00", label: "Hours" },
++      { value: "00", label: "Minutes" },
++      { value: "00", label: "Seconds" },
++    ];
++  } else if (now === null || !lastWin) {
++    units = [
++      { value: "—", label: "Days" },
++      { value: "—", label: "Hours" },
++      { value: "—", label: "Minutes" },
++      { value: "—", label: "Seconds" },
++    ];
++  } else {
++    const startedAt = Date.parse(`${lastWin.date}${LAST_WIN_TIME}`);
++    const totalSeconds = Math.floor(Math.max(0, now - startedAt) / 1000);
++    const days = Math.floor(totalSeconds / 86_400);
++    const hours = Math.floor((totalSeconds % 86_400) / 3_600);
++    const minutes = Math.floor((totalSeconds % 3_600) / 60);
++    const seconds = totalSeconds % 60;
++
++    units = [
++      { value: String(days), label: "Days" },
++      { value: pad(hours), label: "Hours" },
++      { value: pad(minutes), label: "Minutes" },
++      { value: pad(seconds), label: "Seconds" },
++    ];
++  }
++
++  return (
++    <article
++      className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
++    >
++      <p className="type-eyebrow">
++        {droughtBroken
++          ? "Status · Victory secured"
++          : "Time since the last league victory"}
++      </p>
++      <h3 className="mt-3 text-3xl text-ink">
++        {droughtBroken ? "Drought Broken" : "Clock of Despair"}
++      </h3>
++
++      <ClockPills units={units} />
++
++      {droughtBroken && lastWin ? (
++        <div className="mt-6 border-t border-hairline pt-4">
++          <p className="type-mono text-[0.6875rem] font-bold text-positive">
++            00 Days · Drought broken
++          </p>
++          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
++            Victory secured: Manchester United {lastWin.score} {lastWin.opponent}{" "}
++            · {lastWin.venue}
++          </p>
++        </div>
++      ) : lastWin ? (
++        <p className="mt-6 border-t border-hairline pt-4 text-sm text-ink-secondary">
++          {formatDay(lastWin.date)} · Manchester United {lastWin.score}{" "}
++          {lastWin.opponent}
++        </p>
++      ) : null}
++    </article>
++  );
++}
+diff --git a/src/components/radar/SurvivalMountain.tsx b/src/components/radar/SurvivalMountain.tsx
+new file mode 100644
+index 0000000..9c94a0b
+--- /dev/null
++++ b/src/components/radar/SurvivalMountain.tsx
+@@ -0,0 +1,181 @@
++"use client";
++
++import type { CSSProperties } from "react";
++import { useSnapshot } from "@/context/SnapshotContext";
++import { TrendBadge } from "@/components/ui/TrendBadge";
++
++const CHART_WIDTH = 560;
++const MAX_PPG = 1.5;
++const CHART_SCALE = CHART_WIDTH / MAX_PPG;
++const BASELINE_REQUIRED_PPG = 1.28;
++
++const LABEL_STYLE: CSSProperties = {
++  fill: "var(--text-secondary)",
++  fontFamily: "var(--font-mono)",
++  fontSize: 11,
++  letterSpacing: "0.04em",
++  textTransform: "uppercase",
++};
++
++const VALUE_STYLE: CSSProperties = {
++  ...LABEL_STYLE,
++  fill: "var(--text-primary)",
++  fontWeight: 700,
++  textTransform: "none",
++};
++
++const AXIS_STYLE: CSSProperties = {
++  fill: "var(--text-tertiary)",
++  fontFamily: "var(--font-mono)",
++  fontSize: 9,
++};
++
++function barStyle(ratio: number): CSSProperties {
++  return {
++    transformBox: "fill-box",
++    transformOrigin: "left center",
++    transform: `scaleX(${ratio})`,
++    transition: "transform var(--duration-base) var(--ease-enter)",
++  };
++}
++
++function formatPpg(value: number) {
++  return value.toFixed(2);
++}
++
++export function SurvivalMountain({ className }: { className?: string }) {
++  const { data, isPresentDay } = useSnapshot();
++  const {
++    currentPpg,
++    requiredPpg,
++    pointsNeeded,
++    remainingFixtures,
++    survivalTarget,
++  } = data;
++
++  const currentRatio = Math.min(1, currentPpg / MAX_PPG);
++  const requiredRatio = Math.min(1, requiredPpg / MAX_PPG);
++  const relief = Math.abs(BASELINE_REQUIRED_PPG - requiredPpg).toFixed(2);
++
++  return (
++    <article
++      className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
++    >
++      <p className="type-eyebrow">The 40-Point Mountain</p>
++      <h3 className="mt-3 text-3xl text-ink">Pace Against Survival</h3>
++      <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
++        Current output against the pace needed from the remaining{" "}
++        {remainingFixtures} fixtures.
++      </p>
++
++      {isPresentDay ? (
++        <p className="mt-4">
++          <TrendBadge
++            trend={{
++              direction: "down",
++              value: `-${relief}`,
++              label: "PPG Relief",
++            }}
++          />
++        </p>
++      ) : null}
++
++      <svg
++        viewBox={`0 0 ${CHART_WIDTH} 220`}
++        role="img"
++        aria-label={`${formatPpg(currentPpg)} current points per game versus ${formatPpg(requiredPpg)} required points per game`}
++        className="mt-6 w-full"
++      >
++        <text x="0" y="20" style={LABEL_STYLE}>
++          Current pace
++        </text>
++        <text x={CHART_WIDTH} y="20" textAnchor="end" style={VALUE_STYLE}>
++          {formatPpg(currentPpg)} PPG
++        </text>
++        <rect
++          x="0"
++          y="38"
++          width={CHART_WIDTH}
++          height="22"
++          fill="var(--track)"
++        />
++        <rect
++          x="0"
++          y="38"
++          width={CHART_WIDTH}
++          height="22"
++          fill="var(--accent-alarm)"
++          style={barStyle(currentRatio)}
++        />
++
++        <text x="0" y="108" style={LABEL_STYLE}>
++          Required pace
++        </text>
++        <text x={CHART_WIDTH} y="108" textAnchor="end" style={VALUE_STYLE}>
++          {formatPpg(requiredPpg)} PPG
++        </text>
++        <rect
++          x="0"
++          y="126"
++          width={CHART_WIDTH}
++          height="22"
++          fill="var(--track)"
++        />
++        <rect
++          x="0"
++          y="126"
++          width={CHART_WIDTH}
++          height="22"
++          fill="var(--accent-gold)"
++          style={barStyle(requiredRatio)}
++        />
++
++        <text x="0" y="184" style={AXIS_STYLE}>
++          0
++        </text>
++        <text
++          x={0.5 * CHART_SCALE}
++          y="184"
++          textAnchor="middle"
++          style={AXIS_STYLE}
++        >
++          0.5
++        </text>
++        <text
++          x={1 * CHART_SCALE}
++          y="184"
++          textAnchor="middle"
++          style={AXIS_STYLE}
++        >
++          1.0
++        </text>
++        <text
++          x={CHART_WIDTH}
++          y="184"
++          textAnchor="end"
++          style={AXIS_STYLE}
++        >
++          1.5
++        </text>
++        <text x="0" y="210" style={AXIS_STYLE}>
++          Points per game
++        </text>
++      </svg>
++
++      <div className="mt-4 flex items-end justify-between gap-4 border-t border-hairline pt-4">
++        <div>
++          <p className="type-eyebrow">Points still required</p>
++          <p className="type-stat mt-1 text-4xl text-gold tabular-nums">
++            {pointsNeeded}
++          </p>
++        </div>
++        <div className="text-right">
++          <p className="type-eyebrow">Fixtures left</p>
++          <p className="type-mono mt-1 text-sm text-ink tabular-nums">
++            {remainingFixtures} · Target {survivalTarget}
++          </p>
++        </div>
++      </div>
++    </article>
++  );
++}
+diff --git a/src/components/sections/CrisisRadar.tsx b/src/components/sections/CrisisRadar.tsx
+new file mode 100644
+index 0000000..5e81276
+--- /dev/null
++++ b/src/components/sections/CrisisRadar.tsx
+@@ -0,0 +1,208 @@
++"use client";
++
++import copy from "../../../docs/design/copy.en.json";
++import { useSnapshot } from "@/context/SnapshotContext";
++import { ClockOfDespair } from "@/components/radar/ClockOfDespair";
++import { SurvivalMountain } from "@/components/radar/SurvivalMountain";
++
++const BENCHMARK_MAX = 2;
++const ELITE_BENCHMARK = 1.8;
++const RELEGATION_BENCHMARK = 0.9;
++
++type BenchmarkTone = "alarm" | "gold" | "neutral";
++
++const BENCHMARK_FILL: Record<BenchmarkTone, string> = {
++  alarm: "var(--accent-alarm)",
++  gold: "var(--accent-gold)",
++  neutral: "var(--text-tertiary)",
++};
++
++function BenchmarkBar({
++  label,
++  value,
++  tone,
++}: {
++  label: string;
++  value: number;
++  tone: BenchmarkTone;
++}) {
++  const ratio = Math.min(1, value / BENCHMARK_MAX);
++
++  return (
++    <div>
++      <div className="flex items-baseline justify-between gap-3">
++        <span className="text-sm text-ink-secondary">{label}</span>
++        <span className="type-mono text-sm font-bold text-ink tabular-nums">
++          {value.toFixed(2)}
++        </span>
++      </div>
++      <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[var(--track)]">
++        <div
++          className="h-full origin-left rounded-full"
++          style={{
++            width: `${ratio * 100}%`,
++            background: BENCHMARK_FILL[tone],
++          }}
++        />
++      </div>
++    </div>
++  );
++}
++
++function ManagerBenchmark({ className }: { className?: string }) {
++  const { data } = useSnapshot();
++  const gap = ELITE_BENCHMARK - data.currentPpg;
++
++  return (
++    <article
++      className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
++    >
++      <p className="type-eyebrow">Manager Crisis Benchmark</p>
++      <h3 className="mt-3 text-3xl text-ink">
++        {data.currentPpg.toFixed(2)}{" "}
++        <span className="text-ink-tertiary">vs</span>{" "}
++        {ELITE_BENCHMARK.toFixed(2)}
++      </h3>
++      <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
++        Amorim&apos;s opening pace against the historical Premier League
++        benchmark curve.
++      </p>
++
++      <div className="mt-6 grid gap-4">
++        <BenchmarkBar
++          label="Amorim · current pace"
++          value={data.currentPpg}
++          tone="alarm"
++        />
++        <BenchmarkBar
++          label="PL elite benchmark"
++          value={ELITE_BENCHMARK}
++          tone="gold"
++        />
++        <BenchmarkBar
++          label="Relegation pace"
++          value={RELEGATION_BENCHMARK}
++          tone="neutral"
++        />
++      </div>
++
++      <p className="mt-auto border-t border-hairline pt-4 text-sm leading-relaxed text-ink-secondary">
++        <span className="font-bold text-alarm tabular-nums">
++          {gap.toFixed(2)} PPG
++        </span>{" "}
++        below the benchmark. The gap between survival and freefall.
++      </p>
++    </article>
++  );
++}
++
++function FixtureRow({
++  label,
++  result,
++  venue,
++  tag,
++}: {
++  label: string;
++  result: string;
++  venue: string;
++  tag: string;
++}) {
++  return (
++    <div className="grid grid-cols-[64px_1fr] gap-4 border-t border-hairline py-4">
++      <span className="type-eyebrow text-alarm">{label}</span>
++      <div>
++        <span className="block font-semibold text-ink">{result}</span>
++        <span className="mt-1 block text-sm text-ink-secondary">{venue}</span>
++        <span className="mt-1 block text-[0.625rem] text-ink-tertiary type-mono">
++          {tag}
++        </span>
++      </div>
++    </div>
++  );
++}
++
++function FixturePolarity({ className }: { className?: string }) {
++  const { data, isPresentDay } = useSnapshot();
++  const fixtures = isPresentDay
++    ? copy.snapshots.post_coventry
++    : copy.snapshots.pre_match;
++
++  const riskTone = isPresentDay
++    ? "border-[var(--accent-gold)] text-gold"
++    : "border-[var(--accent-alarm)] text-alarm";
++
++  return (
++    <article
++      className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
++    >
++      <div className="flex items-start justify-between gap-4">
++        <div>
++          <p className="type-eyebrow">Risk profile</p>
++          <h3 className="mt-3 text-3xl text-ink">Fixture Polarity</h3>
++        </div>
++        <span
++          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.625rem] font-bold whitespace-nowrap type-mono ${riskTone}`}
++        >
++          <span aria-hidden="true">●</span>
++          {isPresentDay ? "Elevated" : "Critical"}
++        </span>
++      </div>
++
++      <div className="mt-6">
++        <FixtureRow
++          label="Last"
++          result={data.lastResult}
++          venue={fixtures.lastVenue}
++          tag={fixtures.lastTag}
++        />
++        <FixtureRow
++          label="Next"
++          result={fixtures.nextResult}
++          venue={fixtures.nextVenue}
++          tag={fixtures.nextTag}
++        />
++      </div>
++    </article>
++  );
++}
++
++export function CrisisRadar() {
++  const { snapshot } = useSnapshot();
++  const watermark = snapshot.metrics[0]?.value ?? "41.3%";
++
++  return (
++    <section
++      id="section-radar"
++      aria-labelledby="radar-title"
++      className="relative scroll-mt-[var(--chrome-offset)] overflow-clip border-t border-hairline py-16 sm:py-24"
++    >
++      <span
++        aria-hidden="true"
++        className="type-display pointer-events-none absolute -top-4 -right-4 z-0 text-[min(22vw,18rem)] leading-[0.75] tracking-[-0.06em] text-[var(--watermark)] select-none"
++      >
++        {watermark}
++      </span>
++
++      <header className="relative z-[1] mb-10 max-w-3xl sm:mb-14">
++        <p className="type-eyebrow">§02 Crisis Radar</p>
++        <h2
++          id="radar-title"
++          className="type-section mt-3 text-ink [text-wrap:balance]"
++        >
++          The Mechanics of Freefall
++        </h2>
++        <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
++          Four readings from the wreckage: time, trajectory, precedent and what
++          comes next.
++        </p>
++      </header>
++
++      <div className="relative z-[1] grid gap-4 lg:grid-cols-12">
++        <ClockOfDespair className="lg:col-span-7" />
++        <SurvivalMountain className="lg:col-span-5" />
++        <ManagerBenchmark className="lg:col-span-5" />
++        <FixturePolarity className="lg:col-span-7" />
++      </div>
++    </section>
++  );
++}
+diff --git a/src/context/SnapshotContext.tsx b/src/context/SnapshotContext.tsx
+index 92cee34..ed82b23 100644
+--- a/src/context/SnapshotContext.tsx
++++ b/src/context/SnapshotContext.tsx
+@@ -48,7 +48,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
+       "Post-Coventry present-day scenario displayed. Manchester United are 17th with 11 points.",
+     headerStatus: "Post-Coventry · 11 points · 17th place",
+     heroLead:
+-      "A simulated 2–0 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
++      "A simulated 3–1 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
+     metrics: [
+       {
+         id: "relegation-probability",

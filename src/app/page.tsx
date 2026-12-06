@@ -3,6 +3,7 @@
 import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
 import { HeroBarometer } from "@/components/sections/HeroBarometer";
+import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import type { SnapshotMode } from "@/types/snapshot";
 
 type StandingRow = {
@@ -15,7 +16,7 @@ type StandingRow = {
 };
 
 const UNITED_RECORD_PRE = "1 W · 5 D · 7 L · 15 GF · 29 GA";
-const UNITED_RECORD_POST = "2 W · 5 D · 7 L · 17 GF · 29 GA";
+const UNITED_RECORD_POST = "2 W · 5 D · 7 L · 18 GF · 30 GA";
 
 const STANDINGS: Record<SnapshotMode, StandingRow[]> = {
   pre_match: [
@@ -83,44 +84,12 @@ export default function Home() {
   const [relegation] = snapshot.metrics;
 
   const tableIntro = isPresentDay
-    ? "Matchday 14 standings · the bottom six. United's 2–0 win over Coventry lifts them to 17th."
+    ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th."
     : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.";
-
-  const clock = isPresentDay
-    ? {
-        caption:
-          "Time since the last league victory. Present day · Manchester United 2–0 Coventry City.",
-        values: ["00", "00", "00", "00"],
-      }
-    : {
-        caption:
-          "Time since the last league victory. 30 August 2026 · Manchester United 5–2 Ipswich Town.",
-        values: ["97", "04", "12", "38"],
-      };
-
-  const lastFixture = isPresentDay
-    ? {
-        result: "Manchester United 2–0 Coventry City",
-        meta: "Old Trafford · Survival interrupted",
-      }
-    : {
-        result: "Newcastle United 2–1 Manchester United",
-        meta: "St. James' Park · Another defeat",
-      };
-
-  const nextFixture = isPresentDay
-    ? {
-        result: "Next fixture to be confirmed",
-        meta: "Premier League · Matchday 15",
-      }
-    : {
-        result: "Manchester United v Coventry City",
-        meta: "Old Trafford · No margin left",
-      };
 
   const screamStats: [string, string][] = isPresentDay
     ? [
-        ["2–0", "Last result, at Old Trafford"],
+        ["3–1", "Last result, at Old Trafford"],
         ["11", "Points on the board"],
         ["10", "Goals conceded in three matches"],
         [relegation.value, "Chance of relegation"],
@@ -144,100 +113,7 @@ export default function Home() {
         <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--page-gutter)]">
           <HeroBarometer />
 
-          <section
-            id="section-radar"
-            aria-labelledby="radar-title"
-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
-          >
-            <SectionHeading
-              id="radar-title"
-              eyebrow="02 // Crisis radar"
-              title="A Season In Freefall"
-              intro="Four readings from the wreckage: time, trajectory, precedent and what comes next."
-            />
-
-            <div className="grid gap-4 lg:grid-cols-12">
-              <article className="bento-card p-6 lg:col-span-7">
-                <p className="type-eyebrow">Clock of Despair</p>
-                <h3 className="mt-3 text-3xl text-ink">Time Since Victory</h3>
-                <p className="mt-3 max-w-[42ch] text-sm leading-relaxed text-ink-secondary">
-                  {clock.caption}
-                </p>
-                <div className="mt-8 grid grid-cols-4 gap-2">
-                  {clock.values.map((value, index) => {
-                    const label = ["Days", "Hours", "Minutes", "Seconds"][
-                      index
-                    ];
-
-                    return (
-                      <div
-                        key={label}
-                        className="rounded-[12px] border border-hairline bg-surface-elevated p-3"
-                      >
-                        <p className="type-stat text-3xl text-ink sm:text-4xl">
-                          {value}
-                        </p>
-                        <p className="type-eyebrow mt-2">{label}</p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </article>
-
-              <article className="bento-card p-6 lg:col-span-5">
-                <p className="type-eyebrow">The 40-Point Mountain</p>
-                <h3 className="mt-3 text-3xl text-ink">Pace Against Survival</h3>
-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  Current output against the pace needed from the remaining 25
-                  fixtures.
-                </p>
-                <dl className="mt-8 grid gap-4">
-                  <div className="flex items-end justify-between gap-4">
-                    <dt className="text-sm text-ink-secondary">Current pace</dt>
-                    <dd className="type-stat text-4xl text-alarm">0.62</dd>
-                  </div>
-                  <div className="h-px bg-[var(--track)]" />
-                  <div className="flex items-end justify-between gap-4">
-                    <dt className="text-sm text-ink-secondary">Required pace</dt>
-                    <dd className="type-stat text-4xl text-gold">1.28</dd>
-                  </div>
-                </dl>
-              </article>
-
-              <article className="bento-card p-6 lg:col-span-4">
-                <p className="type-eyebrow">Pochettino&apos;s record</p>
-                <p className="type-stat mt-4 text-6xl text-alarm">10</p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                  Goals conceded in his first three league matches. The first
-                  United manager to lose his opening three since 1921.
-                </p>
-              </article>
-
-              <article className="bento-card p-6 lg:col-span-8">
-                <p className="type-eyebrow">Fixture polarity</p>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                  <div className="rounded-[12px] border border-hairline bg-surface-elevated p-4">
-                    <p className="type-eyebrow">Last</p>
-                    <p className="mt-2 font-semibold text-ink">
-                      {lastFixture.result}
-                    </p>
-                    <p className="mt-1 text-sm text-ink-secondary">
-                      {lastFixture.meta}
-                    </p>
-                  </div>
-                  <div className="rounded-[12px] border border-hairline bg-surface-elevated p-4">
-                    <p className="type-eyebrow">Next</p>
-                    <p className="mt-2 font-semibold text-ink">
-                      {nextFixture.result}
-                    </p>
-                    <p className="mt-1 text-sm text-ink-secondary">
-                      {nextFixture.meta}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
+          <CrisisRadar />
 
           <section
             id="section-abyss"

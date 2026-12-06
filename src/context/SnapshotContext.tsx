@@ -48,7 +48,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       "Post-Coventry present-day scenario displayed. Manchester United are 17th with 11 points.",
     headerStatus: "Post-Coventry · 11 points · 17th place",
     heroLead:
-      "A simulated 2–0 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
+      "A simulated 3–1 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
     metrics: [
       {
         id: "relegation-probability",

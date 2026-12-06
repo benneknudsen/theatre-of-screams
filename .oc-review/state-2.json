@@ -1,7 +1,7 @@
 {
-  "issue": 3,
+  "issue": 4,
   "round": 2,
-  "ts": "20261206T171828",
+  "ts": "20261206T173529",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "APPROVE",
@@ -9,32 +9,14 @@
   "findings": [
     {
       "id": 1,
-      "severity": "BLOCKER",
-      "description": "Seamless marquee ved 1920px+ (6 lister, translateX(-50%))",
-      "disposition": "fixed"
-    },
-    {
-      "id": 2,
       "severity": "MAJOR",
-      "description": "WCAG 2.2.2 pause ved hover og focus-within på marquee",
-      "disposition": "fixed"
-    },
-    {
-      "id": 3,
-      "severity": "MAJOR",
-      "description": "Opta gauge cirkelgeometri 340x340 med r=143 og 60 ticks",
-      "disposition": "fixed"
-    },
-    {
-      "id": 4,
-      "severity": "MINOR",
-      "description": "Gauge caption flyttet til skalerbar HTML label",
+      "description": "Coventry 3-1 resultat og 11 point fuldt harmoniseret i hele appen",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "48ac798",
+  "head_sha": "29f5a9b",
   "next_action": "commit",
-  "branch": "feat/3-hero-barometer-and-gauge",
-  "duration_s": 190,
-  "diff_loc": 1351
+  "branch": "feat/4-crisis-radar-bento-grid",
+  "duration_s": 31,
+  "diff_loc": 1537
 }

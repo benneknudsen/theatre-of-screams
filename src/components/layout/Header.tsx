@@ -62,7 +62,7 @@ const SNAPSHOT_OPTIONS: {
   {
     mode: "post_coventry",
     fullLabel: "Post-Coventry (Present Day)",
-    shortLabel: "2–0 COV",
+    shortLabel: "3–1 COV",
     ariaLabel: "Show the simulated post-Coventry present day",
   },
 ];

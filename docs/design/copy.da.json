@@ -18,7 +18,7 @@
     "preMatch": "13. runde (før kamp)",
     "postCoventry": "Efter Coventry (i dag)",
     "preShort": "R13",
-    "postShort": "2–0 COV",
+    "postShort": "3–1 COV",
     "preAria": "Vis krisens udgangspunkt før kampen i 13. spillerunde",
     "postAria": "Vis det simulerede nuværende scenarie efter Coventry"
   },
@@ -58,7 +58,7 @@
     "post_coventry": {
       "announcement": "Det nuværende scenarie efter Coventry vises. Manchester United er på 17. pladsen med 11 point.",
       "headerStatus": "Efter Coventry · 11 point · 17. plads",
-      "heroLead": "En simuleret 2–0-sejr over Coventry City løfter United ud af nedrykningszonen og afbryder kriseforløbet.",
+      "heroLead": "En simuleret 3–1-sejr over Coventry City løfter United ud af nedrykningszonen og afbryder kriseforløbet.",
       "positionLabel": "Aktuel ligaplacering",
       "positionValue": "17. plads",
       "pointsLabel": "Aktuelt pointtal",
@@ -67,10 +67,10 @@
       "clockTitle": "Sejrstørken er brudt",
       "clockBody": "Status · Sejren er sikret",
       "clockAria": "Sejrstørken er slut, og uret er nulstillet.",
-      "clockDate": "Sejren sikret: Manchester United 2–0 Coventry City · Old Trafford",
+      "clockDate": "Sejren sikret: Manchester United 3–1 Coventry City · Old Trafford",
       "mountainBody": "Den aktuelle hastighed målt mod det, der kræves i de resterende 24 kampe.",
       "paceProjection": "Aktuelt udbytte: 11 point i 14 kampe",
-      "lastResult": "Manchester United 2–0 Coventry City",
+      "lastResult": "Manchester United 3–1 Coventry City",
       "lastVenue": "Old Trafford",
       "lastTag": "Sejrstørken er brudt",
       "nextResult": "Næste kamp er endnu ikke bekræftet",
@@ -80,7 +80,7 @@
       "financePendingTitle": "Fordelingen efter Coventry afventer",
       "financePendingBody": "Feature-oplægget oplyser −210 mio. £ i alt og en lettelse på 140 mio. £, men ingen ny fordeling på kategorier. Sammenligningen fra udgangspunktet vender tilbage, når du skifter til 13. spillerunde.",
       "tableIntro": "Stillingen efter Coventry · 14. spillerunde · de nederste seks",
-      "unitedRecord": "2 S · 5 U · 7 T · 17 SM · 29 IM",
+      "unitedRecord": "2 S · 5 U · 7 T · 18 SM · 30 IM",
       "destination": "Sikkerhedsmargin: +2 point",
       "positionTrend": "↑ +2 Placeringer",
       "oddsTrend": "↓ -16,5% Nedrykningsrisiko",
@@ -89,7 +89,7 @@
     }
   },
   "ribbonPost": [
-    "Sejrstørken er brudt: Manchester United 2–0 Coventry City",
+    "Sejrstørken er brudt: Manchester United 3–1 Coventry City",
     "United rykker 2 pladser op til 17. pladsen · 11 point",
     "Optas nedrykningsrisiko falder til 24,8%",
     "Den nødvendige overlevelses­hastighed falder til 1,20 PPK",

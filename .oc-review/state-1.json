@@ -1,7 +1,7 @@
 {
-  "issue": 3,
+  "issue": 4,
   "round": 1,
-  "ts": "20261206T170648",
+  "ts": "20261206T172813",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "REJECT",
@@ -9,32 +9,14 @@
   "findings": [
     {
       "id": 1,
-      "severity": "BLOCKER",
-      "description": "Marquee er ikke seamless ved 1920px",
-      "disposition": "fixed"
-    },
-    {
-      "id": 2,
       "severity": "MAJOR",
-      "description": "Ticker mangler pause ved hover/focus for WCAG 2.2.2",
-      "disposition": "fixed"
-    },
-    {
-      "id": 3,
-      "severity": "MAJOR",
-      "description": "Gauge geometri skal matche components.md:26 og vision.html (340x340 med 60 ticks)",
-      "disposition": "fixed"
-    },
-    {
-      "id": 4,
-      "severity": "MINOR",
-      "description": "Gauge caption fontstørrelse for lille på mobil",
+      "description": "Uoverensstemmelse mellem 3-1 i Radar/Transformer og forældet 2-0 i Header.tsx/page.tsx/copy",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "48ac798",
+  "head_sha": "29f5a9b",
   "next_action": "repair_round_2",
-  "branch": "feat/3-hero-barometer-and-gauge",
-  "duration_s": 509,
-  "diff_loc": 590
+  "branch": "feat/4-crisis-radar-bento-grid",
+  "duration_s": 324,
+  "diff_loc": 664
 }

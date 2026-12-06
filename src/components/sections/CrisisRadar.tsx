@@ -64,13 +64,13 @@ function ManagerBenchmark({ className }: { className?: string }) {
         {ELITE_BENCHMARK.toFixed(2)}
       </h3>
       <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-        Amorim&apos;s opening pace against the historical Premier League
+        Pochettino&apos;s opening pace against the historical Premier League
         benchmark curve.
       </p>
 
       <div className="mt-6 grid gap-4">
         <BenchmarkBar
-          label="Amorim · current pace"
+          label="Pochettino · current pace"
           value={data.currentPpg}
           tone="alarm"
         />

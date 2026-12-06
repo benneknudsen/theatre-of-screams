@@ -45,10 +45,10 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   post_coventry: {
     mode: "post_coventry",
     announcement:
-      "Post-Coventry present-day scenario displayed. Manchester United are 17th with 11 points.",
-    headerStatus: "Post-Coventry · 11 points · 17th place",
+      "Present-day scenario displayed. Manchester United are 17th with 11 points following the 3–1 win over Coventry City.",
+    headerStatus: "Present Day · 11 points · 17th place",
     heroLead:
-      "A simulated 3–1 win over Coventry City moves United out of the drop zone and interrupts the crisis archive.",
+      "The 3–1 victory over Coventry City lifts United out of the drop zone into 17th place and breaks the 96-day win drought.",
     metrics: [
       {
         id: "relegation-probability",
@@ -82,10 +82,10 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
 const SnapshotContext = createContext<SnapshotContextValue | null>(null);
 
 export function SnapshotProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<SnapshotMode>("pre_match");
+  const [mode, setMode] = useState<SnapshotMode>("post_coventry");
 
   const toggleMode = useCallback(() => {
-    setMode((current) => (current === "pre_match" ? "post_coventry" : "pre_match"));
+    setMode((current) => (current === "post_coventry" ? "pre_match" : "post_coventry"));
   }, []);
 
   const value = useMemo<SnapshotContextValue>(

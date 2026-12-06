@@ -54,16 +54,16 @@ const SNAPSHOT_OPTIONS: {
   ariaLabel: string;
 }[] = [
   {
-    mode: "pre_match",
-    fullLabel: "Matchday 13 (Pre-Match)",
-    shortLabel: "MD 13",
-    ariaLabel: "Show the Matchday 13 pre-match crisis baseline",
+    mode: "post_coventry",
+    fullLabel: "Present Day (Matchday 14)",
+    shortLabel: "Present Day",
+    ariaLabel: "Show the current post-Coventry standings and metrics",
   },
   {
-    mode: "post_coventry",
-    fullLabel: "Post-Coventry (Present Day)",
-    shortLabel: "3–1 COV",
-    ariaLabel: "Show the simulated post-Coventry present day",
+    mode: "pre_match",
+    fullLabel: "Before Coventry (Matchday 13)",
+    shortLabel: "Before Coventry",
+    ariaLabel: "Show the Matchday 13 pre-match crisis baseline before Coventry",
   },
 ];
 

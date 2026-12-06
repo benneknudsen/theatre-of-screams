@@ -1,42 +1,10 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
-
-const MONTHS = [
-  "January",
-  "February",
-  "March",
-  "April",
-  "May",
-  "June",
-  "July",
-  "August",
-  "September",
-  "October",
-  "November",
-  "December",
-];
-
-const LAST_WIN_TIME = "T17:30:00Z";
 
 interface ClockUnit {
   value: string;
   label: string;
-}
-
-function pad(value: number) {
-  return String(value).padStart(2, "0");
-}
-
-function formatDay(iso: string) {
-  const [year, month, day] = iso.split("-").map(Number);
-
-  if (!year || !month || !day) {
-    return iso;
-  }
-
-  return `${day} ${MONTHS[month - 1]} ${year}`;
 }
 
 function ClockPills({ units }: { units: ClockUnit[] }) {
@@ -59,89 +27,71 @@ function ClockPills({ units }: { units: ClockUnit[] }) {
 
 export function ClockOfDespair({ className }: { className?: string }) {
   const { data, isPresentDay } = useSnapshot();
-  const [now, setNow] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (isPresentDay) {
-      return;
-    }
-
-    const tick = () => setNow(Date.now());
-    const timeout = window.setTimeout(tick, 0);
-    const interval = window.setInterval(tick, 1000);
-
-    return () => {
-      window.clearTimeout(timeout);
-      window.clearInterval(interval);
-    };
-  }, [isPresentDay]);
-
-  const lastWin = data.lastWin;
   const droughtBroken = isPresentDay || data.droughtBroken;
 
-  let units: ClockUnit[];
-
-  if (droughtBroken) {
-    units = [
-      { value: "00", label: "Days" },
-      { value: "00", label: "Hours" },
-      { value: "00", label: "Minutes" },
-      { value: "00", label: "Seconds" },
-    ];
-  } else if (now === null || !lastWin) {
-    units = [
-      { value: "—", label: "Days" },
-      { value: "—", label: "Hours" },
-      { value: "—", label: "Minutes" },
-      { value: "—", label: "Seconds" },
-    ];
-  } else {
-    const startedAt = Date.parse(`${lastWin.date}${LAST_WIN_TIME}`);
-    const totalSeconds = Math.floor(Math.max(0, now - startedAt) / 1000);
-    const days = Math.floor(totalSeconds / 86_400);
-    const hours = Math.floor((totalSeconds % 86_400) / 3_600);
-    const minutes = Math.floor((totalSeconds % 3_600) / 60);
-    const seconds = totalSeconds % 60;
-
-    units = [
-      { value: String(days), label: "Days" },
-      { value: pad(hours), label: "Hours" },
-      { value: pad(minutes), label: "Minutes" },
-      { value: pad(seconds), label: "Seconds" },
-    ];
-  }
+  // In present day (post_coventry), the 96-day drought has been broken by the 3–1 win over Coventry.
+  // In the pre-match historical snapshot, the clock is frozen at Coventry kickoff (96 days, 23 hours).
+  const units: ClockUnit[] = droughtBroken
+    ? [
+        { value: "00", label: "Days" },
+        { value: "00", label: "Hours" },
+        { value: "00", label: "Minutes" },
+        { value: "00", label: "Seconds" },
+      ]
+    : [
+        { value: "96", label: "Days" },
+        { value: "23", label: "Hours" },
+        { value: "00", label: "Minutes" },
+        { value: "00", label: "Seconds" },
+      ];
 
   return (
     <article
       className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
     >
-      <p className="type-eyebrow">
-        {droughtBroken
-          ? "Status · Victory secured"
-          : "Time since the last league victory"}
-      </p>
+      <div className="flex items-center justify-between gap-3">
+        <p className="type-eyebrow">
+          {droughtBroken
+            ? "Status · Victory secured"
+            : "Status · Frozen at Coventry kickoff"}
+        </p>
+        <span
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.625rem] font-bold tracking-wider uppercase type-mono ${
+            droughtBroken
+              ? "border-positive text-positive"
+              : "border-alarm text-alarm"
+          }`}
+        >
+          <span aria-hidden="true">●</span>
+          {droughtBroken ? "Drought broken" : "Clock frozen"}
+        </span>
+      </div>
+
       <h3 className="mt-3 text-3xl text-ink">
         {droughtBroken ? "Drought Broken" : "Clock of Despair"}
       </h3>
 
       <ClockPills units={units} />
 
-      {droughtBroken && lastWin ? (
+      {droughtBroken ? (
         <div className="mt-6 border-t border-hairline pt-4">
           <p className="type-mono text-[0.6875rem] font-bold text-positive">
-            00 Days · Drought broken
+            00 Days · Sejrstørke brudt
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Victory secured: Manchester United {lastWin.score} {lastWin.opponent}{" "}
-            · {lastWin.venue}
+            Victory secured: Manchester United 3–1 Coventry City · Old Trafford · 5 December 2026.
           </p>
         </div>
-      ) : lastWin ? (
-        <p className="mt-6 border-t border-hairline pt-4 text-sm text-ink-secondary">
-          {formatDay(lastWin.date)} · Manchester United {lastWin.score}{" "}
-          {lastWin.opponent}
-        </p>
-      ) : null}
+      ) : (
+        <div className="mt-6 border-t border-hairline pt-4">
+          <p className="type-mono text-[0.6875rem] font-bold text-alarm">
+            96 Days · Frozen at kickoff
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+            Timer stopped at matchday 14 kickoff (5 Dec 2026 15:00 GMT). Previous win: 30 August 2026 (Ipswich Town 2–5 Manchester United).
+          </p>
+        </div>
+      )}
     </article>
   );
 }

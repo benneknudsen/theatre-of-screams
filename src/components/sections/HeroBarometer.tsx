@@ -331,7 +331,7 @@ export function HeroBarometer() {
           trend={positionMetric?.trend}
           note={
             isPresentDay
-              ? "Up from 19th before the simulated Coventry result."
+              ? "Up from 19th following the 3–1 win over Coventry City."
               : "Nineteenth in the table after thirteen matches."
           }
         />

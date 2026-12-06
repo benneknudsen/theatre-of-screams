@@ -9,6 +9,13 @@ import {
   type ReactNode,
 } from "react";
 import { buildSnapshotData } from "@/lib/data-transformer";
+import {
+  formatProbability,
+  meanFinishLabel,
+  preMatchSimulation,
+  presentDaySimulation,
+  probabilityDelta,
+} from "@/lib/simulation";
 import type {
   SnapshotContent,
   SnapshotContextValue,
@@ -28,17 +35,17 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "relegation-probability",
         label: "Relegation probability",
-        value: "41.3%",
+        value: formatProbability(preMatchSimulation.relegationProbability),
       },
       {
-        id: "final-position",
-        label: "Likeliest final position",
-        value: "19th",
+        id: "projected-finish",
+        label: "Mean simulated finish",
+        value: meanFinishLabel(preMatchSimulation.meanPosition),
       },
       {
         id: "projected-points",
-        label: "Projected season total",
-        value: "23.4 pts",
+        label: "Mean simulated total",
+        value: `${preMatchSimulation.expectedPoints.toFixed(1)} pts`,
       },
     ],
   },
@@ -53,22 +60,22 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "relegation-probability",
         label: "Relegation probability",
-        value: "24.8%",
+        value: formatProbability(presentDaySimulation.relegationProbability),
         trend: {
           direction: "down",
-          value: "-16.5%",
-          label: "Relegation odds",
+          value: `${Math.abs(probabilityDelta).toFixed(1)}%`,
+          label: "vs. matchday 13",
         },
       },
       {
-        id: "final-position",
+        id: "current-position",
         label: "Current league position",
         value: "19th",
       },
       {
         id: "projected-points",
-        label: "Projected season total",
-        value: "29.9 pts",
+        label: "Mean simulated total",
+        value: `${presentDaySimulation.expectedPoints.toFixed(1)} pts`,
       },
     ],
   },

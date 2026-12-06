@@ -2,17 +2,17 @@
 
 import { useEffect, useRef, useState } from "react";
 import copy from "../../../docs/design/copy.en.json";
+import {
+  preMatchSimulation,
+  presentDaySimulation,
+  probabilityDelta,
+} from "@/lib/simulation";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { TrendBadge } from "@/components/ui/TrendBadge";
 import type { TrendIndicator } from "@/types/snapshot";
 
-const BASELINE_PROBABILITY = 41.3;
-const TOTAL_FIXTURES = 38;
-
-/** Linear projection: current points-per-game carried across all 38 fixtures. */
-function paceProjection(points: number, played: number) {
-  return ((points / played) * TOTAL_FIXTURES).toFixed(1);
-}
+const BASELINE_PROBABILITY = preMatchSimulation.relegationProbability;
+const PRESENT_PROBABILITY = presentDaySimulation.relegationProbability;
 
 const GAUGE_CENTER = 170;
 const GAUGE_RADIUS = 143;
@@ -48,7 +48,11 @@ const TICKER_REPEATS = 6;
 
 function BreakingRibbon() {
   const { mode } = useSnapshot();
-  const items = mode === "post_coventry" ? copy.ribbonPost : copy.ribbon;
+  const probability =
+    mode === "post_coventry" ? PRESENT_PROBABILITY : BASELINE_PROBABILITY;
+  const items = (mode === "post_coventry" ? copy.ribbonPost : copy.ribbon).map(
+    (item) => item.replace("{{probability}}", probability.toFixed(1)),
+  );
 
   return (
     <div
@@ -88,10 +92,13 @@ function Gauge({ probability }: { probability: number }) {
       return;
     }
 
-    if (
-      previous === probability ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    // A hidden tab freezes requestAnimationFrame, which would leave the
+    // gauge showing a stale number after a snapshot switch.
+    if (previous === probability || prefersReducedMotion || document.hidden) {
       node.textContent = `${probability.toFixed(1)}%`;
       return;
     }
@@ -112,8 +119,15 @@ function Gauge({ probability }: { probability: number }) {
     };
 
     frame = requestAnimationFrame(draw);
+    // Safety net: the number must end on the real value even if frames stall.
+    const settle = window.setTimeout(() => {
+      node.textContent = `${probability.toFixed(1)}%`;
+    }, duration + 80);
 
-    return () => cancelAnimationFrame(frame);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settle);
+    };
   }, [probability]);
 
   const activeFraction = probability / 100;
@@ -254,8 +268,10 @@ function StatBento({
 
 export function HeroBarometer() {
   const { snapshot, data, isPresentDay } = useSnapshot();
-  const [relegation, positionMetric] = snapshot.metrics;
-  const probability = Number.parseFloat(relegation?.value ?? "41.3");
+  const [relegation, positionMetric, projectedMetric] = snapshot.metrics;
+  const probability = Number.parseFloat(
+    relegation?.value ?? String(BASELINE_PROBABILITY),
+  );
   const relegationTrend = relegation?.trend;
 
   const position = ordinal(data.position);
@@ -304,7 +320,7 @@ export function HeroBarometer() {
 
         <figure className="bento-card relative z-[1] mx-auto flex w-full max-w-[420px] flex-col p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3 type-eyebrow">
-            <span>Opta supercomputer</span>
+            <span>The Screams Model</span>
             <span>{isPresentDay ? "Post-Coventry" : "Matchday 13"}</span>
           </div>
 
@@ -323,7 +339,7 @@ export function HeroBarometer() {
             </div>
           ) : (
             <p className="mt-2 border-t border-hairline pt-4 text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
-              Ten thousand simulations · matchday 13 baseline
+              10,000 simulated seasons · seeded, so the number can be replayed
             </p>
           )}
         </figure>
@@ -353,9 +369,13 @@ export function HeroBarometer() {
         />
         <StatBento
           eyebrow={copy.hero.points}
-          value={paceProjection(data.points, data.played)}
+          value={projectedMetric?.value ?? `${presentDaySimulation.expectedPoints.toFixed(1)} pts`}
           tone="default"
-          note={`Linear projection of the current ${(data.points / data.played).toFixed(2)} points per game across all 38 fixtures — not the Opta model.`}
+          note={
+            isPresentDay
+              ? "Mean total across 10,000 simulated seasons from the Matchday 14 table."
+              : "Mean total across 10,000 simulated seasons from the Matchday 13 table."
+          }
         />
       </div>
     </section>

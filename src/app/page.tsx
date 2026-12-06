@@ -44,7 +44,7 @@ export default function Home() {
         ["3–1", "Last result, at Old Trafford"],
         ["11", "Points on the board after 14 matches"],
         ["7", "Goals conceded in Pochettino's last three matches"],
-        [relegation.value, "Chance of relegation"],
+        [relegation.value, "Simulated chance of relegation"],
         ["2 W · 5 D · 7 L", "Season record after 14 matches"],
         [modelledExposure, "Modelled exposure"],
       ]
@@ -52,7 +52,7 @@ export default function Home() {
         ["11", "League games without a win"],
         ["5–2", "Last three points: 30 Aug, at home to Ipswich"],
         ["10", "Goals conceded in Pochettino's first three matches"],
-        [relegation.value, "Chance of relegation"],
+        [relegation.value, "Simulated chance of relegation"],
         ["1 W · 5 D · 7 L", "Season record after 13 matches"],
         [modelledExposure, "Modelled exposure"],
       ];
@@ -116,9 +116,10 @@ export default function Home() {
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
                 Match statistics, standings and squad records are verified via
                 the official Premier League API for the 2026/27 campaign.
-                Financial contraction models and relegation probabilities are
-                based on Opta supercomputer simulations and forensic downside
-                briefs.
+                Relegation odds come from The Screams Model — an independent
+                Poisson simulation of every remaining fixture, 10,000 seasons
+                from a fixed seed, runnable from the repo. Financial figures
+                are editorial downside estimates, not audited accounts.
               </p>
               <a
                 href="#section-collapse"

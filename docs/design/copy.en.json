@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Manchester United Crisis Archive — 2026/27",
-    "description": "An editorial crisis dossier mapping Manchester United's 2026/27 relegation battle, Opta forecast, downside exposure and historical records."
+    "description": "An editorial crisis dossier mapping Manchester United's 2026/27 relegation battle, simulated survival odds, downside exposure and historical records."
   },
   "header": {
     "monogram": "MUN",
@@ -31,7 +31,7 @@
       "positionValue": "19th",
       "pointsLabel": "Projected season total",
       "pointsValue": "23.4 pts",
-      "gaugeLabel": "Circular gauge showing a 41.3 percent probability of relegation",
+      "gaugeLabel": "Circular gauge showing the simulated probability of relegation",
       "clockTitle": "Clock of Despair",
       "clockBody": "Time since the last league victory",
       "clockAria": "Elapsed time since the last league victory",
@@ -63,7 +63,7 @@
       "positionValue": "19th",
       "pointsLabel": "Current points",
       "pointsValue": "11 pts",
-      "gaugeLabel": "Circular gauge showing a 24.8 percent probability of relegation after the Coventry victory",
+      "gaugeLabel": "Circular gauge showing the simulated probability of relegation",
       "clockTitle": "Drought Broken",
       "clockBody": "Status · Victory secured",
       "clockAria": "Victory drought ended. The counter is reset to zero.",
@@ -91,7 +91,7 @@
   "ribbonPost": [
     "Drought broken: Manchester United 3–1 Coventry City",
     "Still 19th · 11 points from 14 matches",
-    "Opta relegation probability falls to 24.8%",
+    "Model relegation probability: {{probability}}%",
     "Required survival pace eases to 1.21 PPG",
     "One point behind 17th-placed Ipswich Town",
     "£140M exposure relief in mitigation scenario"
@@ -100,9 +100,9 @@
     "11 Premier League games without a win",
     "Last 3 points: 30 Aug · Man Utd 5–2 Ipswich",
     "10 goals conceded in Pochettino's first 3 matches",
-    "41.3% chance of relegation",
-    "Destination: EFL Championship",
-    "Adidas penalty clause trigger imminent"
+    "{{probability}}% chance of relegation",
+    "Four points from safety in 19th",
+    "Level on points with 20th-placed Crystal Palace"
   ],
   "nav": {
     "label": "Archive sections",
@@ -115,10 +115,10 @@
     "cursed": "Cursed Archive"
   },
   "hero": {
-    "eyebrow": "01 // The Opta supercomputer forecast",
+    "eyebrow": "01 // The Screams model forecast",
     "title": "The Unthinkable Collapse",
     "lead": "Thirteen matches have turned an era of restoration into a survival document.",
-    "simulations": "Opta // Sims: 10,000",
+    "simulations": "Poisson // Sims: 10,000",
     "probability": "Relegation probability",
     "position": "League position",
     "positionValue": "19th",
@@ -127,7 +127,7 @@
     "odds": "Pre-season odds",
     "oddsValue": "2.8%",
     "scroll": "Scroll to read the evidence",
-    "gaugeLabel": "Circular gauge showing a 41.3 percent probability of relegation"
+    "gaugeLabel": "Circular gauge showing the simulated probability of relegation"
   },
   "crisis": {
     "eyebrow": "02 // Crisis radar",

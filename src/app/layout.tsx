@@ -44,12 +44,12 @@ export const metadata: Metadata = {
   ),
   title: "The Theatre of Screams — Manchester United Crisis Archive",
   description:
-    "A forensic crisis dossier mapping Manchester United's 2026/27 relegation battle, Opta forecast, downside exposure and historical records.",
+    "A forensic crisis dossier mapping Manchester United's 2026/27 relegation battle, simulated survival odds, downside exposure and historical records.",
   keywords: [
     "Manchester United",
     "Premier League",
     "Relegation",
-    "Opta",
+    "Simulation",
     "Crisis Archive",
     "Old Trafford",
   ],
@@ -63,13 +63,13 @@ export const metadata: Metadata = {
     siteName: "The Theatre of Screams",
     title: "The Theatre of Screams — Manchester United Crisis Archive",
     description:
-      "An autopsy of Manchester United's catastrophic 2026/27 campaign — Opta relegation probabilities, debt exposure and unwanted records.",
+      "An autopsy of Manchester United's catastrophic 2026/27 campaign — simulated relegation odds, debt exposure and unwanted records.",
   },
   twitter: {
     card: "summary_large_image",
     title: "The Theatre of Screams — Manchester United Crisis Archive",
     description:
-      "An autopsy of Manchester United's catastrophic 2026/27 campaign — Opta relegation probabilities, debt exposure and unwanted records.",
+      "An autopsy of Manchester United's catastrophic 2026/27 campaign — simulated relegation odds, debt exposure and unwanted records.",
   },
   robots: {
     index: true,

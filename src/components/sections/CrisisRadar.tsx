@@ -184,7 +184,7 @@ function FixturePolarity({ className }: { className?: string }) {
 
 export function CrisisRadar() {
   const { snapshot } = useSnapshot();
-  const watermark = snapshot.metrics[0]?.value ?? "41.3%";
+  const watermark = snapshot.metrics[0]?.value ?? "—";
 
   return (
     <section

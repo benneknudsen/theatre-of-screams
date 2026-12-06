@@ -2,7 +2,7 @@
 
 /**
  * Every figure below comes from the official Premier League / Opta player
- * statistics endpoint for the 2026/27 season (comps=1&compSeasons=841):
+ * statistics endpoint for the 2026/27 season
  *   https://footballapi.pulselive.com/football/stats/player/{playerId}
  * Appearances, minutes, duels, goals, assists and cards are unedited.
  */

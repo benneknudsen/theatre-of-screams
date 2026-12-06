@@ -1,4 +1,7 @@
 import { ImageResponse } from "next/og";
+import { presentDaySimulation } from "@/lib/simulation";
+
+const SIMULATED_PROBABILITY = `${presentDaySimulation.relegationProbability.toFixed(1)}%`;
 
 export const alt = "The Theatre of Screams — Manchester United Crisis Archive";
 export const size = {
@@ -90,8 +93,8 @@ export default async function Image() {
               lineHeight: 1.4,
             }}
           >
-            An autopsy of Manchester United&apos;s catastrophic campaign — Opta
-            relegation probabilities, debt exposure and unwanted records.
+            An autopsy of Manchester United&apos;s catastrophic campaign —
+            simulated relegation odds, debt exposure and unwanted records.
           </div>
         </div>
 
@@ -112,7 +115,7 @@ export default async function Image() {
                 color: "#C7AFB5",
               }}
             >
-              Opta Relegation Risk
+              Simulated relegation risk
             </span>
             <span
               style={{
@@ -121,7 +124,7 @@ export default async function Image() {
                 color: "#DA291C",
               }}
             >
-              24.8%
+              {SIMULATED_PROBABILITY}
             </span>
           </div>
 

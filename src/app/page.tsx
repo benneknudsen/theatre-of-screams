@@ -1,9 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
-import type { SnapshotMode, TrendIndicator } from "@/types/snapshot";
+import { HeroBarometer } from "@/components/sections/HeroBarometer";
+import type { SnapshotMode } from "@/types/snapshot";
 
 type StandingRow = {
   pos: string;
@@ -50,22 +50,6 @@ const STANDINGS: Record<SnapshotMode, StandingRow[]> = {
   ],
 };
 
-function TrendBadge({ trend }: { trend: TrendIndicator }) {
-  const arrow =
-    trend.direction === "down" ? "↓" : trend.direction === "up" ? "↑" : "→";
-  const text =
-    trend.direction === "up"
-      ? `${trend.value} ${trend.label.toLowerCase()}`
-      : trend.value;
-
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--trend-positive-border)] bg-positive-bg px-2.5 py-1 text-xs font-bold whitespace-nowrap text-positive type-mono">
-      <span aria-hidden="true">{arrow}</span>
-      {text}
-    </span>
-  );
-}
-
 function SectionHeading({
   eyebrow,
   title,
@@ -93,56 +77,10 @@ function SectionHeading({
   );
 }
 
-function StatCard({
-  label,
-  value,
-  note,
-  trend,
-  tone = "default",
-}: {
-  label: string;
-  value: string;
-  note?: ReactNode;
-  trend?: TrendIndicator;
-  tone?: "default" | "alarm" | "gold";
-}) {
-  const toneClass =
-    tone === "alarm"
-      ? "text-alarm"
-      : tone === "gold"
-        ? "text-gold"
-        : "text-ink";
-
-  return (
-    <div className="bento-card flex flex-col justify-between gap-6 p-5 sm:p-6">
-      <p className="type-eyebrow">{label}</p>
-      <div>
-        <p className={`type-stat ${toneClass}`}>{value}</p>
-        {trend ? (
-          <p className="mt-3">
-            <TrendBadge trend={trend} />
-          </p>
-        ) : null}
-        {note ? (
-          <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-            {note}
-          </p>
-        ) : null}
-      </div>
-    </div>
-  );
-}
-
 export default function Home() {
   const { mode, snapshot, isPresentDay } = useSnapshot();
   const standings = STANDINGS[mode];
-  const united =
-    standings.find((row) => row.club === "Manchester United") ?? standings[0];
-  const [relegation, position, points] = snapshot.metrics;
-
-  const collapseIntro = isPresentDay
-    ? `${snapshot.heroLead} The table now records 17th, eleven points and a green trend on the survival line.`
-    : `${snapshot.heroLead} The archive begins with the number nobody at Old Trafford wanted to read.`;
+  const [relegation] = snapshot.metrics;
 
   const tableIntro = isPresentDay
     ? "Matchday 14 standings · the bottom six. United's 2–0 win over Coventry lifts them to 17th."
@@ -204,73 +142,7 @@ export default function Home() {
 
       <main className="pt-[var(--chrome-offset)] min-[1100px]:pl-[calc(var(--rail-width)+var(--space-16))]">
         <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--page-gutter)]">
-          <section
-            id="section-collapse"
-            aria-labelledby="collapse-title"
-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 first:border-t-0 sm:py-24"
-          >
-            <SectionHeading
-              id="collapse-title"
-              eyebrow="01 // The Opta supercomputer forecast"
-              title="The Unthinkable Collapse"
-              intro={collapseIntro}
-            />
-
-            <div className="grid gap-4 sm:grid-cols-3">
-              <StatCard
-                label={relegation.label}
-                value={relegation.value}
-                trend={relegation.trend}
-                tone="alarm"
-                note={
-                  isPresentDay
-                    ? "Down from 41.3% at matchday 13."
-                    : "Opta // Sims: 10,000"
-                }
-              />
-              <StatCard
-                label={position.label}
-                value={position.value}
-                trend={position.trend}
-                note={
-                  isPresentDay
-                    ? "Up from 19th before the Coventry result."
-                    : "14.6% likelihood of finishing in the bottom three."
-                }
-              />
-              <StatCard
-                label={points.label}
-                value={points.value}
-                tone="gold"
-                note={
-                  isPresentDay
-                    ? "Three points gained against Coventry City."
-                    : "A single point below the survival target."
-                }
-              />
-            </div>
-
-            <div className="bento-card mt-4 grid gap-6 p-6 sm:p-8 lg:grid-cols-[1.3fr_1fr]">
-              <p className="type-editorial max-w-[30ch] text-2xl leading-snug text-ink sm:text-3xl">
-                Football does not care for restoration projects. It keeps a
-                ledger, and the ledger is red.
-              </p>
-              <dl className="grid grid-cols-3 gap-4 border-t border-hairline pt-6 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-8">
-                <div>
-                  <dt className="type-eyebrow">Played</dt>
-                  <dd className="type-stat mt-2 text-ink">{united.gp}</dd>
-                </div>
-                <div>
-                  <dt className="type-eyebrow">Points</dt>
-                  <dd className="type-stat mt-2 text-ink">{united.pts}</dd>
-                </div>
-                <div>
-                  <dt className="type-eyebrow">Place</dt>
-                  <dd className="type-stat mt-2 text-alarm">{united.pos}th</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
+          <HeroBarometer />
 
           <section
             id="section-radar"

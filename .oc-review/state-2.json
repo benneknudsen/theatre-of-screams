@@ -1,34 +1,40 @@
 {
-  "issue": 2,
+  "issue": 3,
   "round": 2,
-  "ts": "20261206T165110",
+  "ts": "20261206T171828",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "APPROVE",
-  "qa_model": "nous/deepseek/deepseek-v4.1-flash-1017",
+  "qa_model": "nous/minimax/minimax-m3.1-flash",
   "findings": [
     {
       "id": 1,
       "severity": "BLOCKER",
-      "description": "goalsFor/goalsAgainst arithmetic opdateret til 18:30",
+      "description": "Seamless marquee ved 1920px+ (6 lister, translateX(-50%))",
       "disposition": "fixed"
     },
     {
       "id": 2,
       "severity": "MAJOR",
-      "description": "Fallback position opdateret til 17th",
+      "description": "WCAG 2.2.2 pause ved hover og focus-within på marquee",
       "disposition": "fixed"
     },
     {
       "id": 3,
+      "severity": "MAJOR",
+      "description": "Opta gauge cirkelgeometri 340x340 med r=143 og 60 ticks",
+      "disposition": "fixed"
+    },
+    {
+      "id": 4,
       "severity": "MINOR",
-      "description": "Stale 2-0 tekst opdateret til 3-1",
+      "description": "Gauge caption flyttet til skalerbar HTML label",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "b5147e6",
+  "head_sha": "48ac798",
   "next_action": "commit",
-  "branch": "feat/2-pulselive-api-and-data-layer",
-  "duration_s": 46,
-  "diff_loc": 1520
+  "branch": "feat/3-hero-barometer-and-gauge",
+  "duration_s": 190,
+  "diff_loc": 1351
 }

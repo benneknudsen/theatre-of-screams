@@ -175,4 +175,78 @@
     background: var(--bg-surface);
     box-shadow: 0 18px 48px -30px var(--shadow-color);
   }
+
+  .breaking-ribbon {
+    position: fixed;
+    inset: var(--header-height) 0 auto;
+    z-index: 99;
+    height: var(--ribbon-height);
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255, 248, 237, 0.16);
+    color: #fff8ed;
+    background: #4b0f18;
+  }
+
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    height: 100%;
+    animation: archive-crawl 52s linear infinite;
+  }
+
+  .breaking-ribbon:hover .ticker-track,
+  .breaking-ribbon:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+
+  .breaking-ribbon:focus-visible {
+    outline: 2px solid #ff8f88;
+    outline-offset: -3px;
+  }
+
+  .ticker-list {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ticker-list li {
+    display: flex;
+    flex: none;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .ticker-list li::after {
+    content: "";
+    width: 5px;
+    height: 5px;
+    margin-inline: var(--space-6);
+    border: 1px solid #ff8f88;
+    transform: rotate(45deg);
+  }
+}
+
+@keyframes archive-crawl {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track {
+    animation: none;
+  }
+
+  .breaking-ribbon {
+    overflow-x: auto;
+  }
 }

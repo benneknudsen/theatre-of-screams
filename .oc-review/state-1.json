@@ -1,34 +1,40 @@
 {
-  "issue": 2,
+  "issue": 3,
   "round": 1,
-  "ts": "20261206T164318",
+  "ts": "20261206T170648",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "REJECT",
-  "qa_model": "nous/deepseek/deepseek-v4.1-flash-1017",
+  "qa_model": "nous/minimax/minimax-m3.1-flash",
   "findings": [
     {
       "id": 1,
       "severity": "BLOCKER",
-      "description": "Post-Coventry goalsFor/goalsAgainst arithmetic matches 2-0 instead of 3-1: 15:29 + 3:1 = 18:30 (not 17:29)",
+      "description": "Marquee er ikke seamless ved 1920px",
       "disposition": "fixed"
     },
     {
       "id": 2,
       "severity": "MAJOR",
-      "description": "Fallback position hardcoded to 18 while table and copy expect 17th",
+      "description": "Ticker mangler pause ved hover/focus for WCAG 2.2.2",
       "disposition": "fixed"
     },
     {
       "id": 3,
+      "severity": "MAJOR",
+      "description": "Gauge geometri skal matche components.md:26 og vision.html (340x340 med 60 ticks)",
+      "disposition": "fixed"
+    },
+    {
+      "id": 4,
       "severity": "MINOR",
-      "description": "Stale 2-0 string in fixture fallback label and route announcement",
+      "description": "Gauge caption fontstørrelse for lille på mobil",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "b5147e6",
+  "head_sha": "48ac798",
   "next_action": "repair_round_2",
-  "branch": "feat/2-pulselive-api-and-data-layer",
-  "duration_s": 154,
-  "diff_loc": 678
+  "branch": "feat/3-hero-barometer-and-gauge",
+  "duration_s": 509,
+  "diff_loc": 590
 }

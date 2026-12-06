@@ -1,0 +1,357 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import copy from "../../../docs/design/copy.en.json";
+import { useSnapshot } from "@/context/SnapshotContext";
+import { TrendBadge } from "@/components/ui/TrendBadge";
+import type { TrendIndicator } from "@/types/snapshot";
+
+const BASELINE_PROBABILITY = 41.3;
+const PROJECTED_TOTAL = "39.28";
+
+const GAUGE_CENTER = 170;
+const GAUGE_RADIUS = 143;
+const GAUGE_INNER_RADIUS = 118;
+const TICK_COUNT = 60;
+
+const TICK_FRACTIONS = Array.from(
+  { length: TICK_COUNT },
+  (_, index) => index / TICK_COUNT,
+);
+
+function polarPoint(radius: number, fraction: number) {
+  const angle = -Math.PI / 2 + fraction * Math.PI * 2;
+
+  return {
+    x: (GAUGE_CENTER + Math.cos(angle) * radius).toFixed(2),
+    y: (GAUGE_CENTER + Math.sin(angle) * radius).toFixed(2),
+  };
+}
+
+function ordinal(value: number) {
+  const tens = value % 100;
+  const units = value % 10;
+
+  if (units === 1 && tens !== 11) return `${value}st`;
+  if (units === 2 && tens !== 12) return `${value}nd`;
+  if (units === 3 && tens !== 13) return `${value}rd`;
+
+  return `${value}th`;
+}
+
+const TICKER_REPEATS = 6;
+
+function BreakingRibbon() {
+  const { mode } = useSnapshot();
+  const items = mode === "post_coventry" ? copy.ribbonPost : copy.ribbon;
+
+  return (
+    <div
+      className="breaking-ribbon"
+      role="region"
+      tabIndex={0}
+      aria-label="Breaking archive headlines"
+    >
+      <div className="ticker-track">
+        {Array.from({ length: TICKER_REPEATS }, (_, listIndex) => (
+          <ul
+            key={listIndex}
+            className="ticker-list"
+            aria-hidden={listIndex === 0 ? undefined : "true"}
+          >
+            {items.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Gauge({ probability }: { probability: number }) {
+  const numberRef = useRef<SVGTSpanElement | null>(null);
+  const previousRef = useRef(probability);
+  const [initialProbability] = useState(() => probability);
+
+  useEffect(() => {
+    const node = numberRef.current;
+    const previous = previousRef.current;
+    previousRef.current = probability;
+
+    if (!node) {
+      return;
+    }
+
+    if (
+      previous === probability ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      node.textContent = `${probability.toFixed(1)}%`;
+      return;
+    }
+
+    let frame = 0;
+    const startedAt = performance.now();
+    const duration = 380;
+
+    const draw = (now: number) => {
+      const progress = Math.min(1, (now - startedAt) / duration);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const value = previous + (probability - previous) * eased;
+      node.textContent = `${value.toFixed(1)}%`;
+
+      if (progress < 1) {
+        frame = requestAnimationFrame(draw);
+      }
+    };
+
+    frame = requestAnimationFrame(draw);
+
+    return () => cancelAnimationFrame(frame);
+  }, [probability]);
+
+  const activeFraction = probability / 100;
+  const marker = polarPoint(GAUGE_RADIUS, activeFraction);
+
+  return (
+    <svg
+      viewBox="0 0 340 340"
+      role="img"
+      aria-label={`Relegation probability gauge showing ${probability.toFixed(1)} percent`}
+      className="gauge-svg mt-3 w-full overflow-visible"
+    >
+      <circle
+        cx={GAUGE_CENTER}
+        cy={GAUGE_CENTER}
+        r={GAUGE_RADIUS}
+        fill="none"
+        stroke="var(--track)"
+        strokeWidth={2}
+      />
+      <circle
+        cx={GAUGE_CENTER}
+        cy={GAUGE_CENTER}
+        r={GAUGE_INNER_RADIUS}
+        fill="none"
+        stroke="var(--border-hairline)"
+        strokeWidth={1}
+      />
+      <circle
+        cx={GAUGE_CENTER}
+        cy={GAUGE_CENTER}
+        r={GAUGE_RADIUS}
+        fill="none"
+        stroke="var(--accent-alarm)"
+        strokeWidth={7}
+        strokeLinecap="square"
+        pathLength={100}
+        transform={`rotate(-90 ${GAUGE_CENTER} ${GAUGE_CENTER})`}
+        style={{
+          strokeDasharray: `${probability} ${100 - probability}`,
+          transition: "stroke-dasharray var(--duration-slow) var(--ease-enter)",
+        }}
+      />
+      <g stroke="var(--text-primary)">
+        {TICK_FRACTIONS.map((fraction, index) => {
+          const major = index % 5 === 0;
+          const inner = polarPoint(major ? 154 : 158, fraction);
+          const outer = polarPoint(163, fraction);
+
+          return (
+            <line
+              key={fraction}
+              x1={inner.x}
+              y1={inner.y}
+              x2={outer.x}
+              y2={outer.y}
+              strokeWidth={major ? 1.6 : 0.8}
+              style={{
+                strokeOpacity: fraction <= activeFraction ? 0.75 : 0.18,
+                transition:
+                  "stroke-opacity var(--duration-slow) var(--ease-enter)",
+              }}
+            />
+          );
+        })}
+      </g>
+      <circle
+        cx={marker.x}
+        cy={marker.y}
+        r={5}
+        fill="var(--bg-surface)"
+        stroke="var(--accent-alarm)"
+        strokeWidth={2}
+        style={{
+          transition:
+            "cx var(--duration-slow) var(--ease-enter), cy var(--duration-slow) var(--ease-enter)",
+        }}
+      />
+      <text
+        x={GAUGE_CENTER}
+        y={166}
+        textAnchor="middle"
+        className="font-black tabular-nums"
+        style={{
+          fill: "var(--text-primary)",
+          fontFamily: "var(--font-display)",
+          fontSize: 66,
+          fontWeight: 800,
+          letterSpacing: 0,
+        }}
+      >
+        <tspan ref={numberRef}>{initialProbability.toFixed(1)}%</tspan>
+      </text>
+    </svg>
+  );
+}
+
+type StatTone = "default" | "alarm" | "gold" | "positive";
+
+const STAT_TONE_CLASS: Record<StatTone, string> = {
+  default: "text-ink",
+  alarm: "text-alarm",
+  gold: "text-gold",
+  positive: "text-positive",
+};
+
+function StatBento({
+  eyebrow,
+  value,
+  note,
+  trend,
+  tone = "default",
+}: {
+  eyebrow: string;
+  value: string;
+  note: string;
+  trend?: TrendIndicator;
+  tone?: StatTone;
+}) {
+  const toneClass = STAT_TONE_CLASS[tone];
+
+  return (
+    <article className="bento-card flex flex-col justify-between gap-6 p-5 sm:p-6">
+      <p className="type-eyebrow">{eyebrow}</p>
+      <div>
+        <p className={`type-stat text-5xl tabular-nums ${toneClass}`}>{value}</p>
+        {trend ? (
+          <p className="mt-3">
+            <TrendBadge trend={trend} />
+          </p>
+        ) : null}
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{note}</p>
+      </div>
+    </article>
+  );
+}
+
+export function HeroBarometer() {
+  const { snapshot, data, isPresentDay } = useSnapshot();
+  const [relegation, positionMetric] = snapshot.metrics;
+  const probability = Number.parseFloat(relegation?.value ?? "41.3");
+  const relegationTrend = relegation?.trend;
+
+  const position = ordinal(data.position);
+  const points = String(data.points);
+
+  return (
+    <section
+      id="section-collapse"
+      aria-labelledby="collapse-title"
+      className="relative scroll-mt-[var(--chrome-offset)] overflow-clip border-t border-hairline py-12 first:border-t-0 sm:py-16 min-[900px]:min-h-[calc(100svh-var(--chrome-offset))]"
+    >
+      <BreakingRibbon />
+
+      <span
+        aria-hidden="true"
+        className="type-display pointer-events-none absolute top-[14%] right-[-6%] z-0 text-[min(44vw,38rem)] leading-[0.75] tracking-[-0.08em] text-[var(--watermark)] select-none"
+      >
+        {data.position}
+      </span>
+
+      <div className="relative z-[1] grid gap-10 min-[900px]:grid-cols-[minmax(0,1.18fr)_minmax(300px,0.82fr)] min-[900px]:items-center">
+        <div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-y border-hairline py-3 type-eyebrow">
+            <span>{copy.hero.eyebrow}</span>
+            <span>{copy.hero.simulations}</span>
+          </div>
+
+          <h1
+            id="collapse-title"
+            className="type-display mt-7 max-w-[9ch] font-black text-[clamp(3.6rem,7.8vw,7.5rem)] tracking-[0.015em] text-ink"
+          >
+            {copy.hero.title}
+          </h1>
+
+          <p className="type-editorial mt-6 max-w-[32ch] text-[clamp(1.35rem,2.2vw,2rem)] leading-[1.3] text-ink">
+            {snapshot.heroLead}
+          </p>
+
+          <p className="mt-10 inline-flex items-center gap-3 text-ink-secondary type-eyebrow">
+            <span aria-hidden="true" className="text-lg text-alarm">
+              ↓
+            </span>
+            {copy.hero.scroll}
+          </p>
+        </div>
+
+        <figure className="bento-card relative z-[1] mx-auto flex w-full max-w-[420px] flex-col p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3 type-eyebrow">
+            <span>Opta supercomputer</span>
+            <span>{isPresentDay ? "Post-Coventry" : "Matchday 13"}</span>
+          </div>
+
+          <Gauge probability={probability} />
+
+          <p className="mt-1 text-center text-[0.6875rem] tracking-[0.08em] text-ink-secondary type-mono">
+            {copy.hero.probability}
+          </p>
+
+          {relegationTrend ? (
+            <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
+              <TrendBadge trend={relegationTrend} />
+              <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+                Down from {BASELINE_PROBABILITY.toFixed(1)}% at matchday 13
+              </p>
+            </div>
+          ) : (
+            <p className="mt-2 border-t border-hairline pt-4 text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+              Ten thousand simulations · matchday 13 baseline
+            </p>
+          )}
+        </figure>
+      </div>
+
+      <div className="relative z-[1] mt-6 grid gap-4 sm:grid-cols-3">
+        <StatBento
+          eyebrow={isPresentDay ? "Current position" : "League position"}
+          value={position}
+          tone={isPresentDay ? "default" : "alarm"}
+          trend={positionMetric?.trend}
+          note={
+            isPresentDay
+              ? "Up from 19th before the simulated Coventry result."
+              : "Nineteenth in the table after thirteen matches."
+          }
+        />
+        <StatBento
+          eyebrow="Points"
+          value={points}
+          tone="gold"
+          note={
+            isPresentDay
+              ? "Three points gained against Coventry City."
+              : "Eight points from thirteen matches."
+          }
+        />
+        <StatBento
+          eyebrow={copy.hero.points}
+          value={PROJECTED_TOTAL}
+          tone="default"
+          note="Opta season projection carried from the matchday 13 baseline."
+        />
+      </div>
+    </section>
+  );
+}

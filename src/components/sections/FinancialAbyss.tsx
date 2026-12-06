@@ -22,7 +22,9 @@ const SCENARIO_OPTIONS: { id: AbyssScenario; label: string }[] = [
 
 const BALANCE_FIGURES = [
   { value: copy.finance.debt, label: copy.finance.debtLabel },
+  { value: copy.finance.netDebt, label: copy.finance.netDebtLabel },
   { value: copy.finance.installments, label: copy.finance.installmentsLabel },
+  { value: copy.finance.contingent, label: copy.finance.contingentLabel },
 ];
 
 export function FinancialAbyss() {
@@ -179,7 +181,7 @@ export function FinancialAbyss() {
             })}
           </div>
 
-          <div className="mt-10 grid gap-8 border-t border-[var(--audit-border-strong)] pt-8 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:items-end">
+          <div className="mt-10 grid gap-8 border-t border-[var(--audit-border-strong)] pt-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_0.8fr_0.8fr] lg:items-end">
             <div>
               <p className="type-eyebrow text-[var(--audit-alarm)]">
                 Debt warning
@@ -209,6 +211,9 @@ export function FinancialAbyss() {
 
           <p className="mt-6 text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {copy.finance.exposureNote}
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
+            {copy.finance.sourceNote}
           </p>
         </div>
       </div>

@@ -27,8 +27,6 @@ const COMP_SEASON = 841;
 const TOTAL_GAMEWEEKS = 38;
 const TOTAL_TEAMS = 20;
 const RELEGATION_PLACES = 3;
-const SHRINKAGE = 6; // games of prior weight when smoothing team ratios
-
 const args = new Map(
   process.argv.slice(2).map((arg) => {
     const [key, value] = arg.replace(/^--/, "").split("=");
@@ -37,6 +35,10 @@ const args = new Map(
 );
 const RUNS = Number(args.get("runs") ?? 10_000);
 const SEED = Number(args.get("seed") ?? 20_261_206);
+// Games of prior weight when smoothing team ratios (overridable: --shrinkage=3)
+const SHRINKAGE = Number(args.get("shrinkage") ?? 6);
+// Dixon-Coles low-score correction (overridable: --rho=-0.13)
+const RHO = Number(args.get("rho") ?? -0.13);
 
 /** Snapshots the page can toggle between. */
 const SNAPSHOTS = [
@@ -249,36 +251,99 @@ function rankTable(rows) {
   });
 }
 
+/** Poisson probability mass function. */
+function poissonPmf(k, lambda) {
+  let logP = -lambda + k * Math.log(lambda);
+  for (let i = 2; i <= k; i += 1) logP -= Math.log(i);
+  return Math.exp(logP);
+}
+
+/**
+ * Dixon-Coles correction for the four low-score cells. Negative rho raises
+ * the chance of 0-0 and 1-1, which independent Poisson understates.
+ */
+function tau(homeGoals, awayGoals, lambda, mu, rho) {
+  if (homeGoals === 0 && awayGoals === 0) return 1 - lambda * mu * rho;
+  if (homeGoals === 0 && awayGoals === 1) return 1 + lambda * rho;
+  if (homeGoals === 1 && awayGoals === 0) return 1 + mu * rho;
+  if (homeGoals === 1 && awayGoals === 1) return 1 - rho;
+  return 1;
+}
+
+const MAX_GOALS = 8;
+
+/** Cumulative distribution over (home, away) scorelines for one fixture. */
+function scorelineCdf(lambda, mu, rho) {
+  const cells = [];
+  let total = 0;
+
+  for (let home = 0; home <= MAX_GOALS; home += 1) {
+    for (let away = 0; away <= MAX_GOALS; away += 1) {
+      const weight =
+        poissonPmf(home, lambda) *
+        poissonPmf(away, mu) *
+        tau(home, away, lambda, mu, rho);
+      total += weight;
+      cells.push({ home, away, cumulative: total });
+    }
+  }
+
+  // Normalise so sampling is exact even after the low-score correction.
+  return cells.map((cell) => ({ ...cell, cumulative: cell.cumulative / total }));
+}
+
+function sampleFromCdf(cdf, random) {
+  const draw = random();
+  let low = 0;
+  let high = cdf.length - 1;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (cdf[mid].cumulative < draw) low = mid + 1;
+    else high = mid;
+  }
+  return cdf[low];
+}
+
 function simulate(state, unitedId, runs, seed) {
   const random = makeRandom(seed);
   const baseline = [...state.table.values()].map((row) => ({ ...row }));
-  const marginals = state.remaining.map((fixture) => ({
-    fixture,
-    goals: expectedGoals(state, fixture),
-  }));
+  const index = new Map(baseline.map((row, position) => [row.id, position]));
+  const marginals = state.remaining.map((fixture) => {
+    const goals = expectedGoals(state, fixture);
+    return {
+      fixture,
+      homeIndex: index.get(fixture.home.id),
+      awayIndex: index.get(fixture.away.id),
+      cdf: scorelineCdf(goals.home, goals.away, RHO),
+    };
+  });
 
-  const positionCounts = new Map(); // position -> runs
+  const positionSum = new Map(); // teamId -> sum of positions
   const pointsTotal = new Map(); // teamId -> sum of points
   const relegationCounts = new Map(); // teamId -> times relegated
-  const positionSum = new Map(); // teamId -> sum of positions
-  let unitedPoints = 0;
+  const unitedPoints = [];
+  let unitedTopFlight = 0;
 
   for (let run = 0; run < runs; run += 1) {
-    const rows = baseline.map((row) => ({ ...row, goalsFor: row.goalsFor, goalsAgainst: row.goalsAgainst }));
+    const rows = baseline.map((row) => ({
+      id: row.id,
+      points: row.points,
+      goalsFor: row.goalsFor,
+      goalsAgainst: row.goalsAgainst,
+    }));
 
-    for (const { fixture, goals } of marginals) {
-      const homeScore = poisson(goals.home, random);
-      const awayScore = poisson(goals.away, random);
-      const home = rows.find((row) => row.id === fixture.home.id);
-      const away = rows.find((row) => row.id === fixture.away.id);
+    for (const { homeIndex, awayIndex, cdf } of marginals) {
+      const cell = sampleFromCdf(cdf, random);
+      const home = rows[homeIndex];
+      const away = rows[awayIndex];
 
-      home.goalsFor += homeScore;
-      home.goalsAgainst += awayScore;
-      away.goalsFor += awayScore;
-      away.goalsAgainst += homeScore;
+      home.goalsFor += cell.home;
+      home.goalsAgainst += cell.away;
+      away.goalsFor += cell.away;
+      away.goalsAgainst += cell.home;
 
-      if (homeScore > awayScore) home.points += 3;
-      else if (homeScore < awayScore) away.points += 3;
+      if (cell.home > cell.away) home.points += 3;
+      else if (cell.home < cell.away) away.points += 3;
       else {
         home.points += 1;
         away.points += 1;
@@ -286,18 +351,18 @@ function simulate(state, unitedId, runs, seed) {
     }
 
     const ranked = rankTable(rows);
-    ranked.forEach((row, index) => {
-      const position = index + 1;
-      positionSum.set(row.id, (positionSum.get(row.id) ?? 0) + position);
+    ranked.forEach((row, position) => {
+      const place = position + 1;
+      positionSum.set(row.id, (positionSum.get(row.id) ?? 0) + place);
       pointsTotal.set(row.id, (pointsTotal.get(row.id) ?? 0) + row.points);
-      if (position > TOTAL_TEAMS - RELEGATION_PLACES) {
+      if (place > TOTAL_TEAMS - RELEGATION_PLACES) {
         relegationCounts.set(row.id, (relegationCounts.get(row.id) ?? 0) + 1);
       }
     });
 
     const united = ranked.find((row) => row.id === unitedId);
-    unitedPoints += united.points;
-    positionCounts.set(united.points, (positionCounts.get(united.points) ?? 0) + 1);
+    unitedPoints.push(united.points);
+    if (united.points >= 40) unitedTopFlight += 1;
   }
 
   const unitedPosition =
@@ -305,20 +370,28 @@ function simulate(state, unitedId, runs, seed) {
 
   return {
     runs,
-    positionCounts,
     relegationCounts,
     pointsTotal,
     unitedPoints,
+    unitedTopFlight,
     unitedMeanPosition: unitedPosition / runs,
   };
 }
 
 function summarise(result, unitedId) {
   const relegated = result.relegationCounts.get(unitedId) ?? 0;
+  const points = result.unitedPoints;
+  const mean = points.reduce((sum, value) => sum + value, 0) / points.length;
+  const variance =
+    points.reduce((sum, value) => sum + (value - mean) ** 2, 0) / points.length;
 
   return {
     relegationProbability: Number(((relegated / result.runs) * 100).toFixed(1)),
-    expectedPoints: Number((result.unitedPoints / result.runs).toFixed(1)),
+    expectedPoints: Number(mean.toFixed(1)),
+    pointsStandardDeviation: Number(Math.sqrt(variance).toFixed(2)),
+    probabilityFortyPoints: Number(
+      ((result.unitedTopFlight / result.runs) * 100).toFixed(1),
+    ),
     meanPosition: Number(result.unitedMeanPosition.toFixed(2)),
   };
 }

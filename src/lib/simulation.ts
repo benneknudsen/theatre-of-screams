@@ -45,7 +45,7 @@ export function simulationFor(mode: "pre_match" | "post_coventry") {
   return simulation.snapshots[mode];
 }
 
-export const formatProbability = (value: number) => `${value.toFixed(1)}%`;
+export const formatProbability = (value: number) => `${Math.round(value)}%`;
 
 /** Ordinal label for a mean finishing position, e.g. 18.15 → "18th of 20". */
 export function meanFinishLabel(meanPosition: number) {

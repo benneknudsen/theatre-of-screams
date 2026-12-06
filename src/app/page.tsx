@@ -118,8 +118,11 @@ export default function Home() {
                 the official Premier League API for the 2026/27 campaign.
                 Relegation odds come from The Screams Model — an independent
                 Poisson simulation of every remaining fixture, 10,000 seasons
-                from a fixed seed, runnable from the repo. Financial figures
-                are editorial downside estimates, not audited accounts.
+                from a fixed seed, runnable from the repo. The estimate is
+                stable to within about six points across reasonable model
+                settings. Balance-sheet figures in the financial audit are from
+                the club&apos;s audited FY2025 accounts; the revenue contraction
+                is a modelled downside case, not club guidance.
               </p>
               <a
                 href="#section-collapse"

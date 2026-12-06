@@ -63,7 +63,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
         value: formatProbability(presentDaySimulation.relegationProbability),
         trend: {
           direction: "down",
-          value: `${Math.abs(probabilityDelta).toFixed(1)}%`,
+          value: `${Math.abs(Math.round(probabilityDelta))}%`,
           label: "vs. matchday 13",
         },
       },

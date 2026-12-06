@@ -51,7 +51,7 @@ function BreakingRibbon() {
   const probability =
     mode === "post_coventry" ? PRESENT_PROBABILITY : BASELINE_PROBABILITY;
   const items = (mode === "post_coventry" ? copy.ribbonPost : copy.ribbon).map(
-    (item) => item.replace("{{probability}}", probability.toFixed(1)),
+    (item) => item.replace("{{probability}}", String(Math.round(probability))),
   );
 
   return (
@@ -99,7 +99,7 @@ function Gauge({ probability }: { probability: number }) {
     // A hidden tab freezes requestAnimationFrame, which would leave the
     // gauge showing a stale number after a snapshot switch.
     if (previous === probability || prefersReducedMotion || document.hidden) {
-      node.textContent = `${probability.toFixed(1)}%`;
+      node.textContent = `${Math.round(probability)}%`;
       return;
     }
 
@@ -111,7 +111,7 @@ function Gauge({ probability }: { probability: number }) {
       const progress = Math.min(1, (now - startedAt) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = previous + (probability - previous) * eased;
-      node.textContent = `${value.toFixed(1)}%`;
+      node.textContent = `${Math.round(value)}%`;
 
       if (progress < 1) {
         frame = requestAnimationFrame(draw);
@@ -121,7 +121,7 @@ function Gauge({ probability }: { probability: number }) {
     frame = requestAnimationFrame(draw);
     // Safety net: the number must end on the real value even if frames stall.
     const settle = window.setTimeout(() => {
-      node.textContent = `${probability.toFixed(1)}%`;
+      node.textContent = `${Math.round(probability)}%`;
     }, duration + 80);
 
     return () => {
@@ -137,7 +137,7 @@ function Gauge({ probability }: { probability: number }) {
     <svg
       viewBox="0 0 340 340"
       role="img"
-      aria-label={`Relegation probability gauge showing ${probability.toFixed(1)} percent`}
+      aria-label={`Relegation probability gauge showing ${Math.round(probability)} percent`}
       className="gauge-svg mt-3 w-full overflow-visible"
     >
       <circle
@@ -220,7 +220,7 @@ function Gauge({ probability }: { probability: number }) {
           letterSpacing: 0,
         }}
       >
-        <tspan ref={numberRef}>{initialProbability.toFixed(1)}%</tspan>
+        <tspan ref={numberRef}>{Math.round(initialProbability)}%</tspan>
       </text>
     </svg>
   );
@@ -334,7 +334,7 @@ export function HeroBarometer() {
             <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
               <TrendBadge trend={relegationTrend} />
               <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
-                Down from {BASELINE_PROBABILITY.toFixed(1)}% at matchday 13
+                Down from {Math.round(BASELINE_PROBABILITY)}% at matchday 13
               </p>
             </div>
           ) : (

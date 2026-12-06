@@ -1,7 +1,7 @@
 {
-  "issue": 4,
-  "round": 2,
-  "ts": "20261206T173529",
+  "issue": 5,
+  "round": 3,
+  "ts": "20261206T180943",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "APPROVE",
@@ -9,14 +9,14 @@
   "findings": [
     {
       "id": 1,
-      "severity": "MAJOR",
-      "description": "Coventry 3-1 resultat og 11 point fuldt harmoniseret i hele appen",
+      "severity": "BLOCKER",
+      "description": "Financial Abyss 1:1 spejling med de 5 kanoniske talpar, 150M fast divisor og korrekte balance sheet labels",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "29f5a9b",
+  "head_sha": "241988d",
   "next_action": "commit",
-  "branch": "feat/4-crisis-radar-bento-grid",
-  "duration_s": 31,
-  "diff_loc": 1537
+  "branch": "feat/5-financial-abyss-audit-section",
+  "duration_s": 170,
+  "diff_loc": 1037
 }

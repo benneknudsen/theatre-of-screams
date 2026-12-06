@@ -1,7 +1,7 @@
 {
-  "issue": 4,
+  "issue": 5,
   "round": 1,
-  "ts": "20261206T172813",
+  "ts": "20261206T174121",
   "gate_commands": "npm run check",
   "gate": "PASS",
   "verdict": "REJECT",
@@ -10,13 +10,25 @@
     {
       "id": 1,
       "severity": "MAJOR",
-      "description": "Uoverensstemmelse mellem 3-1 i Radar/Transformer og forældet 2-0 i Header.tsx/page.tsx/copy",
+      "description": "Post-Coventry værdi må ikke reduceres dobbelt til £158M",
+      "disposition": "fixed"
+    },
+    {
+      "id": 2,
+      "severity": "MAJOR",
+      "description": "Kategorier i LossWaterfall skal afspejle components.md:54-61 og summere rent til overskriftstal",
+      "disposition": "fixed"
+    },
+    {
+      "id": 3,
+      "severity": "MODERATE",
+      "description": "Sektion 06 i page.tsx viser statisk £350M i stedet for snapshot-afledt værdi",
       "disposition": "fixed"
     }
   ],
-  "head_sha": "29f5a9b",
+  "head_sha": "241988d",
   "next_action": "repair_round_2",
-  "branch": "feat/4-crisis-radar-bento-grid",
-  "duration_s": 324,
-  "diff_loc": 664
+  "branch": "feat/5-financial-abyss-audit-section",
+  "duration_s": 190,
+  "diff_loc": 387
 }

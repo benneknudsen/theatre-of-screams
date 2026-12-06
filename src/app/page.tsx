@@ -4,6 +4,7 @@ import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
 import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
+import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import type { SnapshotMode } from "@/types/snapshot";
 
 type StandingRow = {
@@ -86,6 +87,7 @@ export default function Home() {
   const tableIntro = isPresentDay
     ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th."
     : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.";
+  const modelledExposure = mode === "post_coventry" ? "£210M" : "£350M";
 
   const screamStats: [string, string][] = isPresentDay
     ? [
@@ -94,7 +96,7 @@ export default function Home() {
         ["10", "Goals conceded in three matches"],
         [relegation.value, "Chance of relegation"],
         ["1921", "Last manager to start this badly"],
-        ["£350M", "Modelled exposure"],
+        [modelledExposure, "Modelled exposure"],
       ]
     : [
         ["11", "League games without a win"],
@@ -102,7 +104,7 @@ export default function Home() {
         ["10", "Goals conceded in three matches"],
         [relegation.value, "Chance of relegation"],
         ["1921", "Last manager to start this badly"],
-        ["£350M", "Modelled exposure"],
+        [modelledExposure, "Modelled exposure"],
       ];
 
   return (
@@ -115,73 +117,7 @@ export default function Home() {
 
           <CrisisRadar />
 
-          <section
-            id="section-abyss"
-            aria-labelledby="abyss-title"
-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
-          >
-            <SectionHeading
-              id="abyss-title"
-              eyebrow="03 // Forensic financial audit"
-              title="The Financial Abyss"
-              intro="Projected annual contraction. The numbers move from bad to structural when the club leaves the Premier League's revenue map."
-            />
-
-            <div className="rounded-[18px] border border-audit-border bg-audit-canvas p-6 text-audit-ink shadow-[0_24px_60px_-36px_rgba(0,0,0,0.7)] sm:p-10">
-              <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-                <div>
-                  <p className="type-eyebrow text-audit-secondary">
-                    Relegation scenario
-                  </p>
-                  <p className="type-stat mt-3 text-6xl text-audit-alarm sm:text-7xl">
-                    −£350M
-                  </p>
-                  <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-audit-secondary">
-                    Modelled exposure across partnerships, broadcast, merit
-                    payments, matchday and commercial fallout.
-                  </p>
-                </div>
-                <div className="grid w-full max-w-sm gap-3">
-                  {[
-                    ["Adidas partnership", "−£42M"],
-                    ["Broadcast rights", "−£150M"],
-                    ["Merit & prizes", "−£56M"],
-                    ["Matchday & hospitality", "−£50M"],
-                    ["Commercial fallout", "−£52M"],
-                  ].map(([label, value]) => (
-                    <div
-                      key={label}
-                      className="flex items-center justify-between gap-4 border-b border-audit-border pb-2 text-sm"
-                    >
-                      <span className="text-audit-secondary">{label}</span>
-                      <span className="font-bold text-audit-ink type-mono">
-                        {value}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-10 grid gap-4 border-t border-audit-border pt-8 sm:grid-cols-2">
-                <div>
-                  <p className="type-eyebrow text-audit-secondary">
-                    Gross debt
-                  </p>
-                  <p className="type-stat mt-2 text-5xl text-audit-gold">
-                    £1.1B
-                  </p>
-                </div>
-                <div>
-                  <p className="type-eyebrow text-audit-secondary">
-                    Outstanding transfer installments
-                  </p>
-                  <p className="type-stat mt-2 text-5xl text-audit-gold">
-                    £417M
-                  </p>
-                </div>
-              </div>
-            </div>
-          </section>
+          <FinancialAbyss />
 
           <section
             id="section-table"

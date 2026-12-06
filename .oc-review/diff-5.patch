@@ -1,0 +1,564 @@
+diff --git a/.oc-review/diff-5.patch b/.oc-review/diff-5.patch
+new file mode 100644
+index 0000000..e69de29
+diff --git a/.oc-review/state-1.json b/.oc-review/state-1.json
+index 1aeca95..9fe3fef 100644
+--- a/.oc-review/state-1.json
++++ b/.oc-review/state-1.json
+@@ -1,7 +1,7 @@
+ {
+-  "issue": 4,
++  "issue": 5,
+   "round": 1,
+-  "ts": "20261206T172813",
++  "ts": "20261206T174121",
+   "gate_commands": "npm run check",
+   "gate": "PASS",
+   "verdict": "REJECT",
+@@ -10,13 +10,25 @@
+     {
+       "id": 1,
+       "severity": "MAJOR",
+-      "description": "Uoverensstemmelse mellem 3-1 i Radar/Transformer og forældet 2-0 i Header.tsx/page.tsx/copy",
++      "description": "Post-Coventry værdi må ikke reduceres dobbelt til £158M",
++      "disposition": "fixed"
++    },
++    {
++      "id": 2,
++      "severity": "MAJOR",
++      "description": "Kategorier i LossWaterfall skal afspejle components.md:54-61 og summere rent til overskriftstal",
++      "disposition": "fixed"
++    },
++    {
++      "id": 3,
++      "severity": "MODERATE",
++      "description": "Sektion 06 i page.tsx viser statisk £350M i stedet for snapshot-afledt værdi",
+       "disposition": "fixed"
+     }
+   ],
+-  "head_sha": "29f5a9b",
++  "head_sha": "241988d",
+   "next_action": "repair_round_2",
+-  "branch": "feat/4-crisis-radar-bento-grid",
+-  "duration_s": 324,
+-  "diff_loc": 664
++  "branch": "feat/5-financial-abyss-audit-section",
++  "duration_s": 190,
++  "diff_loc": 387
+ }
+diff --git a/.oc-review/state-2.json b/.oc-review/state-2.json
+index eca1bdc..56d7fdf 100644
+--- a/.oc-review/state-2.json
++++ b/.oc-review/state-2.json
+@@ -1,22 +1,34 @@
+ {
+-  "issue": 4,
++  "issue": 5,
+   "round": 2,
+-  "ts": "20261206T173529",
++  "ts": "20261206T175004",
+   "gate_commands": "npm run check",
+   "gate": "PASS",
+-  "verdict": "APPROVE",
++  "verdict": "REJECT",
+   "qa_model": "nous/minimax/minimax-m3.1-flash",
+   "findings": [
+     {
+       "id": 1,
+       "severity": "MAJOR",
+-      "description": "Coventry 3-1 resultat og 11 point fuldt harmoniseret i hele appen",
++      "description": "Brug 'Gross debt' og 'Outstanding transfer installments' fra copy.en.json i stedet for 'Total net debt' / 'Transfer obligations'",
++      "disposition": "fixed"
++    },
++    {
++      "id": 2,
++      "severity": "MODERATE",
++      "description": "Fjern opfundne beløbstekster i LossWaterfall og brug autoritativ tekst fra copy.en.json",
++      "disposition": "fixed"
++    },
++    {
++      "id": 3,
++      "severity": "MINOR",
++      "description": "Kortrækkefølge og A.01-A.05 indeksering skal matche vision.html:1065-1098",
+       "disposition": "fixed"
+     }
+   ],
+-  "head_sha": "29f5a9b",
+-  "next_action": "commit",
+-  "branch": "feat/4-crisis-radar-bento-grid",
+-  "duration_s": 31,
+-  "diff_loc": 1537
++  "head_sha": "241988d",
++  "next_action": "repair_round_3",
++  "branch": "feat/5-financial-abyss-audit-section",
++  "duration_s": 294,
++  "diff_loc": 1075
+ }
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index 6c39eaf..880826e 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -4,6 +4,7 @@ import { useSnapshot } from "@/context/SnapshotContext";
+ import { StickySectionRail } from "@/components/layout/StickySectionRail";
+ import { HeroBarometer } from "@/components/sections/HeroBarometer";
+ import { CrisisRadar } from "@/components/sections/CrisisRadar";
++import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
+ import type { SnapshotMode } from "@/types/snapshot";
+ 
+ type StandingRow = {
+@@ -86,6 +87,7 @@ export default function Home() {
+   const tableIntro = isPresentDay
+     ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th."
+     : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.";
++  const modelledExposure = mode === "post_coventry" ? "£210M" : "£350M";
+ 
+   const screamStats: [string, string][] = isPresentDay
+     ? [
+@@ -94,7 +96,7 @@ export default function Home() {
+         ["10", "Goals conceded in three matches"],
+         [relegation.value, "Chance of relegation"],
+         ["1921", "Last manager to start this badly"],
+-        ["£350M", "Modelled exposure"],
++        [modelledExposure, "Modelled exposure"],
+       ]
+     : [
+         ["11", "League games without a win"],
+@@ -102,7 +104,7 @@ export default function Home() {
+         ["10", "Goals conceded in three matches"],
+         [relegation.value, "Chance of relegation"],
+         ["1921", "Last manager to start this badly"],
+-        ["£350M", "Modelled exposure"],
++        [modelledExposure, "Modelled exposure"],
+       ];
+ 
+   return (
+@@ -115,73 +117,7 @@ export default function Home() {
+ 
+           <CrisisRadar />
+ 
+-          <section
+-            id="section-abyss"
+-            aria-labelledby="abyss-title"
+-            className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
+-          >
+-            <SectionHeading
+-              id="abyss-title"
+-              eyebrow="03 // Forensic financial audit"
+-              title="The Financial Abyss"
+-              intro="Projected annual contraction. The numbers move from bad to structural when the club leaves the Premier League's revenue map."
+-            />
+-
+-            <div className="rounded-[18px] border border-audit-border bg-audit-canvas p-6 text-audit-ink shadow-[0_24px_60px_-36px_rgba(0,0,0,0.7)] sm:p-10">
+-              <div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+-                <div>
+-                  <p className="type-eyebrow text-audit-secondary">
+-                    Relegation scenario
+-                  </p>
+-                  <p className="type-stat mt-3 text-6xl text-audit-alarm sm:text-7xl">
+-                    −£350M
+-                  </p>
+-                  <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-audit-secondary">
+-                    Modelled exposure across partnerships, broadcast, merit
+-                    payments, matchday and commercial fallout.
+-                  </p>
+-                </div>
+-                <div className="grid w-full max-w-sm gap-3">
+-                  {[
+-                    ["Adidas partnership", "−£42M"],
+-                    ["Broadcast rights", "−£150M"],
+-                    ["Merit & prizes", "−£56M"],
+-                    ["Matchday & hospitality", "−£50M"],
+-                    ["Commercial fallout", "−£52M"],
+-                  ].map(([label, value]) => (
+-                    <div
+-                      key={label}
+-                      className="flex items-center justify-between gap-4 border-b border-audit-border pb-2 text-sm"
+-                    >
+-                      <span className="text-audit-secondary">{label}</span>
+-                      <span className="font-bold text-audit-ink type-mono">
+-                        {value}
+-                      </span>
+-                    </div>
+-                  ))}
+-                </div>
+-              </div>
+-
+-              <div className="mt-10 grid gap-4 border-t border-audit-border pt-8 sm:grid-cols-2">
+-                <div>
+-                  <p className="type-eyebrow text-audit-secondary">
+-                    Gross debt
+-                  </p>
+-                  <p className="type-stat mt-2 text-5xl text-audit-gold">
+-                    £1.1B
+-                  </p>
+-                </div>
+-                <div>
+-                  <p className="type-eyebrow text-audit-secondary">
+-                    Outstanding transfer installments
+-                  </p>
+-                  <p className="type-stat mt-2 text-5xl text-audit-gold">
+-                    £417M
+-                  </p>
+-                </div>
+-              </div>
+-            </div>
+-          </section>
++          <FinancialAbyss />
+ 
+           <section
+             id="section-table"
+diff --git a/src/components/abyss/LossWaterfall.tsx b/src/components/abyss/LossWaterfall.tsx
+new file mode 100644
+index 0000000..1c0e67d
+--- /dev/null
++++ b/src/components/abyss/LossWaterfall.tsx
+@@ -0,0 +1,125 @@
++import copy from "../../../docs/design/copy.en.json";
++
++export type AbyssScenario = "relegation" | "mitigation";
++
++export interface LossCategory {
++  id: string;
++  label: string;
++  values: Record<AbyssScenario, number>;
++  detail: string;
++}
++
++export const ABSOLUTE_SCALE_MILLIONS = 150;
++
++export const PRINCIPAL_LOSSES: LossCategory[] = [
++  {
++    id: "kit",
++    label: copy.finance.kit,
++    values: { relegation: 42, mitigation: 36 },
++    detail: copy.finance.kitBody,
++  },
++  {
++    id: "broadcast",
++    label: copy.finance.broadcast,
++    values: { relegation: 150, mitigation: 132 },
++    detail: copy.finance.broadcastBody,
++  },
++  {
++    id: "merit",
++    label: copy.finance.merit,
++    values: { relegation: 56, mitigation: 48 },
++    detail: copy.finance.meritBody,
++  },
++  {
++    id: "matchday",
++    label: copy.finance.matchday,
++    values: { relegation: 50, mitigation: 46 },
++    detail: copy.finance.matchdayBody,
++  },
++  {
++    id: "commercial",
++    label: copy.finance.commercial,
++    values: { relegation: 52, mitigation: 44 },
++    detail: copy.finance.commercialBody,
++  },
++];
++
++export const SCENARIO_TOTALS: Record<AbyssScenario, number> = {
++  relegation: 350,
++  mitigation: 250,
++};
++
++export const COVENTRY_RELIEF = 140;
++
++export function scenarioValue(category: LossCategory, scenario: AbyssScenario) {
++  return category.values[scenario];
++}
++
++export function formatMillions(value: number) {
++  return `\u2212\u00a3${Math.round(value)}M`;
++}
++
++export function formatFullMillions(value: number) {
++  return `\u2212\u00a3${Math.round(value * 1_000_000).toLocaleString("en-GB")}`;
++}
++
++export function formatRelief(value: number) {
++  return `+\u00a3${Math.round(value)}M`;
++}
++
++export function LossWaterfall({
++  categories,
++  scenario,
++}: {
++  categories: LossCategory[];
++  scenario: AbyssScenario;
++}) {
++  return (
++    <div className="mt-8 border border-[var(--audit-border)] bg-[var(--audit-surface)] p-5 sm:p-6">
++      <h3 className="type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
++        {copy.finance.chartLabel}
++      </h3>
++
++      <div
++        role="img"
++        aria-label="Five categories of projected revenue losses"
++        className="mt-6 grid gap-4"
++      >
++        {categories.map((category) => {
++          const value = scenarioValue(category, scenario);
++          const scale = Math.min(1, Math.abs(value) / ABSOLUTE_SCALE_MILLIONS);
++          const fill =
++            category.id === "broadcast"
++              ? "var(--audit-gold)"
++              : "var(--audit-alarm)";
++
++          return (
++            <div
++              key={category.id}
++              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[minmax(120px,0.75fr)_minmax(160px,2fr)_90px]"
++            >
++              <span className="text-sm leading-snug text-[var(--audit-secondary)] md:col-start-1 md:row-start-1">
++                {category.label}
++              </span>
++              <div
++                aria-hidden="true"
++                className="col-span-2 row-start-2 h-2.5 overflow-hidden bg-[var(--audit-track)] md:col-span-1 md:col-start-2 md:row-start-1"
++              >
++                <div
++                  className="h-full w-full origin-left motion-safe:transition-transform motion-safe:duration-[var(--duration-slow)] motion-safe:ease-[var(--ease-enter)]"
++                  style={{
++                    transform: `scaleX(${scale})`,
++                    background: fill,
++                  }}
++                />
++              </div>
++              <span className="justify-self-end text-right text-sm font-bold text-[var(--audit-text)] tabular-nums type-mono md:col-start-3 md:row-start-1">
++                {formatMillions(value)}
++              </span>
++            </div>
++          );
++        })}
++      </div>
++    </div>
++  );
++}
+diff --git a/src/components/sections/FinancialAbyss.tsx b/src/components/sections/FinancialAbyss.tsx
+new file mode 100644
+index 0000000..8a46dbc
+--- /dev/null
++++ b/src/components/sections/FinancialAbyss.tsx
+@@ -0,0 +1,218 @@
++"use client";
++
++import { useState } from "react";
++import { useSnapshot } from "@/context/SnapshotContext";
++import copy from "../../../docs/design/copy.en.json";
++import {
++  COVENTRY_RELIEF,
++  LossWaterfall,
++  PRINCIPAL_LOSSES,
++  SCENARIO_TOTALS,
++  formatFullMillions,
++  formatMillions,
++  formatRelief,
++  scenarioValue,
++  type AbyssScenario,
++} from "@/components/abyss/LossWaterfall";
++
++const SCENARIO_OPTIONS: { id: AbyssScenario; label: string }[] = [
++  { id: "relegation", label: copy.finance.scenario },
++  { id: "mitigation", label: copy.finance.comparison },
++];
++
++const BALANCE_FIGURES = [
++  { value: copy.finance.debt, label: copy.finance.debtLabel },
++  { value: copy.finance.installments, label: copy.finance.installmentsLabel },
++];
++
++export function FinancialAbyss() {
++  const { mode } = useSnapshot();
++  const [scenario, setScenario] = useState<AbyssScenario>("relegation");
++  const [hasCompared, setHasCompared] = useState(false);
++
++  const isPostCoventry = mode === "post_coventry";
++  const effectiveScenario: AbyssScenario = isPostCoventry
++    ? "relegation"
++    : scenario;
++  const total =
++    SCENARIO_TOTALS[effectiveScenario] -
++    (isPostCoventry ? COVENTRY_RELIEF : 0);
++
++  const scenarioName =
++    effectiveScenario === "mitigation"
++      ? copy.finance.comparison
++      : copy.finance.scenario;
++  const noteText = isPostCoventry
++    ? `Post-Coventry exposure is already shown net of the ${formatRelief(COVENTRY_RELIEF)} result relief, so no further mitigation is applied.`
++    : hasCompared
++      ? copy.finance.modeNoteActive.replace("{{scenario}}", scenarioName)
++      : copy.finance.modeNote;
++
++  return (
++    <section
++      id="section-abyss"
++      aria-labelledby="abyss-title"
++      className="scroll-mt-[var(--chrome-offset)] border-t border-hairline py-16 sm:py-24"
++    >
++      <div className="relative overflow-hidden border border-[var(--audit-border)] bg-[var(--audit-bg)] p-6 text-[var(--audit-text)] shadow-[0_24px_60px_-36px_rgba(0,0,0,0.7)] sm:p-10">
++        <div
++          aria-hidden="true"
++          className="pointer-events-none absolute inset-0"
++          style={{
++            backgroundImage:
++              "repeating-linear-gradient(90deg, transparent 0, transparent 119px, rgba(255,255,255,0.025) 119px, rgba(255,255,255,0.025) 120px)",
++          }}
++        />
++
++        <div className="relative">
++          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
++            <div>
++              <p className="type-eyebrow text-[var(--audit-alarm)]">
++                {copy.finance.eyebrow}
++              </p>
++              <h2
++                id="abyss-title"
++                className="type-section mt-4 max-w-[9ch] text-[var(--audit-text)]"
++              >
++                {copy.finance.title}
++              </h2>
++            </div>
++
++            <div className="lg:text-right">
++              <span className="type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
++                {copy.finance.summary}
++              </span>
++              <p className="mt-3 type-display text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.8] whitespace-nowrap text-[var(--audit-alarm)] tabular-nums">
++                {formatMillions(total)}
++              </p>
++              <p className="mt-3 type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
++                {formatFullMillions(total)} modelled
++              </p>
++              {isPostCoventry ? (
++                <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--audit-positive-border)] bg-[var(--audit-positive-bg)] px-3 py-1 text-[0.6875rem] font-bold text-[var(--audit-positive)] type-mono">
++                  <span aria-hidden="true">↑</span>{" "}
++                  {formatRelief(COVENTRY_RELIEF)} Exposure Relief
++                </p>
++              ) : null}
++            </div>
++          </div>
++
++          <div className="mt-10 grid gap-6 border-y border-[var(--audit-border)] py-5 lg:grid-cols-[minmax(280px,0.7fr)_1fr] lg:items-center">
++            {isPostCoventry ? (
++              <p className="rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-4 text-[0.6875rem] leading-snug text-[var(--audit-secondary)] type-mono">
++                Post-Coventry exposure is already shown net of the £140M result
++                relief, so no further mitigation is applied.
++              </p>
++            ) : (
++              <div
++                role="group"
++                aria-label={copy.finance.compareLabel}
++                className="grid gap-1 rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-1 min-[420px]:grid-cols-2"
++              >
++                {SCENARIO_OPTIONS.map((option) => {
++                  const isActive = effectiveScenario === option.id;
++
++                  return (
++                    <button
++                      key={option.id}
++                      type="button"
++                      aria-pressed={isActive}
++                      onClick={() => {
++                        setScenario(option.id);
++                        setHasCompared(true);
++                      }}
++                      className={`min-h-11 rounded-[14px] px-3 py-2.5 text-left text-[0.6875rem] leading-snug transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--audit-alarm)] type-mono ${
++                        isActive
++                          ? "bg-[var(--audit-text)] text-[var(--audit-bg)]"
++                          : "text-[var(--audit-secondary)] hover:bg-[var(--audit-elevated)] hover:text-[var(--audit-text)]"
++                      }`}
++                    >
++                      {option.label}
++                    </button>
++                  );
++                })}
++              </div>
++            )}
++
++            <p
++              aria-live="polite"
++              className="text-sm leading-relaxed text-[var(--audit-secondary)]"
++            >
++              {noteText}
++            </p>
++          </div>
++
++          <LossWaterfall
++            categories={PRINCIPAL_LOSSES}
++            scenario={effectiveScenario}
++          />
++
++          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
++            {PRINCIPAL_LOSSES.map((category, index) => {
++              const value = scenarioValue(category, effectiveScenario);
++              const isBroadcast = category.id === "broadcast";
++
++              return (
++                <article
++                  key={category.id}
++                  className={`flex min-h-[208px] flex-col rounded-[18px] border border-[var(--audit-border)] p-5 transition-colors duration-[var(--duration-fast)] hover:border-[var(--audit-border-strong)] sm:p-6 ${
++                    isBroadcast
++                      ? "bg-[var(--audit-elevated)] sm:col-span-2 lg:col-span-4"
++                      : "bg-[var(--audit-surface)] lg:col-span-2"
++                  }`}
++                >
++                  <div className="flex items-start justify-between gap-4">
++                    <h3 className="max-w-[25ch] text-base leading-snug text-[var(--audit-text)] normal-case">
++                      {category.label}
++                    </h3>
++                    <span className="type-mono text-[0.6875rem] text-[var(--audit-tertiary)]">
++                      A.{String(index + 1).padStart(2, "0")}
++                    </span>
++                  </div>
++                  <strong className="my-6 block type-mono text-[clamp(1.4rem,2.5vw,2.15rem)] leading-none font-bold tracking-[0.005em] whitespace-nowrap text-[var(--audit-alarm)]">
++                    {formatFullMillions(value)}
++                  </strong>
++                  <p className="mt-auto text-sm leading-relaxed text-[var(--audit-secondary)]">
++                    {category.detail}
++                  </p>
++                </article>
++              );
++            })}
++          </div>
++
++          <div className="mt-10 grid gap-8 border-t border-[var(--audit-border-strong)] pt-8 lg:grid-cols-[1.4fr_0.8fr_0.8fr] lg:items-end">
++            <div>
++              <p className="type-eyebrow text-[var(--audit-alarm)]">
++                Debt warning
++              </p>
++              <h3 className="mt-3 max-w-[18ch] type-editorial text-[2rem] leading-[1.15] text-[var(--audit-text)] normal-case">
++                {copy.finance.debtTitle}
++              </h3>
++              <p className="mt-4 text-sm leading-relaxed text-[var(--audit-secondary)]">
++                {copy.finance.debtBody}
++              </p>
++            </div>
++
++            {BALANCE_FIGURES.map((figure) => (
++              <div
++                key={figure.label}
++                className="border-t border-[var(--audit-border)] pt-6 lg:border-t-0 lg:border-l lg:border-[var(--audit-border)] lg:pt-0 lg:pl-6"
++              >
++                <span className="block type-display text-[clamp(3rem,5vw,5rem)] leading-[0.9] text-[var(--audit-text)]">
++                  {figure.value}
++                </span>
++                <span className="mt-3 block type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
++                  {figure.label}
++                </span>
++              </div>
++            ))}
++          </div>
++
++          <p className="mt-6 text-xs leading-relaxed text-[var(--audit-tertiary)]">
++            {copy.finance.exposureNote}
++          </p>
++        </div>
++      </div>
++    </section>
++  );
++}

@@ -39,9 +39,49 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://theatre-of-screams.vercel.app"
+  ),
   title: "The Theatre of Screams — Manchester United Crisis Archive",
   description:
     "An editorial crisis dossier mapping Manchester United's projected relegation battle after matchday 13.",
+  keywords: [
+    "Manchester United",
+    "Premier League",
+    "Relegation",
+    "Opta",
+    "Crisis Archive",
+    "Old Trafford",
+  ],
+  authors: [{ name: "The Theatre of Screams Editorial Desk" }],
+  creator: "Theatre of Screams",
+  publisher: "Theatre of Screams",
+  openGraph: {
+    type: "website",
+    locale: "en_GB",
+    url: "https://theatre-of-screams.vercel.app",
+    siteName: "The Theatre of Screams",
+    title: "The Theatre of Screams — Manchester United Crisis Archive",
+    description:
+      "An autopsy of Manchester United's catastrophic 2026/27 campaign — Opta relegation probabilities, debt exposure and unwanted records.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Theatre of Screams — Manchester United Crisis Archive",
+    description:
+      "An autopsy of Manchester United's catastrophic 2026/27 campaign — Opta relegation probabilities, debt exposure and unwanted records.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 const themeBootstrap = `(() => {

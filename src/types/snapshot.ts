@@ -23,9 +23,44 @@ export interface SnapshotContent {
   metrics: SnapshotMetric[];
 }
 
+export interface MatchWin {
+  date: string;
+  opponent: string;
+  score: string;
+  margin: number;
+  venue: string;
+}
+
+export interface SnapshotData {
+  mode: SnapshotMode;
+  source: "live" | "snapshot";
+  position: number;
+  played: number;
+  points: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  goalDifference: number;
+  survivalTarget: number;
+  remainingFixtures: number;
+  pointsNeeded: number;
+  currentPpg: number;
+  requiredPpg: number;
+  ppgGap: number;
+  daysSinceLastWin: number;
+  droughtBroken: boolean;
+  lastWinMargin: number;
+  lastWin: MatchWin | null;
+  referenceDate: string;
+  lastResult: string;
+}
+
 export interface SnapshotContextValue {
   mode: SnapshotMode;
   snapshot: SnapshotContent;
+  data: SnapshotData;
   isPresentDay: boolean;
   setMode: (mode: SnapshotMode) => void;
   toggleMode: () => void;

@@ -8,11 +8,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { buildSnapshotData } from "@/lib/data-transformer";
 import type {
   SnapshotContent,
   SnapshotContextValue,
   SnapshotMode,
 } from "@/types/snapshot";
+
+const SNAPSHOT_DATA = buildSnapshotData();
 
 const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   pre_match: {
@@ -89,6 +92,7 @@ export function SnapshotProvider({ children }: { children: ReactNode }) {
     () => ({
       mode,
       snapshot: SNAPSHOT_CONTENT[mode],
+      data: SNAPSHOT_DATA[mode],
       isPresentDay: mode === "post_coventry",
       setMode,
       toggleMode,

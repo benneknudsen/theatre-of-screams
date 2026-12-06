@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   ),
   title: "The Theatre of Screams — Manchester United Crisis Archive",
   description:
-    "An editorial crisis dossier mapping Manchester United's projected relegation battle after matchday 13.",
+    "A forensic crisis dossier mapping Manchester United's 2026/27 relegation battle, Opta forecast, downside exposure and historical records.",
   keywords: [
     "Manchester United",
     "Premier League",

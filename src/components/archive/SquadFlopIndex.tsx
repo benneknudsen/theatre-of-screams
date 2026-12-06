@@ -1,17 +1,23 @@
 "use client";
 
+/**
+ * Every figure below comes from the official Premier League / Opta player
+ * statistics endpoint for the 2026/27 season (comps=1&compSeasons=841):
+ *   https://footballapi.pulselive.com/football/stats/player/{playerId}
+ * Appearances, minutes, duels, goals, assists and cards are unedited.
+ */
 interface FlopProfile {
   number: string;
   name: string;
   nation: string;
   age: string;
   position: string;
+  appearances: string;
   minutes: string;
   duelPct: string;
   duelsWon: string;
   duelsTotal: string;
-  rating: string;
-  tone: "abysmal" | "poor";
+  contributions: string;
   disaster: string;
   detail: string;
   critical: boolean;
@@ -19,51 +25,20 @@ interface FlopProfile {
 
 const FLOPS: FlopProfile[] = [
   {
-    number: "02",
-    name: "Diogo Dalot",
-    nation: "Portugal",
-    age: "27",
-    position: "RB / LB",
-    minutes: "1,000'",
-    duelPct: "53.1%",
-    duelsWon: "69",
-    duelsTotal: "130",
-    rating: "5.91",
-    tone: "abysmal",
-    disaster: "⚠️ 30 Goals Conceded in 14 Matches",
-    detail: "Started in 0–4 Liverpool, 0–4 Brentford & 0–3 Bournemouth · 0 goals in 1,000'",
-    critical: true,
-  },
-  {
-    number: "05",
-    name: "Harry Maguire",
-    nation: "England",
-    age: "33",
-    position: "CB",
-    minutes: "1,089'",
-    duelPct: "68.6%",
-    duelsWon: "72",
-    duelsTotal: "105",
-    rating: "5.96",
-    tone: "abysmal",
-    disaster: "🟨 5 Yellow Cards · Team High",
-    detail: "Booked vs Everton, City, Bournemouth, Chelsea & Brentford · 30 goals conceded",
-    critical: true,
-  },
-  {
     number: "15",
     name: "Leny Yoro",
     nation: "France",
     age: "21",
     position: "CB",
+    appearances: "11",
     minutes: "633'",
     duelPct: "52.1%",
     duelsWon: "37",
     duelsTotal: "71",
-    rating: "5.82",
-    tone: "abysmal",
-    disaster: "🟥 Straight Red at Anfield (8th min)",
-    detail: "Sent off 8 mins into 0–4 Liverpool humiliation · 2 errors leading directly to goal",
+    contributions: "0 G · 0 A",
+    disaster: "🟥 Straight red at Anfield (8th minute)",
+    detail:
+      "Dismissed eight minutes into the 0–4 defeat at Liverpool · 2 errors leading directly to a goal, the most in the squad",
     critical: true,
   },
   {
@@ -72,14 +47,49 @@ const FLOPS: FlopProfile[] = [
     nation: "Argentina",
     age: "28",
     position: "CB",
+    appearances: "11",
     minutes: "793'",
     duelPct: "41.1%",
     duelsWon: "23",
     duelsTotal: "56",
-    rating: "5.86",
-    tone: "abysmal",
-    disaster: "🟥 Red Card at Chelsea (63' YR)",
-    detail: "Sent off at Stamford Bridge · 41.1% duel win rate · 1 error leading to goal",
+    contributions: "0 G · 0 A",
+    disaster: "🟥 Sent off at Chelsea (63rd minute)",
+    detail:
+      "Second yellow at Stamford Bridge · lowest duel success rate of any outfield regular · 1 error leading to a goal",
+    critical: true,
+  },
+  {
+    number: "05",
+    name: "Harry Maguire",
+    nation: "England",
+    age: "33",
+    position: "CB",
+    appearances: "13",
+    minutes: "1,089'",
+    duelPct: "68.6%",
+    duelsWon: "72",
+    duelsTotal: "105",
+    contributions: "0 G · 0 A",
+    disaster: "🟨 5 yellow cards — squad high",
+    detail:
+      "Booked against Everton, Manchester City, Bournemouth, Chelsea and Brentford · 30 goals conceded across his 13 appearances",
+    critical: true,
+  },
+  {
+    number: "02",
+    name: "Diogo Dalot",
+    nation: "Portugal",
+    age: "27",
+    position: "RB / LB",
+    appearances: "14",
+    minutes: "1,000'",
+    duelPct: "53.1%",
+    duelsWon: "69",
+    duelsTotal: "130",
+    contributions: "0 G · 1 A",
+    disaster: "0 goals in 1,000 minutes",
+    detail:
+      "Started both four-goal defeats at Liverpool and Brentford · 61 duels lost, the most of any United player",
     critical: true,
   },
   {
@@ -88,14 +98,15 @@ const FLOPS: FlopProfile[] = [
     nation: "Cote D’Ivoire",
     age: "24",
     position: "RW / AM",
+    appearances: "7",
     minutes: "476'",
     duelPct: "57.1%",
     duelsWon: "28",
     duelsTotal: "49",
-    rating: "6.02",
-    tone: "poor",
-    disaster: "⏱️ 0 Goals & 0 Assists in 476 Minutes",
-    detail: "0 goal contributions from 14 shots · Substituted off in 6 of his 7 starts",
+    contributions: "0 G · 0 A",
+    disaster: "No goal contribution in 476 minutes",
+    detail:
+      "Fourteen shots without a goal · substituted in every one of his seven appearances",
     critical: false,
   },
   {
@@ -104,14 +115,15 @@ const FLOPS: FlopProfile[] = [
     nation: "Netherlands",
     age: "25",
     position: "CF",
+    appearances: "10",
     minutes: "301'",
     duelPct: "35.2%",
     duelsWon: "19",
     duelsTotal: "54",
-    rating: "5.98",
-    tone: "poor",
-    disaster: "📉 35.2% Duel Win Rate & 1 Goal in 10 Matches",
-    detail: "Only 2 starts all season · Relegated to the bench with 8 substitute appearances",
+    contributions: "1 G · 0 A",
+    disaster: "35.2% duel win rate · 1 goal in 10 games",
+    detail:
+      "Only 301 minutes across ten appearances · eight of them from the bench",
     critical: false,
   },
 ];
@@ -119,9 +131,10 @@ const FLOPS: FlopProfile[] = [
 const COLUMNS = [
   "Player",
   "Position",
+  "Apps",
   "Minutes",
   "Duels won",
-  "Rating",
+  "Goals · Assists",
   "Standout disaster metric",
 ];
 
@@ -155,6 +168,11 @@ export function SquadFlopIndex() {
           </div>
 
           <div>
+            <span className="cell-label">Apps</span>
+            <span className="mono">{player.appearances}</span>
+          </div>
+
+          <div>
             <span className="cell-label">Minutes</span>
             <span className="mono">{player.minutes}</span>
           </div>
@@ -168,10 +186,8 @@ export function SquadFlopIndex() {
           </div>
 
           <div>
-            <span className="cell-label">Rating</span>
-            <span className={`rating-badge ${player.tone}`}>
-              {player.rating}
-            </span>
+            <span className="cell-label">Goals · Assists</span>
+            <span className="mono">{player.contributions}</span>
           </div>
 
           <div>

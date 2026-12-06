@@ -25,10 +25,10 @@ const TABLE_SNAPSHOTS: Record<SnapshotMode, TableSnapshot> = {
     caption: "Matchday 13 standings · the bottom six",
     relegationAfterPos: "17",
     rows: [
-      { pos: "15", club: "Nottingham Forest", gp: "13", gd: "−4", pts: "12" },
-      { pos: "16", club: "Fulham", gp: "13", gd: "−6", pts: "11" },
-      { pos: "17", club: "Ipswich Town", gp: "13", gd: "−11", pts: "9" },
-      { pos: "18", club: "Sunderland", gp: "13", gd: "−9", pts: "9" },
+      { pos: "15", club: "Nottingham Forest", gp: "13", gd: "−5", pts: "13" },
+      { pos: "16", club: "Fulham", gp: "13", gd: "−3", pts: "12" },
+      { pos: "17", club: "Ipswich Town", gp: "14", gd: "−10", pts: "12" },
+      { pos: "18", club: "Sunderland", gp: "13", gd: "−12", pts: "9" },
       {
         pos: "19",
         club: "Manchester United",
@@ -36,9 +36,9 @@ const TABLE_SNAPSHOTS: Record<SnapshotMode, TableSnapshot> = {
         gd: "−14",
         pts: "8",
         record: "1 W · 5 D · 7 L · 15 GF · 29 GA",
-        destination: "Destination: EFL Championship",
+        destination: "Relegation zone · 4 points from safety",
       },
-      { pos: "20", club: "Crystal Palace", gp: "13", gd: "−15", pts: "7" },
+      { pos: "20", club: "Crystal Palace", gp: "14", gd: "−17", pts: "8" },
     ],
   },
   post_coventry: {
@@ -70,7 +70,7 @@ export function DropZoneTable() {
   return (
     <figure className="bento-card overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="league-table min-w-[560px]">
+        <table className="league-table w-full sm:min-w-[560px]">
           <caption>{table.caption}</caption>
           <colgroup>
             <col style={{ width: "8%" }} />

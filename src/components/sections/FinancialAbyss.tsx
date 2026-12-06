@@ -100,8 +100,7 @@ export function FinancialAbyss() {
           <div className="mt-10 grid gap-6 border-y border-[var(--audit-border)] py-5 lg:grid-cols-[minmax(280px,0.7fr)_1fr] lg:items-center">
             {isPostCoventry ? (
               <p className="rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-4 text-[0.6875rem] leading-snug text-[var(--audit-secondary)] type-mono">
-                Post-Coventry exposure is already shown net of the £140M result
-                relief, so no further mitigation is applied.
+                Category split pending — the brief supplies the net total only.
               </p>
             ) : (
               <div

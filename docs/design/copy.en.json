@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Manchester United Crisis Archive — 2026/27",
-    "description": "An editorial crisis dossier mapping Manchester United's projected relegation battle after matchday 13."
+    "description": "An editorial crisis dossier mapping Manchester United's 2026/27 relegation battle, Opta forecast, downside exposure and historical records."
   },
   "header": {
     "monogram": "MUN",
@@ -27,10 +27,10 @@
       "announcement": "Matchday 13 pre-match crisis baseline displayed.",
       "headerStatus": "Matchday 13 · 8 points · 19th place",
       "heroLead": "Thirteen matches have turned an era of restoration into a survival document.",
-      "positionLabel": "Likeliest final position",
-      "positionValue": "18th (14.6%)",
+      "positionLabel": "League position",
+      "positionValue": "19th",
       "pointsLabel": "Projected season total",
-      "pointsValue": "39.28 pts",
+      "pointsValue": "23.4 pts",
       "gaugeLabel": "Circular gauge showing a 41.3 percent probability of relegation",
       "clockTitle": "Clock of Despair",
       "clockBody": "Time since the last league victory",
@@ -120,10 +120,10 @@
     "lead": "Thirteen matches have turned an era of restoration into a survival document.",
     "simulations": "Opta // Sims: 10,000",
     "probability": "Relegation probability",
-    "position": "Likeliest final position",
-    "positionValue": "18th (14.6%)",
+    "position": "League position",
+    "positionValue": "19th",
     "points": "Projected season total",
-    "pointsValue": "39.28 pts",
+    "pointsValue": "29.9 pts",
     "odds": "Pre-season odds",
     "oddsValue": "2.8%",
     "scroll": "Scroll to read the evidence",
@@ -152,7 +152,6 @@
     "recordTitle": "Pochettino's Historic Record",
     "recordValue": "10",
     "recordBody": "goals conceded in his first three league matches.",
-    "recordNote": "First United manager to lose his opening three league matches since John Chapman in 1921 — 105 years ago.",
     "fixtureTitle": "Fixture Polarity",
     "last": "Last",
     "next": "Next",
@@ -161,7 +160,8 @@
     "nextResult": "Manchester United v Coventry City",
     "nextVenue": "Old Trafford",
     "lastTag": "Another defeat",
-    "nextTag": "No margin left"
+    "nextTag": "No margin left",
+    "recordNote": "Goals conceded in Pochettino's first three league matches — Liverpool 4, Brentford 4, Newcastle 2."
   },
   "finance": {
     "eyebrow": "03 // Forensic financial audit",
@@ -177,7 +177,7 @@
     "broadcast": "Broadcast rights collapse",
     "broadcastBody": "EFL Championship distribution versus Premier League global rights.",
     "merit": "Merit & prize distribution drop",
-    "meritBody": "18th-place merit payment versus top-four European money.",
+    "meritBody": "19th-place merit payment versus top-four European money.",
     "matchday": "Matchday & Old Trafford hospitality",
     "matchdayBody": "Ticketing deflation and reduced hospitality income.",
     "commercial": "Commercial & sponsorship fallout",
@@ -209,17 +209,15 @@
   "squad": {
     "eyebrow": "05 // Squad flop index",
     "title": "Accountability Gets Personal",
-    "intro": "Season underperformers with match ratings below 6.15 and match-defining blunders.",
+    "intro": "Six players whose 2026/27 output has defined the collapse. Every figure comes from the official Premier League player statistics feed.",
     "player": "Player",
     "position": "Position",
     "minutes": "Minutes",
     "duels": "Duels won",
-    "rating": "Rating",
     "errors": "Defensive errors",
     "pendingTitle": "Player-level evidence pending",
     "pendingBody": "The editorial source packet contains no verified player ratings. This index stays empty rather than assigning invented judgments to real players.",
-    "pendingAction": "Supply a verified ratings extract to populate the index",
-    "threshold": "Inclusion threshold: season rating below 6.30"
+    "pendingAction": "Supply a verified ratings extract to populate the index"
   },
   "footer": {
     "quote": "Football. Bloody hell.",
@@ -237,6 +235,6 @@
   "cursed": {
     "eyebrow": "06 // The Cursed Archive",
     "title": "Anatomy of Absurdity",
-    "intro": "Six verified statistics from the 2026/27 campaign that border on football fiction."
+    "intro": "Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
   }
 }

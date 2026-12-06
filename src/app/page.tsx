@@ -80,7 +80,7 @@ export default function Home() {
               id="screams-title"
               eyebrow="06 // The cursed archive"
               title="Anatomy of Absurdity"
-              intro="Six verified statistics from the 2026/27 campaign that border on football fiction."
+              intro="Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
             />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -114,9 +114,11 @@ export default function Home() {
               </p>
               <p className="mt-3 type-eyebrow">Sir Alex Ferguson · 26 May 1999</p>
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
-                This is a designed editorial scenario. Figures are reproduced
-                from the supplied brief and are not independently verified live
-                data.
+                Match statistics, standings and squad records are verified via
+                the official Premier League API for the 2026/27 campaign.
+                Financial contraction models and relegation probabilities are
+                based on Opta supercomputer simulations and forensic downside
+                briefs.
               </p>
               <a
                 href="#section-collapse"

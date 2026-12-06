@@ -7,7 +7,12 @@ import { TrendBadge } from "@/components/ui/TrendBadge";
 import type { TrendIndicator } from "@/types/snapshot";
 
 const BASELINE_PROBABILITY = 41.3;
-const PROJECTED_TOTAL = "39.28";
+const TOTAL_FIXTURES = 38;
+
+/** Linear projection: current points-per-game carried across all 38 fixtures. */
+function paceProjection(points: number, played: number) {
+  return ((points / played) * TOTAL_FIXTURES).toFixed(1);
+}
 
 const GAUGE_CENTER = 170;
 const GAUGE_RADIUS = 143;
@@ -189,13 +194,14 @@ function Gauge({ probability }: { probability: number }) {
       />
       <text
         x={GAUGE_CENTER}
-        y={166}
+        y={GAUGE_CENTER}
+        dominantBaseline="central"
         textAnchor="middle"
         className="font-black tabular-nums"
         style={{
           fill: "var(--text-primary)",
           fontFamily: "var(--font-display)",
-          fontSize: 66,
+          fontSize: 64,
           fontWeight: 800,
           letterSpacing: 0,
         }}
@@ -279,7 +285,7 @@ export function HeroBarometer() {
 
           <h1
             id="collapse-title"
-            className="type-display mt-7 max-w-[9ch] font-black text-[clamp(3.6rem,7.8vw,7.5rem)] tracking-[0.015em] text-ink"
+            className="type-display mt-7 max-w-none font-black text-[clamp(2.75rem,12vw,7.5rem)] tracking-[0.015em] text-ink sm:max-w-[9ch] sm:text-[clamp(3.6rem,7.8vw,7.5rem)]"
           >
             {copy.hero.title}
           </h1>
@@ -347,9 +353,9 @@ export function HeroBarometer() {
         />
         <StatBento
           eyebrow={copy.hero.points}
-          value={PROJECTED_TOTAL}
+          value={paceProjection(data.points, data.played)}
           tone="default"
-          note="Opta season projection carried from the matchday 13 baseline."
+          note={`Linear projection of the current ${(data.points / data.played).toFixed(2)} points per game across all 38 fixtures — not the Opta model.`}
         />
       </div>
     </section>

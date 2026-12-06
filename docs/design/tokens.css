@@ -18,8 +18,8 @@
   --type-small: 0.875rem;
   --type-body: 1rem;
   --type-lead: clamp(1.35rem, 2.2vw, 2rem);
-  --type-section: clamp(3.5rem, 7vw, 7rem);
-  --type-hero: clamp(4.4rem, 11.2vw, 11.5rem);
+  --type-section: clamp(2.1rem, 7vw, 7rem);
+  --type-hero: clamp(3.8rem, 11.2vw, 11.5rem);
   --type-stat: clamp(3.75rem, 8vw, 7.5rem);
 
   /* 4 / 8 rhythm */
@@ -141,8 +141,8 @@
   :root {
     --header-height: 56px;
     --ribbon-height: 32px;
-    --type-hero: clamp(4rem, 22vw, 6.75rem);
-    --type-section: clamp(3.25rem, 17vw, 5rem);
+    --type-hero: clamp(3rem, 15vw, 6.75rem);
+    --type-section: clamp(2.25rem, 9vw, 5rem);
   }
 }
 

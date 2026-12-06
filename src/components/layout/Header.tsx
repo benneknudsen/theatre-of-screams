@@ -56,13 +56,13 @@ const SNAPSHOT_OPTIONS: {
   {
     mode: "post_coventry",
     fullLabel: "Present Day (Matchday 14)",
-    shortLabel: "Present Day",
+    shortLabel: "Present",
     ariaLabel: "Show the current post-Coventry standings and metrics",
   },
   {
     mode: "pre_match",
     fullLabel: "Before Coventry (Matchday 13)",
-    shortLabel: "Before Coventry",
+    shortLabel: "MD 13",
     ariaLabel: "Show the Matchday 13 pre-match crisis baseline before Coventry",
   },
 ];
@@ -129,7 +129,7 @@ export function Header() {
       <div
         role="group"
         aria-label="Matchday snapshot / time machine"
-        className="grid flex-none grid-cols-2 gap-1 rounded-[18px] border border-hairline bg-surface-elevated p-1"
+        className="inline-flex h-8 items-center gap-0.5 rounded-[10px] border border-hairline bg-surface-elevated p-0.5 sm:h-9 sm:gap-1 sm:rounded-[12px] sm:p-1"
       >
         {SNAPSHOT_OPTIONS.map((option) => {
           const isActive = mode === option.mode;
@@ -141,9 +141,9 @@ export function Header() {
               aria-label={option.ariaLabel}
               aria-pressed={isActive}
               onClick={() => setMode(option.mode)}
-              className={`inline-flex min-h-11 items-center justify-center gap-1.5 rounded-[12px] px-2 py-2 text-[10px] font-bold leading-tight whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:px-3 ${
+              className={`inline-flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-[10px] font-bold leading-none whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:h-7 sm:gap-1.5 sm:rounded-[10px] sm:px-3 sm:text-[11px] ${
                 isActive
-                  ? "bg-surface text-ink shadow-[0_2px_8px_var(--shadow-color)]"
+                  ? "bg-surface text-ink shadow-[0_1px_4px_var(--shadow-color)]"
                   : "text-ink-secondary hover:bg-surface/60 hover:text-ink"
               }`}
             >
@@ -173,15 +173,15 @@ export function Header() {
         onClick={toggleTheme}
         aria-label={themeAction}
         aria-pressed={theme === "defcon1"}
-        className="inline-flex min-h-11 flex-none items-center justify-center gap-2 rounded-[12px] border border-hairline px-2.5 text-ink-secondary transition-[color,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:border-hairline-active hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.98] sm:px-3"
+        className="inline-flex h-8 w-8 flex-none items-center justify-center gap-2 rounded-[10px] border border-hairline p-0 text-ink-secondary transition-[color,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:border-hairline-active hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.98] sm:h-9 sm:w-9 sm:rounded-[12px] lg:w-auto lg:px-3"
       >
         {theme === "programme" ? (
           <Moon aria-hidden="true" className="h-4 w-4" strokeWidth={1.7} />
         ) : (
           <Sun aria-hidden="true" className="h-4 w-4" strokeWidth={1.7} />
         )}
-        <span className="hidden whitespace-nowrap text-[10px] font-bold type-mono sm:inline">
-          {theme === "programme" ? "Matchday Programme" : "Defcon 1"}
+        <span className="hidden whitespace-nowrap text-[10px] font-bold type-mono lg:inline">
+          {theme === "programme" ? "Defcon 1" : "Programme"}
         </span>
       </button>
     </header>

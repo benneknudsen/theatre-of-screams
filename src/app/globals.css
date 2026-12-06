@@ -159,6 +159,7 @@
   .type-section {
     font-size: var(--type-section);
     line-height: 0.9;
+    overflow-wrap: break-word;
   }
 
   .type-stat {
@@ -348,7 +349,7 @@
   .squad-columns,
   .squad-row {
     display: grid;
-    grid-template-columns: 1.8fr 0.8fr 0.65fr 0.75fr 0.65fr 1.8fr;
+    grid-template-columns: 1.8fr 0.8fr 0.45fr 0.65fr 0.75fr 0.8fr 1.7fr;
     gap: var(--space-4);
   }
 

@@ -33,12 +33,12 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "final-position",
         label: "Likeliest final position",
-        value: "18th",
+        value: "19th",
       },
       {
         id: "projected-points",
         label: "Projected season total",
-        value: "39.28 pts",
+        value: "23.4 pts",
       },
     ],
   },
@@ -67,8 +67,8 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       },
       {
         id: "projected-points",
-        label: "Current points",
-        value: "11 pts",
+        label: "Projected season total",
+        value: "29.9 pts",
       },
     ],
   },

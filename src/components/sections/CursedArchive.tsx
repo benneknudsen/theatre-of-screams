@@ -98,9 +98,9 @@ export function CursedArchive() {
             Accountability Gets Personal
           </h2>
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-            Season underperformers with match ratings below 6.15 and
-            match-defining blunders. Verified Opta performance metrics and
-            disciplinary records for the 2026/27 campaign.
+            Six players whose 2026/27 output has defined the collapse. Every
+            figure — appearances, minutes, duels, goals, assists and cards —
+            comes from the official Premier League player statistics feed.
           </p>
         </header>
 

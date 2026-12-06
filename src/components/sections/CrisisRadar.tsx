@@ -9,6 +9,19 @@ const BENCHMARK_MAX = 2;
 const ELITE_BENCHMARK = 1.8;
 const RELEGATION_BENCHMARK = 0.9;
 
+/**
+ * Mauricio Pochettino took charge before the 22 November 2026 defeat at Liverpool.
+ * Verified via PulseLive fixtures: Liverpool 4–0, Brentford 0–4, Newcastle 1–2,
+ * then Coventry City 3–1. Pre-match snapshot covers his first three matches.
+ */
+const MANAGER_RECORD: Record<
+  "pre_match" | "post_coventry",
+  { matches: number; points: number; conceded: number }
+> = {
+  pre_match: { matches: 3, points: 0, conceded: 10 },
+  post_coventry: { matches: 4, points: 3, conceded: 11 },
+};
+
 type BenchmarkTone = "alarm" | "gold" | "neutral";
 
 const BENCHMARK_FILL: Record<BenchmarkTone, string> = {
@@ -50,8 +63,10 @@ function BenchmarkBar({
 }
 
 function ManagerBenchmark({ className }: { className?: string }) {
-  const { data } = useSnapshot();
-  const gap = ELITE_BENCHMARK - data.currentPpg;
+  const { mode } = useSnapshot();
+  const record = MANAGER_RECORD[mode];
+  const managerPpg = record.points / record.matches;
+  const gap = ELITE_BENCHMARK - managerPpg;
 
   return (
     <article
@@ -59,19 +74,20 @@ function ManagerBenchmark({ className }: { className?: string }) {
     >
       <p className="type-eyebrow">Manager Crisis Benchmark</p>
       <h3 className="mt-3 text-3xl text-ink">
-        {data.currentPpg.toFixed(2)}{" "}
+        {managerPpg.toFixed(2)}{" "}
         <span className="text-ink-tertiary">vs</span>{" "}
         {ELITE_BENCHMARK.toFixed(2)}
       </h3>
       <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-        Pochettino&apos;s opening pace against the historical Premier League
-        benchmark curve.
+        Pochettino&apos;s {record.matches} matches in charge — {record.points}{" "}
+        {record.points === 1 ? "point" : "points"}, {record.conceded} conceded —
+        against the historical Premier League benchmark curve.
       </p>
 
       <div className="mt-6 grid gap-4">
         <BenchmarkBar
-          label="Pochettino · current pace"
-          value={data.currentPpg}
+          label="Pochettino · points per game"
+          value={managerPpg}
           tone="alarm"
         />
         <BenchmarkBar

@@ -42,18 +42,18 @@ export default function Home() {
   const screamStats: [string, string][] = isPresentDay
     ? [
         ["3–1", "Last result, at Old Trafford"],
-        ["11", "Points on the board"],
-        ["10", "Goals conceded in three matches"],
+        ["11", "Points on the board after 14 matches"],
+        ["7", "Goals conceded in Pochettino's last three matches"],
         [relegation.value, "Chance of relegation"],
-        ["1921", "Last manager to start this badly"],
+        ["2 W · 5 D · 7 L", "Season record after 14 matches"],
         [modelledExposure, "Modelled exposure"],
       ]
     : [
         ["11", "League games without a win"],
-        ["5–2", "Last three points, at Ipswich"],
-        ["10", "Goals conceded in three matches"],
+        ["5–2", "Last three points: 30 Aug, at home to Ipswich"],
+        ["10", "Goals conceded in Pochettino's first three matches"],
         [relegation.value, "Chance of relegation"],
-        ["1921", "Last manager to start this badly"],
+        ["1 W · 5 D · 7 L", "Season record after 13 matches"],
         [modelledExposure, "Modelled exposure"],
       ];
 

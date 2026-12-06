@@ -59,7 +59,7 @@ const PRE_MATCH_BASELINE: SnapshotBaseline = {
 
 const POST_COVENTRY_BASELINE: SnapshotBaseline = {
   mode: "post_coventry",
-  position: 17,
+  position: 19,
   played: 14,
   points: 11,
   wins: 2,

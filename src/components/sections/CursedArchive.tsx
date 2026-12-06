@@ -46,7 +46,7 @@ export function CursedArchive() {
           </h2>
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             {isPresentDay
-              ? "Matchday 14 standings · the bottom six. United's 3–1 win over Coventry lifts them to 17th and above the line."
+              ? "Matchday 14 standings · the bottom six. The 3–1 win over Coventry leaves United 19th on 11 points, one point behind 17th-placed Ipswich."
               : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen."}
           </p>
         </header>

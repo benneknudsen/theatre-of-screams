@@ -65,7 +65,7 @@ export default async function Image() {
                 fontWeight: 700,
               }}
             >
-              Forensic Crisis Dossier // Season 2026/27
+              Forensic Crisis Dossier // Matchday 14
             </span>
           </div>
 
@@ -121,7 +121,7 @@ export default async function Image() {
                 color: "#DA291C",
               }}
             >
-              41.3%
+              24.8%
             </span>
           </div>
 
@@ -151,7 +151,7 @@ export default async function Image() {
                 color: "#FFF8ED",
               }}
             >
-              −£350M
+              −£210M
             </span>
           </div>
 

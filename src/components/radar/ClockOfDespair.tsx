@@ -27,10 +27,13 @@ function ClockPills({ units }: { units: ClockUnit[] }) {
 
 export function ClockOfDespair({ className }: { className?: string }) {
   const { data, isPresentDay } = useSnapshot();
+  const lastWin = data.lastWin;
   const droughtBroken = isPresentDay || data.droughtBroken;
 
-  // In present day (post_coventry), the 96-day drought has been broken by the 3–1 win over Coventry.
-  // In the pre-match historical snapshot, the clock is frozen at Coventry kickoff (96 days, 23 hours).
+  // Frozen snapshot: last league win was 30 Aug 2026, 16:30 BST (Man Utd 5–2 Ipswich Town).
+  // The matchday 14 fixture kicked off 5 Dec 2026, 16:35 GMT — 97 days, 1 hour and 5 minutes later.
+  const FROZEN = { days: "97", hours: "01", minutes: "05", seconds: "00" };
+
   const units: ClockUnit[] = droughtBroken
     ? [
         { value: "00", label: "Days" },
@@ -39,10 +42,10 @@ export function ClockOfDespair({ className }: { className?: string }) {
         { value: "00", label: "Seconds" },
       ]
     : [
-        { value: "96", label: "Days" },
-        { value: "23", label: "Hours" },
-        { value: "00", label: "Minutes" },
-        { value: "00", label: "Seconds" },
+        { value: FROZEN.days, label: "Days" },
+        { value: FROZEN.hours, label: "Hours" },
+        { value: FROZEN.minutes, label: "Minutes" },
+        { value: FROZEN.seconds, label: "Seconds" },
       ];
 
   return (
@@ -76,19 +79,19 @@ export function ClockOfDespair({ className }: { className?: string }) {
       {droughtBroken ? (
         <div className="mt-6 border-t border-hairline pt-4">
           <p className="type-mono text-[0.6875rem] font-bold text-positive">
-            00 Days · Sejrstørke brudt
+            00 Days · Drought broken
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Victory secured: Manchester United 3–1 Coventry City · Old Trafford · 5 December 2026.
+            Victory secured: Manchester United {lastWin?.score ?? "3–1"} {lastWin?.opponent ?? "Coventry City"} · {lastWin?.venue ?? "Old Trafford"} · 5 December 2026, 16:35 GMT.
           </p>
         </div>
       ) : (
         <div className="mt-6 border-t border-hairline pt-4">
           <p className="type-mono text-[0.6875rem] font-bold text-alarm">
-            96 Days · Frozen at kickoff
+            97 Days · Clock frozen at kickoff
           </p>
           <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Timer stopped at matchday 14 kickoff (5 Dec 2026 15:00 GMT). Previous win: 30 August 2026 (Ipswich Town 2–5 Manchester United).
+            Stopped at the matchday 14 kickoff (5 Dec 2026, 16:35 GMT). Previous league win: 30 August 2026, Manchester United 5–2 Ipswich Town at Old Trafford.
           </p>
         </div>
       )}

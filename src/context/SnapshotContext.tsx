@@ -45,10 +45,10 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   post_coventry: {
     mode: "post_coventry",
     announcement:
-      "Present-day scenario displayed. Manchester United are 17th with 11 points following the 3–1 win over Coventry City.",
-    headerStatus: "Present Day · 11 points · 17th place",
+      "Present-day scenario displayed. Manchester United are 19th with 11 points after beating Coventry City 3–1.",
+    headerStatus: "Present Day · 11 points · 19th place",
     heroLead:
-      "The 3–1 victory over Coventry City lifts United out of the drop zone into 17th place and breaks the 96-day win drought.",
+      "The 3–1 win over Coventry City ended a 97-day wait and lifted United to 11 points — still 19th, one point from safety.",
     metrics: [
       {
         id: "relegation-probability",
@@ -63,12 +63,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "final-position",
         label: "Current league position",
-        value: "17th",
-        trend: {
-          direction: "up",
-          value: "+2",
-          label: "Positions",
-        },
+        value: "19th",
       },
       {
         id: "projected-points",

@@ -331,7 +331,7 @@ export function HeroBarometer() {
           trend={positionMetric?.trend}
           note={
             isPresentDay
-              ? "Up from 19th following the 3–1 win over Coventry City."
+              ? "Nineteenth. The win over Coventry closed the gap to 17th to a single point."
               : "Nineteenth in the table after thirteen matches."
           }
         />

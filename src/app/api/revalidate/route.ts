@@ -11,7 +11,7 @@ import {
 import type { SnapshotData } from "@/types/snapshot";
 
 const POST_COVENTRY_ANNOUNCEMENT =
-  "Post-Coventry present-day scenario displayed. A 3–1 win over Coventry City lifts Manchester United to 17th place with 11 points.";
+  "Present-day snapshot revalidated. Manchester United sit 19th with 11 points after beating Coventry City 3–1.";
 
 async function extractSecret(request: NextRequest): Promise<string | null> {
   const querySecret = request.nextUrl.searchParams.get("secret");

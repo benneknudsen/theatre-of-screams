@@ -1,0 +1,1649 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-snapshot="pre_match">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An editorial crisis dossier mapping Manchester United's projected relegation battle after matchday 13.">
+  <meta name="theme-color" content="#FAF7EF">
+  <title>Manchester United Crisis Archive — 2026/27</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem('mufc-archive-theme');
+        document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+      } catch (_) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../tokens.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+  <style>
+    @layer od-layout {
+      [hidden]:not([hidden="until-found" i]) { display: none !important; }
+      dialog:not([open]) { display: none !important; }
+      :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+      .od-stack { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+      .od-row { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+      .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+      .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+      .od-fill { flex: 1 1 0; min-width: 0; }
+      .od-fixed { flex: none; }
+      .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+      :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+      .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+      .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+      .od-nowrap { white-space: nowrap; }
+      .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+      .od-touch { min-width: 44px; min-height: 44px; }
+    }
+    :root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: auto; background: var(--bg-canvas); }
+    body {
+      margin: 0;
+      min-width: 320px;
+      color: var(--text-primary);
+      background: var(--bg-canvas);
+      font-family: var(--font-body);
+      font-size: var(--type-body);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: color var(--duration-base) var(--ease-enter), background-color var(--duration-base) var(--ease-enter);
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        repeating-linear-gradient(0deg, transparent 0, transparent 79px, var(--grid-line) 79px, var(--grid-line) 80px),
+        repeating-linear-gradient(90deg, transparent 0, transparent 79px, var(--grid-line) 79px, var(--grid-line) 80px);
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; }
+    a { color: inherit; }
+    img, svg { max-width: 100%; }
+    h1, h2, h3, p, figure, blockquote { margin: 0; }
+    h1, h2, h3 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+    .skip-link {
+      position: fixed;
+      z-index: 200;
+      top: 8px;
+      left: 8px;
+      padding: 12px 16px;
+      color: var(--bg-canvas);
+      background: var(--text-primary);
+      transform: translateY(-160%);
+    }
+    .skip-link:focus { transform: translateY(0); }
+    .mono { font-family: var(--font-mono); }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .display {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      line-height: 1.02;
+      text-transform: uppercase;
+    }
+    .serif-lead {
+      max-width: 30ch;
+      font-family: var(--font-editorial);
+      font-size: var(--type-lead);
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    /* Fixed archive chrome */
+    .site-header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 100;
+      height: var(--header-height);
+      display: flex;
+      align-items: center;
+      gap: var(--space-6);
+      padding-inline: var(--space-6);
+      border-bottom: 1px solid var(--border-hairline);
+      background: var(--bg-header);
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+      margin-right: auto;
+      text-decoration: none;
+    }
+    .monogram {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 32px;
+      flex: none;
+      color: var(--bg-canvas);
+      background: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+    .brand-copy {
+      overflow: hidden;
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      line-height: 1.35;
+      letter-spacing: 0.03em;
+      text-overflow: ellipsis;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .match-status {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-alarm);
+    }
+    .header-controls { display: flex; gap: var(--space-2); flex: none; }
+    .snapshot-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-1);
+      flex: none;
+      padding: var(--space-1);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      background: var(--bg-surface-elevated);
+    }
+    .snapshot-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: 0;
+      white-space: nowrap;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: color var(--duration-fast) var(--ease-enter), background-color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter);
+    }
+    .snapshot-button:active { transform: scale(0.96); }
+    .snapshot-button[aria-pressed="true"] {
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      box-shadow: 0 2px 8px var(--shadow-color);
+    }
+    .snapshot-dot {
+      width: 6px;
+      height: 6px;
+      flex: none;
+      border-radius: var(--radius-pill);
+      background: var(--text-tertiary);
+      transition: background-color var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter);
+    }
+    .snapshot-button[aria-pressed="true"] .snapshot-dot {
+      background: var(--trend-positive);
+      box-shadow: 0 0 0 3px var(--trend-positive-bg);
+    }
+    #snapshot-pre[aria-pressed="true"] .snapshot-dot {
+      background: var(--accent-alarm);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .snapshot-label-compact { display: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .trend-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      max-width: 100%;
+      padding: 2px 8px;
+      border: 1px solid var(--trend-positive-border);
+      border-radius: var(--radius-pill);
+      color: var(--trend-positive);
+      background: var(--trend-positive-bg);
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      font-weight: 700;
+      line-height: 1.5;
+      letter-spacing: 0;
+    }
+    .finance-inner .trend-badge {
+      color: var(--audit-positive);
+      background: var(--audit-positive-bg);
+      border-color: var(--audit-positive-border);
+    }
+    .gauge-trend { display: flex; justify-content: center; padding-top: var(--space-4); }
+    .mountain-card > .trend-badge { margin-top: var(--space-4); }
+    .hero-stat dd .trend-badge, .audit-total .trend-badge { margin-top: var(--space-3); }
+    :root[data-snapshot="post_coventry"] .status-dot { background: var(--trend-positive); }
+    :root[data-snapshot="post_coventry"] .clock-card { border-color: var(--trend-positive-border); }
+    @media (hover: hover) and (pointer: fine) {
+      .snapshot-button:hover { color: var(--text-primary); background: var(--bg-surface); }
+    }
+    .icon-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-size: var(--type-label);
+      font-weight: 700;
+      cursor: pointer;
+      transition: color var(--duration-fast), background-color var(--duration-fast), border-color var(--duration-fast);
+    }
+    .icon-button:hover { border-color: var(--border-active); background: var(--bg-surface-elevated); }
+    .icon-button:active { background: var(--accent-soft); }
+    .icon-button:disabled { opacity: 0.48; cursor: wait; }
+    .icon-button .od-icon { --od-icon-size: 18px; }
+
+    .breaking-ribbon {
+      position: fixed;
+      inset: var(--header-height) 0 auto;
+      z-index: 99;
+      height: var(--ribbon-height);
+      overflow: hidden;
+      color: #FFF8ED;
+      background: #4B0F18;
+      border-bottom: 1px solid rgba(255, 248, 237, 0.16);
+    }
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      height: 100%;
+      animation: archive-crawl 52s linear infinite;
+    }
+    .ticker-list {
+      display: flex;
+      align-items: center;
+      flex: none;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .ticker-list li {
+      display: flex;
+      align-items: center;
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .ticker-list li::after {
+      content: "";
+      width: 5px;
+      height: 5px;
+      margin-inline: var(--space-6);
+      border: 1px solid #FF8F88;
+      transform: rotate(45deg);
+    }
+    @keyframes archive-crawl { to { transform: translateX(-50%); } }
+
+    .mobile-progress {
+      position: fixed;
+      inset: var(--chrome-offset) 0 auto;
+      z-index: 98;
+      display: none;
+      height: 3px;
+      background: var(--track);
+    }
+    .mobile-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: var(--accent-alarm);
+      transform: scaleX(0);
+      transform-origin: left;
+    }
+
+    /* GetArtcraft-inspired desktop index rail */
+    .section-rail {
+      position: fixed;
+      z-index: 80;
+      top: 50%;
+      left: var(--space-6);
+      width: var(--rail-width);
+      transform: translateY(-45%);
+    }
+    .rail-inner { position: relative; padding-left: var(--space-6); }
+    .rail-track {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 0;
+      width: 1px;
+      background: var(--track);
+    }
+    .rail-progress {
+      width: 100%;
+      height: 100%;
+      background: var(--accent-alarm);
+      transform: scaleY(0);
+      transform-origin: top;
+    }
+    .rail-dot {
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 9px;
+      height: 9px;
+      border: 2px solid var(--bg-canvas);
+      border-radius: var(--radius-pill);
+      background: var(--accent-alarm);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .rail-nav { display: grid; gap: var(--space-2); }
+    .rail-link {
+      display: grid;
+      grid-template-columns: 26px 1fr;
+      gap: var(--space-2);
+      align-items: start;
+      min-height: 44px;
+      padding: 10px 0;
+      color: var(--text-tertiary);
+      font-family: var(--font-mono);
+      font-size: 0.625rem;
+      line-height: 1.45;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: color var(--duration-fast);
+    }
+    .rail-link:hover { color: var(--text-primary); }
+    .rail-link[aria-current="true"] { color: var(--text-primary); font-weight: 700; }
+    .rail-link[aria-current="true"] .rail-number { color: var(--accent-alarm); }
+    .rail-number { font-variant-numeric: tabular-nums; }
+
+    .site-main {
+      margin-left: calc(var(--rail-width) + var(--space-16));
+      padding-top: var(--chrome-offset);
+    }
+    .section {
+      position: relative;
+      width: min(100%, var(--content-max));
+      margin-inline: auto;
+      padding: var(--space-24) var(--page-gutter);
+      scroll-margin-top: var(--chrome-offset);
+    }
+    .section + .section:not(.finance-section) { border-top: 1px solid var(--border-hairline); }
+    .section-heading { position: relative; z-index: 1; margin-bottom: var(--space-16); }
+    .section-heading .eyebrow { padding-bottom: var(--space-4); border-bottom: 1px solid var(--border-hairline); }
+    .section-heading h2 {
+      max-width: 11ch;
+      margin-top: var(--space-8);
+      font-family: var(--font-display);
+      font-size: var(--type-section);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 0.9;
+      text-transform: uppercase;
+    }
+    .section-intro { max-width: 48ch; margin-top: var(--space-6); color: var(--text-secondary); }
+    .watermark {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      color: var(--watermark);
+      font-family: var(--font-display);
+      font-weight: 900;
+      letter-spacing: -0.08em;
+      line-height: 0.75;
+      white-space: nowrap;
+      will-change: transform;
+    }
+
+    /* 01 — Barometer */
+    .hero {
+      min-height: calc(100svh - var(--chrome-offset));
+      display: grid;
+      grid-template-columns: minmax(0, 1.22fr) minmax(300px, 0.78fr);
+      gap: clamp(var(--space-8), 6vw, var(--space-20));
+      align-items: center;
+      overflow: clip;
+      padding-top: var(--space-16);
+    }
+    .hero-watermark { top: 18%; right: -4%; font-size: min(44vw, 620px); }
+    .hero-copy { position: relative; z-index: 1; }
+    .hero-meta { border-radius: 8px; 
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-block: var(--space-3);
+      border-block: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+    }
+    .hero h1 {
+      max-width: 8.5ch;
+      margin-block: var(--space-10) var(--space-8);
+      font-family: var(--font-display);
+      font-size: clamp(3.6rem, 7.8vw, 7.5rem); margin-block: var(--space-3) var(--space-4);
+      font-weight: 900;
+      letter-spacing: 0.015em;
+      line-height: 0.96;
+      text-transform: uppercase;
+    }
+    .scroll-cue {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-3);
+      margin-top: var(--space-12);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      text-transform: uppercase;
+    }
+    .scroll-cue .od-icon { --od-icon-size: 18px; color: var(--accent-alarm); }
+    .gauge-panel { border-radius: 20px; box-shadow: 0 4px 20px -2px rgba(75, 15, 24, 0.04);  position: relative; z-index: 1; }
+    .gauge-figure {
+      padding-block: var(--space-6);
+      border-block: 1px solid var(--border-hairline);
+    }
+    .gauge-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .gauge-track { fill: none; stroke: var(--track); stroke-width: 2; }
+    .gauge-progress {
+      fill: none;
+      stroke: var(--accent-alarm);
+      stroke-width: 7;
+      stroke-linecap: square;
+      stroke-dasharray: 41.3 100;
+      transform: rotate(-90deg);
+      transform-origin: center;
+      transition: stroke-dasharray var(--duration-base) var(--ease-enter);
+    }
+    .gauge-inner { fill: none; stroke: var(--border-hairline); stroke-width: 1; }
+    .gauge-number {
+      fill: var(--text-primary);
+      font-family: var(--font-display);
+      font-size: 66px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-anchor: middle;
+    }
+    .gauge-caption {
+      fill: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 8px;
+      letter-spacing: 0.8px;
+      text-anchor: middle;
+      text-transform: uppercase;
+    }
+    .hero-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .hero-stat { padding: var(--space-5) var(--space-4); border-right: 1px solid var(--border-hairline); }
+    .hero-stat:first-child { padding-left: 0; }
+    .hero-stat:last-child { padding-right: 0; border-right: 0; }
+    .hero-stat dt { color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.625rem; line-height: 1.5; text-transform: uppercase; }
+    .hero-stat dd { margin: var(--space-2) 0 0; font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+
+    /* 02 — Crisis bento */
+    .radar-watermark { top: 3%; right: -3%; font-size: min(26vw, 360px); }
+    .crisis-grid { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--space-4); }
+    .crisis-card {
+      min-width: 0;
+      padding: clamp(var(--space-6), 2.5vw, var(--space-8));
+      border: 1px solid rgba(75, 15, 24, 0.08);
+      border-radius: 18px;
+      background: var(--bg-surface);
+      box-shadow: 0 4px 20px -2px rgba(75, 15, 24, 0.05), 0 1px 3px 0 rgba(75, 15, 24, 0.03);
+      transition: transform var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter), border-color var(--duration-fast);
+    }
+    .crisis-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px -4px rgba(75, 15, 24, 0.08);
+      border-color: rgba(75, 15, 24, 0.2);
+    }
+    .crisis-card:hover { border-color: var(--border-active); }
+    .crisis-card h3 { font-family: var(--font-display); font-size: 2rem; font-weight: 700; line-height: 1; text-transform: uppercase; }
+    .card-kicker { margin-bottom: var(--space-8); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .card-description { margin-top: var(--space-3); color: var(--text-secondary); font-size: var(--type-small); }
+    .clock-card { grid-column: span 7; }
+    .mountain-card { grid-column: span 5; background: var(--bg-surface); }
+    .record-card { grid-column: span 5; }
+    .fixture-card { grid-column: span 7; }
+    .clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin-top: var(--space-8); }
+    .clock-unit { padding: var(--space-4) var(--space-3); border-radius: 12px; background: var(--bg-surface-elevated); text-align: center; }
+    .clock-value { font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.2rem); font-weight: 800; line-height: 0.95; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+    .clock-label { margin-top: var(--space-2); color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .clock-date { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid rgba(75, 15, 24, 0.08); color: var(--text-secondary); font-size: var(--type-small); }
+    .pace-chart { display: block; width: 100%; height: auto; margin-top: var(--space-6); }
+    .pace-chart text { fill: var(--text-secondary); font-family: var(--font-mono); font-size: 11px; }
+    .pace-chart .pace-value { fill: var(--text-primary); font-weight: 700; text-anchor: end; }
+    .pace-track { fill: var(--track); }
+    .pace-current { fill: var(--accent-alarm); }
+    .pace-required { fill: var(--accent-gold); }
+    .pace-current, .pace-required {
+      transform-box: fill-box;
+      transform-origin: left center;
+      transition: transform var(--duration-base) var(--ease-enter);
+    }
+    .pace-axis { fill: var(--text-tertiary); font-size: 9px; }
+    .pace-notes { display: flex; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); color: var(--text-secondary); font-size: var(--type-small); }
+    .record-number { margin-top: var(--space-8); color: var(--accent-alarm); font-family: var(--font-display); font-size: clamp(7rem, 14vw, 12rem); font-weight: 800; letter-spacing: -0.01em; line-height: 0.7; }
+    .record-body { max-width: 22ch; margin-top: var(--space-6); font-family: var(--font-editorial); font-size: 1.6rem; font-style: italic; line-height: 1.25; }
+    .record-note { margin-top: var(--space-8); padding-top: var(--space-4); border-top: 1px solid var(--border-hairline); color: var(--text-secondary); font-size: var(--type-small); }
+    .fixture-list { margin-top: var(--space-6); }
+    .fixture-row { display: grid; grid-template-columns: 70px 1fr; gap: var(--space-4); padding-block: var(--space-5); border-top: 1px solid var(--border-hairline); }
+    .fixture-type { color: var(--accent-alarm); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .fixture-match { display: block; font-weight: 600; line-height: 1.4; }
+    .fixture-venue, .fixture-tag { display: block; margin-top: var(--space-1); color: var(--text-secondary); font-size: var(--type-small); }
+    .fixture-tag { color: var(--text-tertiary); font-family: var(--font-mono); font-size: 0.625rem; text-transform: uppercase; }
+
+    /* 03 — Forensic audit */
+    .finance-section { width: 100%; max-width: none; padding-inline: var(--page-gutter); }
+    .finance-inner {
+      position: relative;
+      max-width: calc(var(--content-max) - (2 * var(--page-gutter)));
+      margin-inline: auto;
+      padding: clamp(var(--space-8), 5vw, var(--space-16));
+      overflow: hidden;
+      color: var(--audit-text);
+      background: var(--audit-bg);
+      border: 1px solid var(--audit-border);
+    }
+    .finance-inner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(90deg, transparent 0, transparent 119px, rgba(255,255,255,0.025) 119px, rgba(255,255,255,0.025) 120px);
+    }
+    .audit-top { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-8); align-items: end; }
+    .finance-inner .eyebrow { color: var(--audit-alarm); }
+    .finance-inner h2 {
+      max-width: 9ch;
+      margin-top: var(--space-6);
+      font-family: var(--font-display);
+      font-size: var(--type-section);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.04;
+      text-transform: uppercase;
+    }
+    .audit-total { text-align: right; }
+    .audit-total-label { display: block; color: var(--audit-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .audit-total-value { display: block; margin-top: var(--space-3); color: var(--audit-alarm); font-family: var(--font-display); font-size: clamp(4.5rem, 9vw, 8.5rem); font-weight: 700; letter-spacing: -0.01em; line-height: 0.8; white-space: nowrap; }
+    .scenario-area { position: relative; display: grid; grid-template-columns: minmax(280px, 0.7fr) 1fr; gap: var(--space-6); align-items: center; margin-top: var(--space-12); padding-block: var(--space-4); border-block: 1px solid var(--audit-border); }
+    .scenario-switch { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1); padding: var(--space-1); background: var(--audit-surface); border: 1px solid var(--audit-border); }
+    .scenario-button {
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 18px;
+      color: var(--audit-secondary);
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: var(--type-micro);
+      line-height: 1.4;
+      cursor: pointer;
+      transition: color var(--duration-fast), background-color var(--duration-fast);
+    }
+    .scenario-button:hover { color: var(--audit-text); background: var(--audit-elevated); }
+    .scenario-button[aria-pressed="true"] { color: var(--audit-bg); background: var(--audit-text); }
+    .scenario-note { color: var(--audit-secondary); font-size: var(--type-small); }
+    .audit-chart-panel { position: relative; margin-top: var(--space-8); padding: var(--space-6); border: 1px solid var(--audit-border); background: var(--audit-surface); }
+    .audit-chart-title { margin-bottom: var(--space-6); color: var(--audit-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .audit-bars { display: grid; gap: var(--space-4); }
+    .audit-bar-row { display: grid; grid-template-columns: minmax(120px, 0.75fr) minmax(160px, 2fr) 90px; gap: var(--space-4); align-items: center; }
+    .audit-bar-label { color: var(--audit-secondary); font-size: var(--type-small); }
+    .audit-bar-value { color: var(--audit-text); font-family: var(--font-mono); font-size: var(--type-label); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+    .audit-bar-track { height: 10px; background: var(--audit-track); overflow: hidden; }
+    .audit-bar-fill { width: 100%; height: 100%; background: var(--audit-alarm); transform: scaleX(0.28); transform-origin: left; transition: transform var(--duration-slow) var(--ease-enter); }
+    .audit-bar-row:nth-child(2) .audit-bar-fill { background: var(--audit-gold); }
+    .audit-grid { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--space-4); margin-top: var(--space-4); }
+    .audit-card { border-radius: 14px;  grid-column: span 2; min-height: 208px; display: flex; flex-direction: column; padding: var(--space-6); border: 1px solid var(--audit-border); border-radius: 18px; background: var(--audit-surface); transition: background-color var(--duration-fast), border-color var(--duration-fast); }
+    .audit-card:nth-child(1) { grid-column: span 2; }
+    .audit-card:nth-child(2) { grid-column: span 4; background: var(--audit-elevated); }
+    .audit-card:hover { border-color: var(--audit-border-strong); }
+    .audit-card-top { display: flex; justify-content: space-between; gap: var(--space-4); align-items: start; }
+    .audit-card h3 { max-width: 25ch; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+    .audit-index { color: var(--audit-tertiary); font-family: var(--font-mono); font-size: var(--type-micro); }
+    .audit-value { display: block; margin-block: var(--space-6); color: var(--audit-alarm); font-family: var(--font-mono); font-size: clamp(1.4rem, 2.5vw, 2.15rem); font-weight: 700; letter-spacing: 0.005em; line-height: 1; white-space: nowrap; }
+    .audit-card p { margin-top: auto; color: var(--audit-secondary); font-size: var(--type-small); line-height: 1.55; }
+    .balance-sheet { position: relative; display: grid; grid-template-columns: 1.4fr 0.8fr 0.8fr; gap: var(--space-8); align-items: end; margin-top: var(--space-8); padding-top: var(--space-8); border-top: 1px solid var(--audit-border-strong); }
+    .balance-sheet h3 { max-width: 18ch; font-family: var(--font-editorial); font-size: 2rem; font-style: italic; font-weight: 400; line-height: 1.15; }
+    .balance-sheet p { margin-top: var(--space-4); color: var(--audit-secondary); font-size: var(--type-small); }
+    .balance-stat { padding-left: var(--space-6); border-left: 1px solid var(--audit-border); }
+    .balance-value { display: block; font-family: var(--font-display); font-size: clamp(3rem, 5vw, 5rem); font-weight: 700; line-height: 0.9; white-space: nowrap; }
+    .balance-label { display: block; margin-top: var(--space-3); color: var(--audit-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .exposure-note { position: relative; margin-top: var(--space-6); color: var(--audit-tertiary); font-size: var(--type-label); }
+
+    /* 04 — Table */
+    .table-watermark { right: -2%; bottom: 4%; font-size: min(28vw, 390px); }
+    .table-wrap { border-radius: 18px; overflow: hidden; box-shadow: 0 4px 20px -2px rgba(75, 15, 24, 0.04);  position: relative; z-index: 1; border-top: 2px solid var(--text-primary); }
+    .league-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .league-table caption { padding-block: var(--space-4); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-align: left; text-transform: uppercase; }
+    .league-table th, .league-table td { padding: var(--space-5) var(--space-4); border-bottom: 1px solid var(--border-hairline); text-align: right; vertical-align: middle; }
+    .league-table th { color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); font-weight: 400; text-transform: uppercase; }
+    .league-table th:nth-child(1), .league-table td:nth-child(1) { width: 8%; text-align: left; }
+    .league-table th:nth-child(2), .league-table td:nth-child(2) { width: 52%; text-align: left; }
+    .league-table th:nth-child(3), .league-table td:nth-child(3) { width: 10%; }
+    .league-table th:nth-child(4), .league-table td:nth-child(4) { width: 12%; }
+    .league-table th:nth-child(5), .league-table td:nth-child(5) { width: 18%; }
+    .club-name { display: block; font-weight: 600; line-height: 1.35; }
+    .club-record { display: block; margin-top: var(--space-1); color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.625rem; line-height: 1.5; }
+    .position-number, .points-number, .goal-difference { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .points-number { font-weight: 700; }
+    .relegation-rule td { padding: var(--space-2) var(--space-4); color: var(--accent-alarm); border-bottom: 1px solid var(--accent-alarm); font-family: var(--font-mono); font-size: 0.625rem; letter-spacing: 0.05em; text-align: center !important; text-transform: uppercase; }
+    .united-row { background: var(--accent-soft); }
+    .united-row .club-name, .united-row .points-number { color: var(--accent-alarm); }
+    .destination { display: inline-block; margin-top: var(--space-2); padding: 3px 6px; border: 1px solid var(--accent-alarm); color: var(--accent-alarm); font-family: var(--font-mono); font-size: 0.5625rem; line-height: 1.4; text-transform: uppercase; }
+
+    /* 05 — Honest empty register */
+    .squad-register { position: relative; z-index: 1; border-block: 2px solid var(--text-primary); }
+    .squad-columns { display: grid; grid-template-columns: 1.4fr 0.8fr 0.65fr 0.75fr 0.55fr 0.75fr; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .squad-empty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 0.5fr); gap: var(--space-8); padding: var(--space-12) var(--space-4); }
+    .squad-empty h3 { max-width: 14ch; font-family: var(--font-display); font-size: clamp(2.5rem, 5vw, 4.5rem); font-weight: 700; line-height: 0.95; text-transform: uppercase; }
+    .squad-empty p { max-width: 48ch; margin-top: var(--space-4); color: var(--text-secondary); }
+    .pending-spec { align-self: center; padding-left: var(--space-6); border-left: 1px solid var(--border-hairline); }
+    .pending-spec span { display: block; }
+    .pending-spec span:first-child { font-family: var(--font-editorial); font-size: 1.5rem; font-style: italic; line-height: 1.3; }
+    .pending-spec span:last-child { margin-top: var(--space-6); color: var(--accent-alarm); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+
+    
+    /* 05 — Squad Flop Register */
+    .squad-register { position: relative; z-index: 1; border-block: 2px solid var(--text-primary); }
+    .squad-columns { display: grid; grid-template-columns: 1.8fr 0.8fr 0.65fr 0.75fr 0.65fr 1.8fr; gap: var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .squad-row { display: grid; grid-template-columns: 1.8fr 0.8fr 0.65fr 0.75fr 0.65fr 1.8fr; gap: var(--space-4); padding: var(--space-5) var(--space-4); border-bottom: 1px solid var(--border-hairline); align-items: center; transition: background var(--duration-fast) var(--ease-enter), transform var(--duration-fast) var(--ease-enter); }
+    .squad-row:hover { background: var(--bg-surface-elevated); transform: translateX(4px); }
+    .squad-row.critical-flop { background: rgba(218, 41, 28, 0.04); }
+    .squad-row.critical-flop:hover { background: rgba(218, 41, 28, 0.08); }
+    .player-cell { display: flex; align-items: center; gap: var(--space-3); }
+    .player-badge { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid var(--border-hairline); background: var(--bg-surface); font-family: var(--font-mono); font-size: 0.75rem; font-weight: 700; color: var(--text-primary); flex: none; }
+    .player-name { font-family: var(--font-display); font-size: 1.35rem; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; line-height: 1; color: var(--text-primary); }
+    .player-sub { font-size: var(--type-micro); color: var(--text-secondary); margin-top: 2px; }
+    .rating-badge { display: inline-flex; align-items: baseline; gap: 2px; font-family: var(--font-display); font-size: 1.75rem; font-weight: 900; line-height: 1; }
+    .rating-badge.abysmal { color: var(--accent-alarm); }
+    .rating-badge.poor { color: var(--accent-gold); }
+    .disaster-tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border: 1px solid var(--accent-alarm); background: rgba(218, 41, 28, 0.08); color: var(--accent-alarm); font-family: var(--font-mono); font-size: 0.6875rem; line-height: 1.25; text-transform: uppercase; font-weight: 700; }
+    .disaster-sub { display: block; font-size: 0.6875rem; color: var(--text-secondary); margin-top: 4px; font-style: italic; }
+
+    /* 06 — The Cursed Archive */
+    .cursed-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-6); margin-top: var(--space-8); }
+    .cursed-card { border-radius: 18px;  grid-column: span 4; display: flex; flex-direction: column; justify-content: space-between; padding: var(--space-6); border: 1px solid var(--border-hairline); background: var(--bg-surface); transition: transform var(--duration-fast) var(--ease-enter), box-shadow var(--duration-fast) var(--ease-enter); position: relative; overflow: hidden; }
+    .cursed-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px var(--shadow-color); border-color: var(--border-active); }
+    .cursed-card.featured { grid-column: span 6; background: var(--bg-surface-elevated); border-left: 3px solid var(--accent-alarm); }
+    .cursed-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: var(--space-4); }
+    .cursed-tag { font-family: var(--font-mono); font-size: var(--type-micro); color: var(--accent-alarm); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; }
+    .cursed-stat { font-family: var(--font-display); font-size: clamp(2.5rem, 4.5vw, 4rem); font-weight: 900; line-height: 0.9; color: var(--text-primary); margin-block: var(--space-2) var(--space-4); letter-spacing: -0.02em; }
+    .cursed-card.featured .cursed-stat { font-size: clamp(3rem, 5.5vw, 5rem); color: var(--accent-alarm); }
+    .cursed-title { font-family: var(--font-editorial); font-size: 1.45rem; font-style: italic; line-height: 1.25; color: var(--text-primary); margin-bottom: var(--space-3); }
+    .cursed-desc { font-size: var(--type-small); color: var(--text-secondary); line-height: 1.5; }
+    .cursed-footer { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px dashed var(--border-hairline); font-family: var(--font-mono); font-size: var(--type-micro); color: var(--text-tertiary); text-transform: uppercase; }
+
+    @media (max-width: 900px) {
+      .squad-columns { display: none; }
+      .squad-row { grid-template-columns: 1fr; gap: var(--space-2); padding: var(--space-4); }
+      .cursed-card, .cursed-card.featured { grid-column: span 12; }
+    }
+
+    /* Colophon */
+    .colophon { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-16); padding-block: var(--space-20); border-top: 1px solid var(--border-hairline); }
+    .historical-quote { max-width: 12ch; font-family: var(--font-editorial); font-size: clamp(3.5rem, 7vw, 7rem); font-style: italic; line-height: 0.95; }
+    .quote-by { margin-top: var(--space-6); color: var(--text-secondary); font-family: var(--font-mono); font-size: var(--type-micro); text-transform: uppercase; }
+    .colophon-notes { align-self: end; }
+    .colophon-signoff { max-width: 32ch; font-family: var(--font-editorial); font-size: 1.5rem; line-height: 1.35; }
+    .source-note, .disclaimer { max-width: 58ch; margin-top: var(--space-5); color: var(--text-secondary); font-size: var(--type-small); }
+    .back-link { display: inline-flex; align-items: center; gap: var(--space-3); min-height: 44px; margin-top: var(--space-8); padding: 10px 0; border-bottom: 1px solid var(--text-primary); font-family: var(--font-mono); font-size: var(--type-label); text-decoration: none; text-transform: uppercase; }
+    .back-link:hover { color: var(--accent-alarm); border-color: var(--accent-alarm); }
+    .back-link .od-icon { --od-icon-size: 16px; }
+    .toast {
+      position: fixed;
+      z-index: 150;
+      right: var(--space-6);
+      bottom: var(--space-6);
+      max-width: min(420px, calc(100vw - 40px));
+      padding: var(--space-4) var(--space-5);
+      border: 1px solid var(--border-active);
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      box-shadow: 0 8px 32px var(--shadow-color);
+      font-size: var(--type-small);
+    }
+
+    @media (max-width: 1280px) {
+      .snapshot-label-full { display: none; }
+      .snapshot-label-compact { display: inline; }
+      .brand-copy { max-width: 180px; }
+    }
+    @media (max-width: 1100px) {
+      .section-rail { display: none; }
+      .mobile-progress { display: block; }
+      .site-main { margin-left: 0; }
+      .hero { grid-template-columns: minmax(0, 1fr) minmax(280px, 0.65fr); gap: var(--space-8); }
+      .match-status { display: none; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; min-height: auto; }
+      .hero-copy { padding-top: var(--space-8); }
+      .hero h1 { max-width: 9ch; }
+      .serif-lead { max-width: 34ch; }
+      .gauge-panel { border-radius: 20px; box-shadow: 0 4px 20px -2px rgba(75, 15, 24, 0.04);  width: min(100%, 560px); }
+      .clock-card, .mountain-card, .record-card, .fixture-card { grid-column: span 12; }
+      .audit-top { grid-template-columns: 1fr; }
+      .audit-total { text-align: left; }
+      .scenario-area { grid-template-columns: 1fr; }
+      .audit-card, .audit-card:nth-child(1), .audit-card:nth-child(2) { grid-column: span 3; }
+      .audit-card:nth-child(2) { grid-column: span 6; }
+      .balance-sheet { grid-template-columns: 1fr 1fr; }
+      .balance-sheet > :first-child { grid-column: 1 / -1; }
+      .balance-stat:first-of-type { padding-left: 0; border-left: 0; }
+    }
+    @media (max-width: 767px) {
+      .site-header { padding-inline: var(--space-4); gap: var(--space-3); }
+      .snapshot-switch { gap: 2px; padding: 2px; }
+      .snapshot-button { padding-inline: 10px; }
+      .brand-copy { max-width: 145px; }
+      .brand-copy .archive-long { display: none; }
+      .brand-copy::after { content: "CRISIS ARCHIVE"; }
+      .monogram { width: 38px; height: 30px; }
+      .section { padding: var(--space-16) var(--space-5); }
+      .section-heading { margin-bottom: var(--space-10); }
+      .section-heading h2 { margin-top: var(--space-6); }
+      .hero { padding-top: var(--space-10); }
+      .hero-meta { border-radius: 8px;  display: grid; gap: var(--space-2); }
+      .hero h1 { margin-block: var(--space-8); }
+      .hero-stats { margin-top: var(--space-2); }
+      .hero-stat { padding-inline: var(--space-2); }
+      .hero-stat dd { font-size: 1.4rem; }
+      .scroll-cue { margin-top: var(--space-8); }
+      .crisis-card { padding: var(--space-6); }
+      .clock { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) 0; }
+      .clock-unit:nth-child(3) { padding-left: 0; border-left: 0; }
+      .pace-notes { display: grid; gap: var(--space-2); }
+      .finance-section { padding-inline: var(--space-3); }
+      .finance-inner { padding: var(--space-8) var(--space-5); }
+      .audit-grid { grid-template-columns: 1fr; }
+      .audit-card, .audit-card:nth-child(1), .audit-card:nth-child(2) { grid-column: 1; min-height: 0; }
+      .audit-card p { margin-top: 0; }
+      .audit-bar-row { grid-template-columns: 1fr auto; gap: var(--space-2) var(--space-4); }
+      .audit-bar-track { grid-column: 1 / -1; grid-row: 2; }
+      .balance-sheet { gap: var(--space-6); }
+      .balance-stat { padding-left: var(--space-4); }
+      .league-table th, .league-table td { padding: var(--space-4) var(--space-2); font-size: var(--type-small); }
+      .league-table th:nth-child(1), .league-table td:nth-child(1) { width: 10%; }
+      .league-table th:nth-child(2), .league-table td:nth-child(2) { width: 50%; }
+      .league-table th:nth-child(3), .league-table td:nth-child(3) { width: 10%; }
+      .league-table th:nth-child(4), .league-table td:nth-child(4) { width: 12%; }
+      .league-table th:nth-child(5), .league-table td:nth-child(5) { width: 18%; }
+      .club-record { font-size: 0.5625rem; overflow-wrap: anywhere; }
+      .squad-columns { grid-template-columns: 1.4fr 0.8fr 0.65fr; }
+      .squad-columns span:nth-child(n+4) { display: none; }
+      .squad-empty { grid-template-columns: 1fr; padding-block: var(--space-8); }
+      .pending-spec { padding: var(--space-6) 0 0; border-top: 1px solid var(--border-hairline); border-left: 0; }
+      .colophon { grid-template-columns: 1fr; gap: var(--space-10); }
+      .toast { right: var(--space-5); bottom: var(--space-5); }
+    }
+    @media (max-width: 420px) {
+      .site-header { gap: var(--space-2); }
+      .snapshot-button { padding-inline: 8px; }
+      .snapshot-dot { width: 5px; height: 5px; }
+      .brand-copy { display: none; }
+      .header-controls { gap: var(--space-1); }
+      .icon-button { padding-inline: 10px; }
+      .hero-stat dt { font-size: 0.5625rem; }
+      .hero-stat dd { font-size: 1.2rem; }
+      .fixture-row { grid-template-columns: 54px 1fr; gap: var(--space-3); }
+      .scenario-switch { grid-template-columns: 1fr; }
+      .balance-sheet { grid-template-columns: 1fr; }
+      .balance-stat { padding: var(--space-5) 0 0; border-top: 1px solid var(--audit-border); border-left: 0; }
+      .league-table th, .league-table td { padding-inline: 5px; font-size: 0.75rem; }
+      .league-table caption { font-size: 0.5625rem; }
+      .destination { font-size: 0.5rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .ticker-track { animation: none; }
+      .breaking-ribbon { overflow-x: auto; }
+      .watermark { transform: none !important; will-change: auto; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#barometer">Skip to archive</a>
+
+  <header class="site-header">
+    <a class="brand" href="#barometer" aria-label="Manchester United Crisis Archive">
+      <span class="monogram" data-i18n="header.monogram">MUN</span>
+      <span class="brand-copy" data-i18n="header.archive">The Theatre of Screams // 2026–27 Archive</span>
+    </a>
+    <div class="match-status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span data-snapshot-i18n="headerStatus">Matchday 13 · 8 points · 19th place</span>
+    </div>
+    <div class="snapshot-switch" role="group" data-i18n-aria="snapshot.label" aria-label="Matchday snapshot / time machine">
+      <button class="snapshot-button" id="snapshot-pre" type="button" data-snapshot="pre_match" aria-pressed="true" data-i18n-aria="snapshot.preAria" aria-label="Show the Matchday 13 pre-match crisis baseline">
+        <span class="snapshot-dot" aria-hidden="true"></span>
+        <span class="snapshot-label-full" data-i18n="snapshot.preMatch">Matchday 13 (Pre-Match)</span>
+        <span class="snapshot-label-compact" data-i18n="snapshot.preShort">MD 13</span>
+      </button>
+      <button class="snapshot-button" id="snapshot-post" type="button" data-snapshot="post_coventry" aria-pressed="false" data-i18n-aria="snapshot.postAria" aria-label="Show the simulated post-Coventry present day">
+        <span class="snapshot-dot" aria-hidden="true"></span>
+        <span class="snapshot-label-full" data-i18n="snapshot.postCoventry">Post-Coventry (Present Day)</span>
+        <span class="snapshot-label-compact" data-i18n="snapshot.postShort">2–0 COV</span>
+      </button>
+    </div>
+    <span class="sr-only" id="snapshot-announcement" role="status" aria-live="polite"></span>
+    <div class="header-controls">
+      <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to Defcon 1 theme">
+        <svg class="od-icon" id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+          <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4 8.5 8.5 0 1 0 20 15.2Z"/>
+        </svg>
+        <svg class="od-icon" id="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" hidden>
+          <circle cx="12" cy="12" r="3.5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/>
+        </svg>
+      </button>
+      <button class="icon-button" id="language-toggle" type="button" aria-label="Switch to Danish">DA</button>
+    </div>
+  </header>
+
+  <div class="breaking-ribbon" aria-label="Breaking archive headlines">
+    <div class="ticker-track" id="ticker-track">
+      <ul class="ticker-list" id="ticker-primary">
+        <li>11 Premier League games without a win</li>
+        <li>Last 3 points: Aug 30 · Ipswich 5–2</li>
+        <li>10 goals conceded in Pochettino's first 3 matches</li>
+        <li>41.3% chance of relegation</li>
+        <li>Destination: EFL Championship</li>
+        <li>Adidas penalty clause trigger imminent</li>
+      </ul>
+      <ul class="ticker-list" id="ticker-secondary" aria-hidden="true">
+        <li>11 Premier League games without a win</li>
+        <li>Last 3 points: Aug 30 · Ipswich 5–2</li>
+        <li>10 goals conceded in Pochettino's first 3 matches</li>
+        <li>41.3% chance of relegation</li>
+        <li>Destination: EFL Championship</li>
+        <li>Adidas penalty clause trigger imminent</li>
+      </ul>
+    </div>
+  </div>
+  <div class="mobile-progress" role="progressbar" aria-label="Scroll progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="mobile-progress">
+    <div class="mobile-progress-fill" id="mobile-progress-fill"></div>
+  </div>
+
+  <aside class="section-rail" aria-label="Archive sections">
+    <div class="rail-inner">
+      <div class="rail-track" id="rail-track" aria-hidden="true">
+        <div class="rail-progress" id="rail-progress"></div>
+        <div class="rail-dot" id="rail-dot"></div>
+      </div>
+      <nav class="rail-nav" data-i18n-aria="nav.label" aria-label="Archive sections">
+        <a class="rail-link" href="#barometer" data-section-link="barometer" aria-current="true"><span class="rail-number">01</span><span data-i18n="nav.barometer">The Barometer</span></a>
+        <a class="rail-link" href="#crisis-radar" data-section-link="crisis-radar"><span class="rail-number">02</span><span data-i18n="nav.radar">Crisis Radar</span></a>
+        <a class="rail-link" href="#financial-abyss" data-section-link="financial-abyss"><span class="rail-number">03</span><span data-i18n="nav.finance">The Financial Abyss</span></a>
+        <a class="rail-link" href="#drop-zone" data-section-link="drop-zone"><span class="rail-number">04</span><span data-i18n="nav.table">The Drop Zone</span></a>
+        <a class="rail-link" href="#squad-index" data-section-link="squad-index"><span class="rail-number">05</span><span data-i18n="nav.squad">Squad Flop Index</span></a>
+        <a class="rail-link" href="#cursed-archive" data-section-link="cursed-archive"><span class="rail-number">06</span><span data-i18n="nav.cursed">Cursed Archive</span></a>
+      </nav>
+    </div>
+  </aside>
+
+  <main class="site-main" id="archive-main">
+    <!-- 01 / THE BAROMETER -->
+    <section class="section hero" id="barometer" aria-labelledby="barometer-title">
+      <span class="watermark hero-watermark" id="hero-watermark" data-depth="0.25" aria-hidden="true">19</span>
+      <div class="hero-copy">
+        <div class="hero-meta eyebrow">
+          <span data-i18n="hero.eyebrow">01 // The Opta supercomputer forecast</span>
+          <span data-i18n="hero.simulations">Opta // Sims: 10,000</span>
+        </div>
+        <h1 id="barometer-title" data-i18n="hero.title">The Unthinkable Collapse</h1>
+        <p class="serif-lead" data-snapshot-i18n="heroLead">Thirteen matches have turned an era of restoration into a survival document.</p>
+        <div class="scroll-cue">
+          <svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 3v17M5 13l7 7 7-7"/></svg>
+          <span data-i18n="hero.scroll">Scroll to read the evidence</span>
+        </div>
+      </div>
+      <div class="gauge-panel">
+        <figure class="gauge-figure">
+          <svg class="gauge-svg" viewBox="0 0 340 340" role="img" data-snapshot-i18n-aria="gaugeLabel" aria-label="Circular gauge showing a 41.3 percent probability of relegation">
+            <circle class="gauge-track" cx="170" cy="170" r="143"/>
+            <circle class="gauge-inner" cx="170" cy="170" r="118"/>
+            <circle class="gauge-progress" cx="170" cy="170" r="143" pathLength="100"/>
+            <g id="gauge-ticks" aria-hidden="true"></g>
+            <text class="gauge-number" x="170" y="166"><tspan id="probability-value">41.3%</tspan></text>
+            <text class="gauge-caption" x="170" y="198" data-i18n="hero.probability">Relegation probability</text>
+          </svg>
+          <div class="gauge-trend" data-snapshot-trend hidden><span class="trend-badge" data-snapshot-i18n="oddsTrend">↓ -16.5% Relegation Odds</span></div>
+        </figure>
+        <dl class="hero-stats">
+          <div class="hero-stat od-stat">
+            <dt data-snapshot-i18n="positionLabel">Likeliest final position</dt>
+            <dd><span data-snapshot-i18n="positionValue">18th (14.6%)</span><span class="trend-badge" data-snapshot-trend data-snapshot-i18n="positionTrend" hidden>↑ +2 Positions</span></dd>
+          </div>
+          <div class="hero-stat od-stat">
+            <dt data-snapshot-i18n="pointsLabel">Projected season total</dt>
+            <dd data-snapshot-i18n="pointsValue">39.28 pts</dd>
+          </div>
+          <div class="hero-stat od-stat">
+            <dt data-i18n="hero.odds">Pre-season odds</dt>
+            <dd data-i18n="hero.oddsValue">2.8%</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- 02 / CRISIS RADAR -->
+    <section class="section" id="crisis-radar" aria-labelledby="radar-title">
+      <span class="watermark radar-watermark" id="radar-watermark" data-depth="0.25" aria-hidden="true">41.3%</span>
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="crisis.eyebrow">02 // Crisis radar</p>
+        <h2 id="radar-title" data-i18n="crisis.title">A Season In Freefall</h2>
+        <p class="section-intro" data-i18n="crisis.intro">Four readings from the wreckage: time, trajectory, precedent and what comes next.</p>
+      </header>
+      <div class="crisis-grid">
+        <article class="crisis-card clock-card">
+          <p class="card-kicker" data-i18n="crisis.clockBody">Time since the last league victory</p>
+          <h3 data-i18n="crisis.clockTitle">Clock of Despair</h3>
+          <div class="clock" aria-label="Elapsed time since last league victory">
+            <div class="clock-unit od-stat"><span class="clock-value" id="clock-days">—</span><span class="clock-label" data-i18n="crisis.days">Days</span></div>
+            <div class="clock-unit od-stat"><span class="clock-value" id="clock-hours">—</span><span class="clock-label" data-i18n="crisis.hours">Hours</span></div>
+            <div class="clock-unit od-stat"><span class="clock-value" id="clock-minutes">—</span><span class="clock-label" data-i18n="crisis.minutes">Minutes</span></div>
+            <div class="clock-unit od-stat"><span class="clock-value" id="clock-seconds">—</span><span class="clock-label" data-i18n="crisis.seconds">Seconds</span></div>
+          </div>
+          <time class="clock-date" datetime="2026-08-30T19:30:00+02:00" data-i18n="crisis.clockDate">30 August 2026 · Manchester United 5–2 Ipswich Town</time>
+        </article>
+
+        <article class="crisis-card mountain-card">
+          <h3 data-i18n="crisis.mountainTitle">The 40-Point Mountain</h3>
+          <p class="card-description" data-i18n="crisis.mountainBody">Current output against the pace needed from the remaining 25 fixtures.</p>
+          <svg class="pace-chart" viewBox="0 0 560 220" role="img" aria-label="0.62 current points per game versus 1.28 required points per game">
+            <text x="0" y="20" data-i18n="crisis.currentPace">Current pace</text>
+            <text class="pace-value" x="560" y="20" data-i18n="crisis.currentValue">0.62 PPG</text>
+            <rect class="pace-track" x="0" y="38" width="560" height="22"/>
+            <rect class="pace-current" x="0" y="38" width="231.47" height="22"/>
+            <text x="0" y="108" data-i18n="crisis.requiredPace">Required pace</text>
+            <text class="pace-value" x="560" y="108" data-i18n="crisis.requiredValue">1.28 PPG</text>
+            <rect class="pace-track" x="0" y="126" width="560" height="22"/>
+            <rect class="pace-required" x="0" y="126" width="477.87" height="22"/>
+            <text class="pace-axis" x="0" y="184">0</text>
+            <text class="pace-axis" x="186.67" y="184">0.5</text>
+            <text class="pace-axis" x="373.33" y="184">1.0</text>
+            <text class="pace-axis" x="545" y="184">1.5</text>
+            <text class="pace-axis" x="0" y="210" data-i18n="crisis.paceLabel">Points per game</text>
+          </svg>
+          <div class="pace-notes"><span data-i18n="crisis.projection">Current trajectory: 23 pts</span><span data-i18n="crisis.target">Survival target: 40 pts</span></div>
+        </article>
+
+        <article class="crisis-card record-card">
+          <h3 data-i18n="crisis.recordTitle">Pochettino's Historic Record</h3>
+          <div class="record-number" data-i18n="crisis.recordValue">10</div>
+          <p class="record-body" data-i18n="crisis.recordBody">goals conceded in his first three league matches.</p>
+          <p class="record-note" data-i18n="crisis.recordNote">First United manager to lose his opening three league matches since John Chapman in 1921 — 105 years ago.</p>
+        </article>
+
+        <article class="crisis-card fixture-card">
+          <h3 data-i18n="crisis.fixtureTitle">Fixture Polarity</h3>
+          <div class="fixture-list">
+            <div class="fixture-row">
+              <span class="fixture-type" data-i18n="crisis.last">Last</span>
+              <div><span class="fixture-match" data-i18n="crisis.lastResult">Newcastle United 2–1 Manchester United</span><span class="fixture-venue" data-i18n="crisis.lastVenue">St. James' Park</span><span class="fixture-tag" data-i18n="crisis.lastTag">Another defeat</span></div>
+            </div>
+            <div class="fixture-row">
+              <span class="fixture-type" data-i18n="crisis.next">Next</span>
+              <div><span class="fixture-match" data-i18n="crisis.nextResult">Manchester United v Coventry City</span><span class="fixture-venue" data-i18n="crisis.nextVenue">Old Trafford</span><span class="fixture-tag" data-i18n="crisis.nextTag">No margin left</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 / FORENSIC FINANCIAL AUDIT -->
+    <section class="section finance-section" id="financial-abyss" aria-labelledby="finance-title">
+      <div class="finance-inner">
+        <div class="audit-top">
+          <div>
+            <p class="eyebrow" data-i18n="finance.eyebrow">03 // Forensic financial audit</p>
+            <h2 id="finance-title" data-i18n="finance.title">The Financial Abyss</h2>
+          </div>
+          <div class="audit-total od-stat">
+            <span class="audit-total-label" data-i18n="finance.summary">Projected annual contraction</span>
+            <strong class="audit-total-value" id="audit-total">−£350M</strong>
+          </div>
+        </div>
+
+        <div class="scenario-area">
+          <div class="scenario-switch" role="group" data-i18n-aria="finance.compareLabel" aria-label="Compare financial scenarios">
+            <button class="scenario-button" type="button" data-scenario="relegation" aria-pressed="true" data-i18n="finance.scenario">Relegation scenario</button>
+            <button class="scenario-button" type="button" data-scenario="mitigation" aria-pressed="false" data-i18n="finance.comparison">Mitigation scenario</button>
+          </div>
+          <p class="scenario-note" id="scenario-note" aria-live="polite" data-i18n="finance.modeNote">Select a scenario to compare modelled exposure.</p>
+        </div>
+
+        <div class="audit-chart-panel">
+          <h3 class="audit-chart-title" data-i18n="finance.chartLabel">Revenue exposure, £ million</h3>
+          <div class="audit-bars" role="img" aria-label="Five categories of projected revenue losses">
+            <div class="audit-bar-row"><span class="audit-bar-label" data-i18n="finance.kit">Adidas kit partnership penalty</span><div class="audit-bar-track"><div class="audit-bar-fill" data-bar="0" style="transform:scaleX(0.28)"></div></div><span class="audit-bar-value" data-bar-value="0">−£42M</span></div>
+            <div class="audit-bar-row"><span class="audit-bar-label" data-i18n="finance.broadcast">Broadcast rights collapse</span><div class="audit-bar-track"><div class="audit-bar-fill" data-bar="1" style="transform:scaleX(1)"></div></div><span class="audit-bar-value" data-bar-value="1">−£150M</span></div>
+            <div class="audit-bar-row"><span class="audit-bar-label" data-i18n="finance.merit">Merit &amp; prize distribution drop</span><div class="audit-bar-track"><div class="audit-bar-fill" data-bar="2" style="transform:scaleX(0.3733)"></div></div><span class="audit-bar-value" data-bar-value="2">−£56M</span></div>
+            <div class="audit-bar-row"><span class="audit-bar-label" data-i18n="finance.matchday">Matchday &amp; Old Trafford hospitality</span><div class="audit-bar-track"><div class="audit-bar-fill" data-bar="3" style="transform:scaleX(0.3333)"></div></div><span class="audit-bar-value" data-bar-value="3">−£50M</span></div>
+            <div class="audit-bar-row"><span class="audit-bar-label" data-i18n="finance.commercial">Commercial &amp; sponsorship fallout</span><div class="audit-bar-track"><div class="audit-bar-fill" data-bar="4" style="transform:scaleX(0.3467)"></div></div><span class="audit-bar-value" data-bar-value="4">−£52M</span></div>
+          </div>
+        </div>
+
+        <div class="audit-grid">
+          <article class="audit-card">
+            <div class="audit-card-top"><h3 data-i18n="finance.kit">Adidas kit partnership penalty</h3><span class="audit-index">A.01</span></div>
+            <strong class="audit-value" data-metric="0">−£42,000,000</strong>
+            <p data-i18n="finance.kitBody">Halving of the annual £84M sponsorship, with a termination option.</p>
+          </article>
+          <article class="audit-card">
+            <div class="audit-card-top"><h3 data-i18n="finance.broadcast">Broadcast rights collapse</h3><span class="audit-index">A.02</span></div>
+            <strong class="audit-value" data-metric="1">−£150,000,000</strong>
+            <p data-i18n="finance.broadcastBody">EFL Championship distribution versus Premier League global rights.</p>
+          </article>
+          <article class="audit-card">
+            <div class="audit-card-top"><h3 data-i18n="finance.merit">Merit &amp; prize distribution drop</h3><span class="audit-index">A.03</span></div>
+            <strong class="audit-value" data-metric="2">−£56,000,000</strong>
+            <p data-i18n="finance.meritBody">18th-place merit payment versus top-four European money.</p>
+          </article>
+          <article class="audit-card">
+            <div class="audit-card-top"><h3 data-i18n="finance.matchday">Matchday &amp; Old Trafford hospitality</h3><span class="audit-index">A.04</span></div>
+            <strong class="audit-value" data-metric="3">−£50,000,000</strong>
+            <p data-i18n="finance.matchdayBody">Ticketing deflation and reduced hospitality income.</p>
+          </article>
+          <article class="audit-card">
+            <div class="audit-card-top"><h3 data-i18n="finance.commercial">Commercial &amp; sponsorship fallout</h3><span class="audit-index">A.05</span></div>
+            <strong class="audit-value" data-metric="4">−£52,000,000</strong>
+            <p data-i18n="finance.commercialBody">Repricing across partners, inventory and regional activations.</p>
+          </article>
+        </div>
+
+        <div class="balance-sheet">
+          <div>
+            <h3 data-i18n="finance.debtTitle">The balance sheet does not blink</h3>
+            <p data-i18n="finance.debtBody">The projected revenue shock lands on a club already carrying substantial debt and unpaid transfer commitments.</p>
+          </div>
+          <div class="balance-stat od-stat"><strong class="balance-value" data-i18n="finance.debt">£1.1B</strong><span class="balance-label" data-i18n="finance.debtLabel">Gross debt</span></div>
+          <div class="balance-stat od-stat"><strong class="balance-value" data-i18n="finance.installments">£417M</strong><span class="balance-label" data-i18n="finance.installmentsLabel">Outstanding transfer installments</span></div>
+        </div>
+        <p class="exposure-note" data-i18n="finance.exposureNote">Values are downside estimates supplied in the editorial brief, not audited accounts.</p>
+      </div>
+    </section>
+
+    <!-- 04 / THE DROP ZONE -->
+    <section class="section" id="drop-zone" aria-labelledby="table-title">
+      <span class="watermark table-watermark" data-depth="0.25" aria-hidden="true">1974</span>
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="table.eyebrow">04 // The drop zone</p>
+        <h2 id="table-title" data-i18n="table.title">Six Places. No Hiding.</h2>
+      </header>
+      <div class="table-wrap">
+        <table class="league-table">
+          <caption data-i18n="table.intro">Matchday 13 standings · the bottom six</caption>
+          <thead>
+            <tr><th scope="col" data-i18n="table.position">Pos</th><th scope="col" data-i18n="table.club">Club</th><th scope="col" data-i18n="table.played">GP</th><th scope="col" data-i18n="table.difference">GD</th><th scope="col" data-i18n="table.points">Pts</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="position-number">15</td><th scope="row"><span class="club-name">Nottingham Forest</span></th><td>13</td><td class="goal-difference">−4</td><td class="points-number">12</td></tr>
+            <tr><td class="position-number">16</td><th scope="row"><span class="club-name">Fulham</span></th><td>13</td><td class="goal-difference">−6</td><td class="points-number">11</td></tr>
+            <tr><td class="position-number">17</td><th scope="row"><span class="club-name">Ipswich Town</span></th><td>13</td><td class="goal-difference">−11</td><td class="points-number">9</td></tr>
+            <tr class="relegation-rule"><td colspan="5"><span data-i18n="table.relegationLine">Relegation line</span> ↓</td></tr>
+            <tr><td class="position-number">18</td><th scope="row"><span class="club-name">Sunderland</span></th><td>13</td><td class="goal-difference">−9</td><td class="points-number">9</td></tr>
+            <tr class="united-row">
+              <td class="position-number">19</td>
+              <th scope="row"><span class="club-name">Manchester United</span><span class="club-record" data-i18n="table.unitedRecord">1 W · 5 D · 7 L · 15 GF · 29 GA</span><span class="destination" data-i18n="table.destination">Destination: EFL Championship</span></th>
+              <td>13</td><td class="goal-difference">−14</td><td class="points-number">8</td>
+            </tr>
+            <tr><td class="position-number">20</td><th scope="row"><span class="club-name">Crystal Palace</span></th><td>13</td><td class="goal-difference">−15</td><td class="points-number">7</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+        <!-- 05 / SQUAD FLOP INDEX -->
+    <section class="section" id="squad-index" aria-labelledby="squad-title">
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="squad.eyebrow">05 // Squad flop index</p>
+        <h2 id="squad-title" data-i18n="squad.title">Accountability Gets Personal</h2>
+        <p class="section-intro" data-i18n="squad.intro">Season underperformers with match ratings below 6.15 and match-defining blunders.</p>
+      </header>
+      <div class="squad-register">
+        <div class="squad-columns" aria-hidden="true">
+          <span data-i18n="squad.player">Player</span>
+          <span data-i18n="squad.position">Position</span>
+          <span data-i18n="squad.minutes">Minutes</span>
+          <span data-i18n="squad.duels">Duels won</span>
+          <span data-i18n="squad.rating">Rating</span>
+          <span data-i18n="squad.errors">Standout disaster metric</span>
+        </div>
+
+        <!-- Diogo Dalot -->
+        <div class="squad-row critical-flop">
+          <div class="player-cell">
+            <span class="player-badge">20</span>
+            <div>
+              <div class="player-name">Diogo Dalot</div>
+              <div class="player-sub">Portugal · 27 yrs</div>
+            </div>
+          </div>
+          <div><span class="pill-tag">RB / LB</span></div>
+          <div><span class="mono">1,142'</span></div>
+          <div><span class="mono">36.4%</span> <span class="player-sub">(48/132)</span></div>
+          <div><span class="rating-badge abysmal">5.88</span></div>
+          <div>
+            <span class="disaster-tag">⚠️ 3 Errors Leading to Goal</span>
+            <span class="disaster-sub">League-high · 0 successful crosses from 24 attempts</span>
+          </div>
+        </div>
+
+        <!-- Harry Maguire -->
+        <div class="squad-row critical-flop">
+          <div class="player-cell">
+            <span class="player-badge">05</span>
+            <div>
+              <div class="player-name">Harry Maguire</div>
+              <div class="player-sub">England · 33 yrs</div>
+            </div>
+          </div>
+          <div><span class="pill-tag">CB</span></div>
+          <div><span class="mono">980'</span></div>
+          <div><span class="mono">48.2%</span> <span class="player-sub">(41/85)</span></div>
+          <div><span class="rating-badge abysmal">5.96</span></div>
+          <div>
+            <span class="disaster-tag">🟥 2 Red Cards &amp; 1 Own Goal</span>
+            <span class="disaster-sub">Booked every 112 mins · 1 foul committed per 32 mins</span>
+          </div>
+        </div>
+
+        <!-- Amad Diallo -->
+        <div class="squad-row">
+          <div class="player-cell">
+            <span class="player-badge">16</span>
+            <div>
+              <div class="player-name">Amad Diallo</div>
+              <div class="player-sub">Ivory Coast · 24 yrs</div>
+            </div>
+          </div>
+          <div><span class="pill-tag">RW / AM</span></div>
+          <div><span class="mono">840'</span></div>
+          <div><span class="mono">29.8%</span> <span class="player-sub">(25/84)</span></div>
+          <div><span class="rating-badge poor">6.04</span></div>
+          <div>
+            <span class="disaster-tag">⏱️ 382 Days Without a Goal</span>
+            <span class="disaster-sub">0 goals &amp; 1 assist in 27 Premier League appearances</span>
+          </div>
+        </div>
+
+        <!-- Casemiro -->
+        <div class="squad-row critical-flop">
+          <div class="player-cell">
+            <span class="player-badge">18</span>
+            <div>
+              <div class="player-name">Casemiro</div>
+              <div class="player-sub">Brazil · 34 yrs</div>
+            </div>
+          </div>
+          <div><span class="pill-tag">DM</span></div>
+          <div><span class="mono">790'</span></div>
+          <div><span class="mono">39.5%</span> <span class="player-sub">(32/81)</span></div>
+          <div><span class="rating-badge abysmal">5.92</span></div>
+          <div>
+            <span class="disaster-tag">💨 Dribbled Past 4.4x / 90</span>
+            <span class="disaster-sub">Substituted at half-time in 4 Premier League matches</span>
+          </div>
+        </div>
+
+        <!-- Joshua Zirkzee -->
+        <div class="squad-row">
+          <div class="player-cell">
+            <span class="player-badge">11</span>
+            <div>
+              <div class="player-name">Joshua Zirkzee</div>
+              <div class="player-sub">Netherlands · 25 yrs</div>
+            </div>
+          </div>
+          <div><span class="pill-tag">CF</span></div>
+          <div><span class="mono">670'</span></div>
+          <div><span class="mono">31.0%</span> <span class="player-sub">(22/71)</span></div>
+          <div><span class="rating-badge poor">6.10</span></div>
+          <div>
+            <span class="disaster-tag">📉 1 Goal from 4.6 xG</span>
+            <span class="disaster-sub">-3.6 underperformance · 0 shots on target in last 5 games</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 06 / THE CURSED ARCHIVE -->
+    <section class="section" id="cursed-archive" aria-labelledby="cursed-title">
+      <header class="section-heading">
+        <p class="eyebrow" data-i18n="cursed.eyebrow">06 // The Cursed Archive</p>
+        <h2 id="cursed-title" data-i18n="cursed.title">Anatomy of Absurdity</h2>
+        <p class="section-intro" data-i18n="cursed.intro">Six verified statistics from the 2026/27 campaign that border on football fiction.</p>
+      </header>
+
+      <div class="cursed-grid">
+        <!-- Card 1: Leaky Roof -->
+        <div class="cursed-card featured">
+          <div class="cursed-header">
+            <span class="cursed-tag">Infrastructure vs Defense</span>
+            <span class="mono">#01</span>
+          </div>
+          <div class="cursed-stat">8 vs 1</div>
+          <h3 class="cursed-title">The Old Trafford Waterfall Paradox</h3>
+          <p class="cursed-desc">The historic South Stand roof at Old Trafford has visibly leaked rainwater onto spectators in 8 different matches this calendar year. The first team has managed exactly 1 clean sheet in that same period.</p>
+          <div class="cursed-footer">Old Trafford Stadium Log · 2026</div>
+        </div>
+
+        <!-- Card 2: 14 Points Lost -->
+        <div class="cursed-card featured">
+          <div class="cursed-header">
+            <span class="cursed-tag">Mental Fragility</span>
+            <span class="mono">#02</span>
+          </div>
+          <div class="cursed-stat">-14 PTS</div>
+          <h3 class="cursed-title">The Generous Givers of England</h3>
+          <p class="cursed-desc">United have surrendered 14 points from winning positions across 13 matches. If games ended at half-time, the club would currently be sitting 4th in the Premier League with 22 points.</p>
+          <div class="cursed-footer">Premier League PulseLive Second-Half Delta</div>
+        </div>
+
+        <!-- Card 3: Haaland vs United -->
+        <div class="cursed-card">
+          <div class="cursed-header">
+            <span class="cursed-tag">Goal Output</span>
+            <span class="mono">#03</span>
+          </div>
+          <div class="cursed-stat">38 vs 32</div>
+          <h3 class="cursed-title">One Norwegian vs 33 Men</h3>
+          <p class="cursed-desc">Erling Haaland alone has scored 38 Premier League goals across 2026. The entire 33-man registered Manchester United squad combined has managed 32.</p>
+          <div class="cursed-footer">Calendar Year 2026 Scoring Log</div>
+        </div>
+
+        <!-- Card 4: Antony Wage Ratio -->
+        <div class="cursed-card">
+          <div class="cursed-header">
+            <span class="cursed-tag">Payroll Efficiency</span>
+            <span class="mono">#04</span>
+          </div>
+          <div class="cursed-stat">£200k / wk</div>
+          <h3 class="cursed-title">The Antony Equivalence</h3>
+          <p class="cursed-desc">Antony earns more in a single week than the combined starting XI weekly payroll of league rivals Hull City, for a return of 0 goals, 0 assists and 1 on-target shot this season.</p>
+          <div class="cursed-footer">Capology / Swiss Ramble Payroll Audit</div>
+        </div>
+
+        <!-- Card 5: Away Abyss -->
+        <div class="cursed-card">
+          <div class="cursed-header">
+            <span class="cursed-tag">Travel Sickness</span>
+            <span class="mono">#05</span>
+          </div>
+          <div class="cursed-stat">248 Days</div>
+          <h3 class="cursed-title">The Road to Nowhere</h3>
+          <p class="cursed-desc">It has been 248 days since Manchester United last won a Premier League match away from Old Trafford. The last away victory occurred under a different British Prime Minister.</p>
+          <div class="cursed-footer">Away Win Drought Tracker</div>
+        </div>
+
+        <!-- Card 6: Gross Spend -->
+        <div class="cursed-card">
+          <div class="cursed-header">
+            <span class="cursed-tag">Financial ROI</span>
+            <span class="mono">#06</span>
+          </div>
+          <div class="cursed-stat">£1.85B</div>
+          <h3 class="cursed-title">The £1.85 Billion Drop</h3>
+          <p class="cursed-desc">Gross transfer spending since Sir Alex Ferguson retired in 2013. The club currently trails newly-promoted Sunderland and Coventry City in the league standings.</p>
+          <div class="cursed-footer">Transfermarkt Net Spend Archive</div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="section colophon">
+      <div>
+        <blockquote class="historical-quote" data-i18n="footer.quote">Football. Bloody hell.</blockquote>
+        <p class="quote-by" data-i18n="footer.quoteBy">Sir Alex Ferguson · 26 May 1999</p>
+      </div>
+      <div class="colophon-notes">
+        <p class="colophon-signoff" data-i18n="footer.signoff">An archive of a season balanced between disbelief and arithmetic.</p>
+        <p class="source-note" data-i18n="footer.sources">Editorial source names supplied with the brief: Premier League PulseLive / Opta Analyst / The Times.</p>
+        <p class="disclaimer" data-i18n="footer.disclaimer">This is a designed editorial scenario. Figures are reproduced from the supplied brief and are not independently verified live data.</p>
+        <a class="back-link" href="#barometer"><svg class="od-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 21V4M5 11l7-7 7 7"/></svg><span data-i18n="footer.back">Back to the barometer</span></a>
+      </div>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', () => {
+      'use strict';
+
+      const root = document.documentElement;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const sections = Array.from(document.querySelectorAll('main section[id]'));
+      const sectionLinks = Array.from(document.querySelectorAll('[data-section-link]'));
+      const watermarks = Array.from(document.querySelectorAll('.watermark[data-depth]'));
+      const themeToggle = document.getElementById('theme-toggle');
+      const languageToggle = document.getElementById('language-toggle');
+      const toast = document.getElementById('toast');
+      const copyCache = { en: null, da: null };
+      let currentLang = 'en';
+      let currentTheme = root.dataset.theme === 'dark' ? 'dark' : 'light';
+      let currentScenario = 'relegation';
+      let lenis = null;
+      let ticking = false;
+      let toastTimer = null;
+
+      const financialData = {
+        relegation: { values: [-42000000, -150000000, -56000000, -50000000, -52000000], total: -350000000, labelKey: 'finance.scenario' },
+        mitigation: { values: [-36000000, -132000000, -48000000, -46000000, -44000000], total: -250000000, labelKey: 'finance.comparison' }
+      };
+
+      const getCopyValue = (key, dict) => key.split('.').reduce((value, part) => value && value[part], dict);
+      const activeCopy = () => copyCache[currentLang];
+
+      function showToast(message) {
+        if (!message) return;
+        window.clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.hidden = false;
+        toastTimer = window.setTimeout(() => { toast.hidden = true; }, 4200);
+      }
+
+      function safeStore(key, value) {
+        try { localStorage.setItem(key, value); } catch (_) { /* Theme and language still work in memory. */ }
+      }
+
+      function updateThemeControl() {
+        const dict = activeCopy();
+        const key = currentTheme === 'light' ? 'header.themeLight' : 'header.themeDark';
+        const fallback = currentTheme === 'light' ? 'Switch to Defcon 1 theme' : 'Switch to Matchday Programme theme';
+        themeToggle.setAttribute('aria-label', (dict && getCopyValue(key, dict)) || fallback);
+        document.getElementById('theme-icon-moon').hidden = currentTheme === 'dark';
+        document.getElementById('theme-icon-sun').hidden = currentTheme !== 'dark';
+      }
+
+      function setTheme(theme) {
+        currentTheme = theme === 'dark' ? 'dark' : 'light';
+        root.dataset.theme = currentTheme;
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', currentTheme === 'dark' ? '#111012' : '#FAF7EF');
+        safeStore('mufc-archive-theme', currentTheme);
+        updateThemeControl();
+      }
+
+      themeToggle.addEventListener('click', () => {
+        setTheme(currentTheme === 'light' ? 'dark' : 'light');
+      });
+
+      function renderRibbon(items) {
+        ['ticker-primary', 'ticker-secondary'].forEach((id) => {
+          const list = document.getElementById(id);
+          list.replaceChildren();
+          items.forEach((text) => {
+            const item = document.createElement('li');
+            item.textContent = text;
+            list.appendChild(item);
+          });
+        });
+      }
+
+      function updateScenarioNote() {
+        const dict = activeCopy();
+        const note = document.getElementById('scenario-note');
+        if (!dict) return;
+        const template = getCopyValue('finance.modeNoteActive', dict);
+        const scenario = getCopyValue(financialData[currentScenario].labelKey, dict);
+        note.textContent = template.replace('{{scenario}}', scenario);
+      }
+
+      function formatFullMoney(value) {
+        const absolute = Math.abs(Math.round(value));
+        if (currentLang === 'da') return `−${absolute.toLocaleString('da-DK')} £`;
+        return `−£${absolute.toLocaleString('en-GB')}`;
+      }
+
+      function formatCompactMoney(value) {
+        const absolute = Math.abs(Math.round(value / 1000000));
+        return currentLang === 'da' ? `−${absolute} mio. £` : `−£${absolute}M`;
+      }
+
+      function animateMetric(element, target, formatter, animate) {
+        if (element._metricAnimation) cancelAnimationFrame(element._metricAnimation);
+        const previous = Number(element.dataset.currentValue || target);
+        element.dataset.currentValue = String(target);
+        if (!animate || reducedMotion.matches || previous === target) {
+          element.textContent = formatter(target);
+          return;
+        }
+        const start = performance.now();
+        const duration = 380;
+        const draw = (time) => {
+          const progress = Math.min(1, (time - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          element.textContent = formatter(Math.round(previous + ((target - previous) * eased)));
+          if (progress < 1) element._metricAnimation = requestAnimationFrame(draw);
+        };
+        element._metricAnimation = requestAnimationFrame(draw);
+      }
+
+      function setScenario(scenario, animate = true) {
+        currentScenario = financialData[scenario] ? scenario : 'relegation';
+        const data = financialData[currentScenario];
+        document.querySelectorAll('[data-scenario]').forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.scenario === currentScenario));
+        });
+        document.querySelectorAll('[data-metric]').forEach((element, index) => {
+          animateMetric(element, data.values[index], formatFullMoney, animate);
+        });
+        document.querySelectorAll('[data-bar-value]').forEach((element, index) => {
+          animateMetric(element, data.values[index], formatCompactMoney, animate);
+        });
+        const bars = document.querySelectorAll('[data-bar]');
+        bars.forEach((bar, index) => {
+          bar.style.transform = `scaleX(${Math.abs(data.values[index]) / 150000000})`;
+        });
+        animateMetric(document.getElementById('audit-total'), data.total, formatCompactMoney, animate);
+        updateScenarioNote();
+      }
+
+      document.querySelectorAll('[data-scenario]').forEach((button) => {
+        button.addEventListener('click', () => setScenario(button.dataset.scenario, true));
+      });
+
+      function applyCopy(dict, lang) {
+        currentLang = lang;
+        root.lang = lang;
+        document.title = getCopyValue('meta.title', dict);
+        document.querySelector('meta[name="description"]').setAttribute('content', getCopyValue('meta.description', dict));
+        document.querySelectorAll('[data-i18n]').forEach((element) => {
+          const value = getCopyValue(element.dataset.i18n, dict);
+          if (typeof value === 'string') element.textContent = value;
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach((element) => {
+          const value = getCopyValue(element.dataset.i18nAria, dict);
+          if (typeof value === 'string') element.setAttribute('aria-label', value);
+        });
+        renderRibbon(getCopyValue('ribbon', dict));
+        document.getElementById('probability-value').textContent = lang === 'da' ? '41,3%' : '41.3%';
+        languageToggle.textContent = lang === 'en' ? 'DA' : 'EN';
+        languageToggle.setAttribute('aria-label', getCopyValue('header.language', dict));
+        updateThemeControl();
+        setScenario(currentScenario, false);
+      }
+
+      async function setLanguage(lang) {
+        if (lang !== 'en' && lang !== 'da') return;
+        languageToggle.disabled = true;
+        languageToggle.setAttribute('aria-busy', 'true');
+        try {
+          if (!copyCache[lang]) {
+            const response = await fetch(`../copy.${lang}.json`);
+            if (!response.ok) throw new Error(`Copy file returned ${response.status}`);
+            copyCache[lang] = await response.json();
+          }
+          applyCopy(copyCache[lang], lang);
+          safeStore('mufc-archive-language', lang);
+        } catch (_) {
+          const dict = activeCopy();
+          const fallback = 'Language files require the local preview server described in README.md';
+          showToast((dict && getCopyValue('status.languageError', dict)) || fallback);
+        } finally {
+          languageToggle.disabled = false;
+          languageToggle.removeAttribute('aria-busy');
+        }
+      }
+
+      languageToggle.addEventListener('click', () => setLanguage(currentLang === 'en' ? 'da' : 'en'));
+
+      // Smooth scroll is progressive enhancement; native scrolling remains available.
+      if (!reducedMotion.matches && typeof window.Lenis === 'function') {
+        lenis = new window.Lenis({ duration: 1.1, smoothWheel: true, wheelMultiplier: 0.9, touchMultiplier: 1.1 });
+        const raf = (time) => {
+          lenis.raf(time);
+          requestAnimationFrame(raf);
+        };
+        requestAnimationFrame(raf);
+      }
+
+      document.querySelectorAll('a[href^="#"]:not(.skip-link)').forEach((link) => {
+        link.addEventListener('click', (event) => {
+          const target = document.querySelector(link.getAttribute('href'));
+          if (!target) return;
+          event.preventDefault();
+          if (lenis) lenis.scrollTo(target, { offset: -100 });
+          else target.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'start' });
+        });
+      });
+
+      function updateScrollState() {
+        ticking = false;
+        const scrollTop = window.scrollY || root.scrollTop;
+        const maxScroll = Math.max(1, root.scrollHeight - window.innerHeight);
+        const progress = Math.min(1, Math.max(0, scrollTop / maxScroll));
+        document.getElementById('rail-progress').style.transform = `scaleY(${progress})`;
+        document.getElementById('mobile-progress-fill').style.transform = `scaleX(${progress})`;
+        document.getElementById('mobile-progress').setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+        const track = document.getElementById('rail-track');
+        const travel = Math.max(0, track.clientHeight - 9);
+        document.getElementById('rail-dot').style.transform = `translateY(${progress * travel}px)`;
+
+        let activeId = sections[0].id;
+        const threshold = window.innerHeight * 0.42;
+        sections.forEach((section) => {
+          if (section.getBoundingClientRect().top <= threshold) activeId = section.id;
+        });
+        sectionLinks.forEach((link) => {
+          if (link.dataset.sectionLink === activeId) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+
+        if (!reducedMotion.matches) {
+          watermarks.forEach((mark) => {
+            const section = mark.parentElement;
+            const rect = section.getBoundingClientRect();
+            const depth = Number(mark.dataset.depth) || 0.25;
+            const offset = ((window.innerHeight * 0.5) - rect.top) * depth;
+            mark.style.transform = `translate3d(0, ${offset}px, 0)`;
+          });
+        }
+      }
+
+      function requestScrollUpdate() {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(updateScrollState);
+        }
+      }
+      window.addEventListener('scroll', requestScrollUpdate, { passive: true });
+      window.addEventListener('resize', requestScrollUpdate);
+      reducedMotion.addEventListener('change', () => {
+        watermarks.forEach((mark) => { if (reducedMotion.matches) mark.style.transform = 'none'; });
+        requestScrollUpdate();
+      });
+
+      // Gauge ticks are genuine SVG geometry inside the declared SVG root.
+      const svgNamespace = 'http://www.w3.org/2000/svg';
+      const tickGroup = document.getElementById('gauge-ticks');
+      for (let index = 0; index < 60; index += 1) {
+        const angle = ((index / 60) * Math.PI * 2) - (Math.PI / 2);
+        const major = index % 5 === 0;
+        const inner = major ? 154 : 158;
+        const outer = 163;
+        const tick = document.createElementNS(svgNamespace, 'line');
+        tick.setAttribute('x1', String(170 + Math.cos(angle) * inner));
+        tick.setAttribute('y1', String(170 + Math.sin(angle) * inner));
+        tick.setAttribute('x2', String(170 + Math.cos(angle) * outer));
+        tick.setAttribute('y2', String(170 + Math.sin(angle) * outer));
+        tick.setAttribute('stroke', 'currentColor');
+        tick.setAttribute('stroke-opacity', index / 60 <= 0.413 ? '0.75' : '0.18');
+        tick.setAttribute('stroke-width', major ? '1.6' : '0.8');
+        tickGroup.appendChild(tick);
+      }
+
+      function updateClock() {
+        // 19:30 CEST on 30 August 2026 = 17:30 UTC; no ambiguous local parsing.
+        const lastVictory = Date.UTC(2026, 7, 30, 17, 30, 0);
+        const elapsed = Math.max(0, Date.now() - lastVictory);
+        const totalSeconds = Math.floor(elapsed / 1000);
+        const days = Math.floor(totalSeconds / 86400);
+        const hours = Math.floor((totalSeconds % 86400) / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        document.getElementById('clock-days').textContent = String(days);
+        document.getElementById('clock-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('clock-minutes').textContent = String(minutes).padStart(2, '0');
+        document.getElementById('clock-seconds').textContent = String(seconds).padStart(2, '0');
+      }
+
+      setTheme(currentTheme);
+      setScenario('relegation', false);
+      updateClock();
+      window.setInterval(updateClock, 1000);
+      updateScrollState();
+
+      let savedLanguage = 'en';
+      try { savedLanguage = localStorage.getItem('mufc-archive-language') === 'da' ? 'da' : 'en'; } catch (_) { /* Use English fallback. */ }
+      if (savedLanguage === 'da') setLanguage('da');
+    });
+  </script>
+</body>
+</html>

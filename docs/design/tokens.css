@@ -1,0 +1,154 @@
+/*
+ * Manchester United Crisis Archive v2
+ * Shared design tokens — Matchday Programme / Defcon 1
+ * Components consume semantic variables; theme-specific values live here only.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-editorial: "Instrument Serif", Georgia, serif;
+  --font-body: "DM Sans", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --type-micro: 0.6875rem;
+  --type-label: 0.75rem;
+  --type-small: 0.875rem;
+  --type-body: 1rem;
+  --type-lead: clamp(1.35rem, 2.2vw, 2rem);
+  --type-section: clamp(3.5rem, 7vw, 7rem);
+  --type-hero: clamp(4.4rem, 11.2vw, 11.5rem);
+  --type-stat: clamp(3.75rem, 8vw, 7.5rem);
+
+  /* 4 / 8 rhythm */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* Structure */
+  --radius-none: 0;
+  --radius-xs: 0.125rem;
+  --radius-sm: 0.25rem;
+  --radius-pill: 999px;
+  --content-max: 1440px;
+  --reading-max: 68ch;
+  --header-height: 64px;
+  --ribbon-height: 36px;
+  --chrome-offset: calc(var(--header-height) + var(--ribbon-height));
+  --rail-width: 208px;
+  --page-gutter: clamp(20px, 4vw, 72px);
+
+  /* Motion */
+  --duration-fast: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 380ms;
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Matchday Programme */
+  --bg-canvas: #FAF7EF;
+  --bg-surface: #FFFFFF;
+  --bg-surface-elevated: #F2EEE3;
+  --bg-header: rgba(250, 247, 239, 0.92);
+  --text-primary: #4B0F18;
+  --text-secondary: #78585E;
+  --text-tertiary: #8B6E74;
+  --border-hairline: rgba(75, 15, 24, 0.16);
+  --border-active: rgba(75, 15, 24, 0.42);
+  --accent-alarm: #C92118;
+  --accent-alarm-strong: #DA291C;
+  --accent-gold: #966B08;
+  --accent-soft: #F3DEDA;
+  --selection-bg: #4B0F18;
+  --selection-text: #FAF7EF;
+  --grid-line: rgba(75, 15, 24, 0.045);
+  --watermark: rgba(75, 15, 24, 0.04);
+  --track: rgba(75, 15, 24, 0.12);
+  --focus: #C92118;
+  --shadow-color: rgba(75, 15, 24, 0.08);
+  --trend-positive: #15803D;
+  --trend-positive-bg: rgba(34, 197, 94, 0.12);
+  --trend-positive-border: rgba(34, 197, 94, 0.25);
+
+  /* Financial surfaces stay nocturnal in both themes */
+  --audit-bg: #160B0F;
+  --audit-surface: #211116;
+  --audit-elevated: #2C171E;
+  --audit-border: rgba(255, 239, 230, 0.14);
+  --audit-border-strong: rgba(255, 239, 230, 0.28);
+  --audit-text: #FFF8ED;
+  --audit-secondary: #C7AFB5;
+  --audit-tertiary: #A58B91;
+  --audit-alarm: #FF665C;
+  --audit-gold: #E1BB63;
+  --audit-track: rgba(255, 248, 237, 0.12);
+  --audit-positive: #6EE7A0;
+  --audit-positive-bg: rgba(110, 231, 160, 0.12);
+  --audit-positive-border: rgba(110, 231, 160, 0.3);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #111012;
+  --bg-surface: #1A181C;
+  --bg-surface-elevated: #242127;
+  --bg-header: rgba(17, 16, 18, 0.92);
+  --text-primary: #F8F7FA;
+  --text-secondary: #B7B1BC;
+  --text-tertiary: #9D99A6;
+  --border-hairline: rgba(255, 59, 48, 0.22);
+  --border-active: rgba(255, 101, 92, 0.58);
+  --accent-alarm: #FF756C;
+  --accent-alarm-strong: #FF3B30;
+  --accent-gold: #D6AC50;
+  --accent-soft: #351B20;
+  --selection-bg: #F8F7FA;
+  --selection-text: #4B0F18;
+  --grid-line: rgba(248, 247, 250, 0.035);
+  --watermark: rgba(248, 247, 250, 0.035);
+  --track: rgba(248, 247, 250, 0.14);
+  --focus: #FF8F88;
+  --shadow-color: rgba(0, 0, 0, 0.28);
+  --trend-positive: #4ADE80;
+  --trend-positive-bg: rgba(74, 222, 128, 0.12);
+  --trend-positive-border: rgba(74, 222, 128, 0.3);
+}
+
+::selection {
+  color: var(--selection-text);
+  background: var(--selection-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-height: 56px;
+    --ribbon-height: 32px;
+    --type-hero: clamp(4rem, 22vw, 6.75rem);
+    --type-section: clamp(3.25rem, 17vw, 5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

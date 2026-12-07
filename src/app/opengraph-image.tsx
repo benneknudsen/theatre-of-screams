@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
+import { MODELLED_EXPOSURE } from "@/lib/season-facts";
 import { presentDaySimulation } from "@/lib/simulation";
+import { status } from "@/lib/status";
 
 const SIMULATED_PROBABILITY = `${presentDaySimulation.relegationProbability.toFixed(1)}%`;
 
@@ -68,7 +70,7 @@ export default async function Image() {
                 fontWeight: 700,
               }}
             >
-              Forensic Crisis Dossier // Matchday 14
+              Forensic Crisis Dossier // Matchday {status.form.current.played}
             </span>
           </div>
 
@@ -154,7 +156,7 @@ export default async function Image() {
                 color: "#FFF8ED",
               }}
             >
-              −£210M
+              −{MODELLED_EXPOSURE.post_coventry}
             </span>
           </div>
 

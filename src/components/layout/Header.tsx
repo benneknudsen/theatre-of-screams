@@ -95,10 +95,9 @@ export function Header() {
     applyTheme(theme === "programme" ? "defcon1" : "programme");
   };
 
-  const themeAction =
-    theme === "programme"
-      ? "Switch to Defcon 1 theme"
-      : "Switch to Matchday Programme theme";
+  const isDark = theme === "defcon1";
+  const themeAction = isDark ? "Switch to light theme" : "Switch to dark theme";
+  const themeLabel = isDark ? "Light" : "Dark";
 
   return (
     <header className="fixed inset-x-0 top-0 z-[100] flex h-[var(--header-height)] items-center gap-2 border-b border-hairline bg-header px-3 backdrop-blur-xl sm:gap-4 sm:px-4 xl:gap-6 xl:px-6">
@@ -182,7 +181,7 @@ export function Header() {
           <Sun aria-hidden="true" className="h-4 w-4" strokeWidth={1.7} />
         )}
         <span className="hidden whitespace-nowrap text-[10px] font-bold type-mono lg:inline">
-          {theme === "programme" ? "Defcon 1" : "Programme"}
+          {themeLabel}
         </span>
       </button>
     </header>

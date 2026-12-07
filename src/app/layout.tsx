@@ -1,3 +1,4 @@
+import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import {
   Barlow_Condensed,
@@ -109,6 +110,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             {children}
           </SmoothScroll>
         </SnapshotProvider>
+        <Analytics />
       </body>
     </html>
   );

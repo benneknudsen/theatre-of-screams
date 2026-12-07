@@ -12,6 +12,7 @@
     "simulate": "node scripts/simulate-season.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "clsx": "^2.1.1",
     "lenis": "^1.3.30",
     "lucide-react": "^1.88.0",

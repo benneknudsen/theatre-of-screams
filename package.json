@@ -7,12 +7,13 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && eslint && npm run test:facts && npm run test:table && next build",
+    "check": "tsc --noEmit && eslint && npm run test:facts && npm run test:table && npm run test:squad && next build",
     "lint": "eslint",
     "simulate": "node scripts/simulate-season.mjs",
     "test:schedule": "node --test scripts/lib/refresh-schedule.test.mjs",
     "test:facts": "node --test --experimental-strip-types src/lib/season-facts.test.ts",
-    "test:table": "node --test --experimental-strip-types src/lib/league-table.test.ts"
+    "test:table": "node --test --experimental-strip-types src/lib/league-table.test.ts",
+    "test:squad": "node --test --experimental-strip-types src/lib/squad.test.ts"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

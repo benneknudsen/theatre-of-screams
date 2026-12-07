@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  flopRanking,
+  flopIndexView,
+  formatCards,
   formatContributions,
+  formatDiscipline,
   formatMinutes,
   squad,
-  type SquadPlayer,
 } from "@/lib/squad";
 
 /**
@@ -25,39 +26,24 @@ const COLUMNS = [
   "Discipline",
 ];
 
-/** "2 red cards · 3 errors leading to a goal · 1 big chance missed". */
-function disciplineSummary(player: SquadPlayer): string {
-  const parts: string[] = [];
-
-  if (player.redCards > 0) {
-    parts.push(
-      `${player.redCards} red card${player.redCards === 1 ? "" : "s"}`,
-    );
-  }
-  if (player.errorsLeadingToGoal > 0) {
-    parts.push(
-      `${player.errorsLeadingToGoal} error${
-        player.errorsLeadingToGoal === 1 ? "" : "s"
-      } leading to a goal`,
-    );
-  }
-  if (player.bigChancesMissed > 0) {
-    parts.push(
-      `${player.bigChancesMissed} big chance${
-        player.bigChancesMissed === 1 ? "" : "s"
-      } missed`,
-    );
-  }
-
-  return parts.length > 0 ? parts.join(" · ") : "No dismissals or errors";
-}
-
 function shirtLabel(shirt: number): string {
   return shirt > 0 ? String(shirt).padStart(2, "0") : "–";
 }
 
 export function SquadFlopIndex() {
-  const flops = flopRanking(squad.players).slice(0, 6);
+  const view = flopIndexView(squad);
+
+  if (view.status === "unavailable") {
+    return (
+      <div className="squad-register">
+        <div className="bento-card p-5 sm:p-6">
+          <p className="type-mono text-ink-secondary">{view.message}</p>
+        </div>
+      </div>
+    );
+  }
+
+  const flops = view.flops.slice(0, 6);
 
   return (
     <div className="squad-register">
@@ -105,14 +91,14 @@ export function SquadFlopIndex() {
           <div>
             <span className="cell-label">Cards</span>
             <span className="mono">
-              {player.yellowCards} Y · {player.redCards} R
+              {formatCards(player, squad.entities)}
             </span>
           </div>
 
           <div className="min-w-0">
             <span className="cell-label">Discipline</span>
             <span className="player-sub text-alarm">
-              {disciplineSummary(player)}
+              {formatDiscipline(player, squad.entities)}
             </span>
           </div>
         </div>

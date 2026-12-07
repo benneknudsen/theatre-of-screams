@@ -49,6 +49,9 @@ jobs:
       - name: Rebuild the numbers from the feed
         run: npm run simulate
 
+      - name: Gate the refreshed data
+        run: npm run check
+
       - name: Commit only when a number moved
         run: |
           if git diff --quiet -- src/data; then

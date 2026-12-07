@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import copy from "../../../docs/design/copy.en.json";
 import {
+  modelReferences,
   preMatchSimulation,
   presentDaySimulation,
-  probabilityDelta,
 } from "@/lib/simulation";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { TrendBadge } from "@/components/ui/TrendBadge";
@@ -342,6 +342,28 @@ export function HeroBarometer() {
               10,000 simulated seasons · seeded, so the number can be replayed
             </p>
           )}
+
+          <div className="mt-4 border-t border-hairline pt-4">
+            <p className="text-[0.625rem] uppercase tracking-[0.18em] text-ink-tertiary type-mono">
+              Reference · published supercomputers
+            </p>
+            <dl className="mt-2 flex items-baseline justify-between gap-3">
+              {modelReferences.models.map((reference) => (
+                <div key={reference.name} className="flex items-baseline gap-2">
+                  <dt className="text-[0.6875rem] text-ink-secondary type-mono">
+                    {reference.name.replace(" supercomputer", "")}
+                  </dt>
+                  <dd className="text-[0.8125rem] font-semibold tabular-nums text-ink type-mono">
+                    {Math.round(reference.relegationProbability)}%
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2 text-[0.625rem] leading-relaxed text-ink-tertiary">
+              Published before kick-off on 4 December. Neither source has
+              published a post-match figure.
+            </p>
+          </div>
         </figure>
       </div>
 

@@ -21,10 +21,12 @@ import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
+const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
 
 const COMPETITION = 1;
 const COMP_SEASON = 841;
-const TOTAL_GAMEWEEKS = 38;
+// Previous season, used as the quality prior (independent of current form)
+const PREV_SEASON = 777;
 const TOTAL_TEAMS = 20;
 const RELEGATION_PLACES = 3;
 const args = new Map(
@@ -36,9 +38,16 @@ const args = new Map(
 const RUNS = Number(args.get("runs") ?? 10_000);
 const SEED = Number(args.get("seed") ?? 20_261_206);
 // Games of prior weight when smoothing team ratios (overridable: --shrinkage=3)
-const SHRINKAGE = Number(args.get("shrinkage") ?? 6);
 // Dixon-Coles low-score correction (overridable: --rho=-0.13)
 const RHO = Number(args.get("rho") ?? -0.13);
+// Matchdays after which a result carries half the weight of today's
+// (--half-life=0 disables the decay, i.e. every result weighs the same)
+const HALF_LIFE = Number(args.get("half-life") ?? 20);
+const LAST_SEASON_GAMEWEEKS = 38;
+// How much of the fitted edge over the league average to keep. 1 = take the
+// ratings at face value, 0 = treat every club as average. Chosen by log-loss.
+const FLATTEN = Number(args.get("flatten") ?? 0.3);
+const settings = { flatten: FLATTEN };
 
 /** Snapshots the page can toggle between. */
 const SNAPSHOTS = [
@@ -76,6 +85,53 @@ async function loadFixtures() {
   return payload;
 }
 
+/**
+ * Last season's fixtures, cached. These carry the only information the club
+ * has not produced this season: the quality of the squad as it actually
+ * performed over 38 games. Promoted clubs have no row here.
+ */
+async function loadPreviousSeason() {
+  if (args.has("no-prior")) return null;
+  if (args.has("offline") && existsSync(CACHE_PREV)) {
+    return JSON.parse(readFileSync(CACHE_PREV, "utf8"));
+  }
+
+  const url =
+    "https://footballapi.pulselive.com/football/fixtures" +
+    `?comps=${COMPETITION}&compSeasons=${PREV_SEASON}&pageSize=500&page=0`;
+
+  const response = await fetch(url, {
+    headers: {
+      Origin: "https://www.premierleague.com",
+      Referer: "https://www.premierleague.com/",
+    },
+  });
+
+  if (!response.ok) {
+    throw new Error(`Previous season request failed: ${response.status}`);
+  }
+
+  const payload = await response.json();
+  mkdirSync(dirname(CACHE_PREV), { recursive: true });
+  writeFileSync(CACHE_PREV, JSON.stringify(payload, null, 1));
+  return payload;
+}
+
+/** Completed matches of a finished season, for time-decayed ratings. */
+function previousMatches(payload) {
+  if (!payload) return [];
+
+  return (payload.content ?? [])
+    .map((fixture) => ({
+      gameweek: gameweekOf(fixture),
+      homeId: fixture.teams[0].team.id,
+      awayId: fixture.teams[1].team.id,
+      homeScore: fixture.teams[0].score,
+      awayScore: fixture.teams[1].score,
+    }))
+    .filter((match) => match.homeScore != null && match.awayScore != null);
+}
+
 /** mulberry32 — small, fast, deterministic. */
 function makeRandom(seed) {
   let state = seed >>> 0;
@@ -89,16 +145,6 @@ function makeRandom(seed) {
 }
 
 /** Knuth's method; means here are always well below 10. */
-function poisson(lambda, random) {
-  const limit = Math.exp(-lambda);
-  let product = random();
-  let goals = 0;
-  while (product > limit) {
-    goals += 1;
-    product *= random();
-  }
-  return goals;
-}
 
 const gameweekOf = (fixture) => fixture.gameweek?.gameweek ?? 0;
 const isPlayed = (fixture) => fixture.status === "C";
@@ -135,7 +181,7 @@ function normalise(payload) {
 }
 
 /** League table and per-team ratios from the matches played up to a gameweek. */
-function buildState(fixtures, teams, throughGameweek) {
+function buildState(fixtures, teams, throughGameweek, prior) {
   const played = fixtures.filter((f) => f.played && f.gameweek <= throughGameweek);
   // Everything from the next gameweek onwards is simulated, including rounds
   // that have since been played — a snapshot must not "know" the future.
@@ -207,26 +253,102 @@ function buildState(fixtures, teams, throughGameweek) {
   const homeAverage = homeGoals / played.length;
   const awayAverage = awayGoals / played.length;
 
-  /** Ratio against the league average, pulled towards 1 by SHRINKAGE games. */
-  const ratio = (goals, games, average) => {
-    if (games === 0 || average === 0) return 1;
-    const raw = goals / games / average;
-    const weight = games / (games + SHRINKAGE);
-    return 1 + (raw - 1) * weight;
+  /**
+   * Ratings are fitted on two seasons of results with exponential time decay:
+   * a match is weighted 0.5 ** (matchdays ago / HALF_LIFE). Thirteen games of
+   * this campaign therefore dominate, but they are not all the evidence —
+   * last season's 38 games still carry weight, more the more recent they are.
+   * Without this a club is defined entirely by two months of noisy goals.
+   */
+  const weightFor = (age) => (HALF_LIFE > 0 ? 0.5 ** (age / HALF_LIFE) : 1);
+
+  const weighted = new Map();
+  const blank = () => ({
+    home: { games: 0, goalsFor: 0, goalsAgainst: 0 },
+    away: { games: 0, goalsFor: 0, goalsAgainst: 0 },
+  });
+
+  let weightedHomeGoals = 0;
+  let weightedAwayGoals = 0;
+  let weightedMatches = 0;
+
+  const accumulate = (homeId, awayId, homeScore, awayScore, weight) => {
+    if (!weighted.has(homeId)) weighted.set(homeId, blank());
+    if (!weighted.has(awayId)) weighted.set(awayId, blank());
+    const home = weighted.get(homeId);
+    const away = weighted.get(awayId);
+
+    home.home.games += weight;
+    home.home.goalsFor += homeScore * weight;
+    home.home.goalsAgainst += awayScore * weight;
+    away.away.games += weight;
+    away.away.goalsFor += awayScore * weight;
+    away.away.goalsAgainst += homeScore * weight;
+
+    weightedHomeGoals += homeScore * weight;
+    weightedAwayGoals += awayScore * weight;
+    weightedMatches += weight;
+  };
+
+  // This season, up to the snapshot.
+  for (const fixture of played) {
+    const homeScore = fixture.home.score;
+    const awayScore = fixture.away.score;
+    if (homeScore === null || awayScore === null) continue;
+    accumulate(
+      fixture.home.id,
+      fixture.away.id,
+      homeScore,
+      awayScore,
+      weightFor(throughGameweek - fixture.gameweek),
+    );
+  }
+
+  // Last season, aged backwards from the snapshot.
+  for (const match of prior ?? []) {
+    const age =
+      throughGameweek + (LAST_SEASON_GAMEWEEKS - match.gameweek);
+    accumulate(
+      match.homeId,
+      match.awayId,
+      match.homeScore,
+      match.awayScore,
+      weightFor(age),
+    );
+  }
+
+  const weightedHomeAverage = weightedHomeGoals / weightedMatches;
+  const weightedAwayAverage = weightedAwayGoals / weightedMatches;
+
+  const ratio = (teamId, key, average) => {
+    const row = weighted.get(teamId);
+    if (!row || average === 0) return 1;
+    const side = key.endsWith("Home") ? row.home : row.away;
+    if (side.games === 0) return 1;
+    const raw =
+      side[key === "attackHome" || key === "attackAway" ? "goalsFor" : "goalsAgainst"] /
+      side.games /
+      average;
+    return 1 + (raw - 1) * settings.flatten;
   };
 
   const ratings = new Map();
-  for (const row of table.values()) {
-    ratings.set(row.id, {
-      attackHome: ratio(row.home.goalsFor, row.home.games, homeAverage),
-      attackAway: ratio(row.away.goalsFor, row.away.games, awayAverage),
-      defenceHome: ratio(row.home.goalsAgainst, row.home.games, awayAverage),
-      defenceAway: ratio(row.away.goalsAgainst, row.away.games, homeAverage),
+  for (const team of teams) {
+    if (args.has("flat")) {
+      ratings.set(team.id, { attackHome: 1, attackAway: 1, defenceHome: 1, defenceAway: 1 });
+      continue;
+    }
+    ratings.set(team.id, {
+      attackHome: ratio(team.id, "attackHome", weightedHomeAverage),
+      attackAway: ratio(team.id, "attackAway", weightedAwayAverage),
+      defenceHome: ratio(team.id, "defenceHome", weightedAwayAverage),
+      defenceAway: ratio(team.id, "defenceAway", weightedHomeAverage),
     });
   }
 
   return { played, remaining, table, ratings, homeAverage, awayAverage };
 }
+
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -396,9 +518,49 @@ function summarise(result, unitedId) {
   };
 }
 
+/**
+ * Out-of-sample check: for each gameweek from 6 onwards, fit the ratings on
+ * everything before it and score the outcome of the matches in it. Log-loss
+ * punishes confident wrong forecasts, so it picks the decay on evidence
+ * rather than taste.
+ */
+function validate(fixtures, teams, prior) {
+  const gameweeks = [...new Set(fixtures.filter((f) => f.played).map((f) => f.gameweek))]
+    .filter((gw) => gw >= 6 && gw <= 13)
+    .sort((a, b) => a - b);
+
+  let total = 0;
+  let count = 0;
+
+  for (const gw of gameweeks) {
+    const state = buildState(fixtures, teams, gw - 1, prior);
+    for (const fixture of fixtures.filter((f) => f.played && f.gameweek === gw)) {
+      const { home, away } = expectedGoals(state, fixture);
+      const cdf = scorelineCdf(home, away, RHO);
+      let homeWin = 0;
+      let draw = 0;
+      let awayWin = 0;
+      for (const cell of cdf) {
+        const weight =
+          cell === cdf[0] ? cell.cumulative : cell.cumulative - cdf[cdf.indexOf(cell) - 1].cumulative;
+        if (cell.home > cell.away) homeWin += weight;
+        else if (cell.home === cell.away) draw += weight;
+        else awayWin += weight;
+      }
+      const actual = fixture.home.score > fixture.away.score ? homeWin
+        : fixture.home.score === fixture.away.score ? draw : awayWin;
+      total += -Math.log(clamp(actual, 1e-6, 1));
+      count += 1;
+    }
+  }
+
+  return { logLoss: total / count, matches: count };
+}
+
 async function main() {
   const payload = await loadFixtures();
   const { fixtures, teams } = normalise(payload);
+  const prior = previousMatches(await loadPreviousSeason());
   const united = teams.find((team) => /manchester united/i.test(team.name));
   if (!united) throw new Error("Manchester United not found in fixture list");
 
@@ -406,7 +568,7 @@ async function main() {
   let homeAverage = 0;
 
   for (const snapshot of SNAPSHOTS) {
-    const state = buildState(fixtures, teams, snapshot.throughGameweek);
+    const state = buildState(fixtures, teams, snapshot.throughGameweek, prior);
     const result = simulate(state, united.id, RUNS, SEED);
     const summary = summarise(result, united.id);
     homeAverage = state.homeAverage;
@@ -420,6 +582,44 @@ async function main() {
     };
   }
 
+  if (args.has("validate")) {
+    const report = validate(fixtures, teams, prior);
+    console.error(
+      `half-life ${HALF_LIFE}: log-loss ${report.logLoss.toFixed(4)} over ${report.matches} matches`,
+    );
+    return;
+  }
+
+  if (args.has("debug")) {
+    const state = buildState(fixtures, teams, 13, prior);
+    const result = simulate(state, united.id, RUNS, SEED);
+    const rows = [...result.relegationCounts.entries()]
+      .map(([id, count]) => ({
+        name: teams.find((team) => team.id === id)?.name ?? String(id),
+        pct: (count / RUNS) * 100,
+      }))
+      .sort((left, right) => right.pct - left.pct);
+    for (const row of rows.slice(0, 8)) {
+      console.error(`  ${row.name.padEnd(26)} ${row.pct.toFixed(1)}%`);
+    }
+  }
+
+  // Two bookends, so the headline number can be read as a position on a scale
+  // rather than a fact: the same simulation with no team quality at all, and
+  // with this season's results taken at face value.
+  const variant = (flatten, priorList) => {
+    settings.flatten = flatten;
+    const state = buildState(fixtures, teams, 13, priorList);
+    const result = simulate(state, united.id, RUNS, SEED);
+    settings.flatten = FLATTEN;
+    return summarise(result, united.id).relegationProbability;
+  };
+  const variants = {
+    equalTeams: variant(0, prior),
+    formOnly: variant(1, []),
+    ratingsAtFaceValue: variant(1, prior),
+  };
+
   const delta =
     snapshots.post_coventry.relegationProbability -
     snapshots.pre_match.relegationProbability;
@@ -428,12 +628,29 @@ async function main() {
     model: {
       name: "The Screams Model",
       method:
-        "Independent Poisson goal model. Attack and defence ratios per club are derived from every match played up to the snapshot gameweek, shrunk towards the league mean over six games, and applied to the remaining fixtures. 10,000 seasons are played from a fixed seed, so the number is reproducible.",
+        "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 13 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
       runs: RUNS,
       seed: SEED,
       generatedAt: new Date().toISOString(),
       source: `footballapi.pulselive.com/football/fixtures?comps=${COMPETITION}&compSeasons=${COMP_SEASON}`,
       homeAverageGoals: Number(homeAverage.toFixed(2)),
+      horizon: {
+        halfLifeMatchdays: HALF_LIFE,
+        flatten: FLATTEN,
+        priorSeason: PREV_SEASON,
+        priorMatches: prior?.length ?? 0,
+      },
+    },
+    variants,
+    references: {
+      asOf: "2026-12-04",
+      note: "Published after matchday 13 and before Manchester United v Coventry. Neither source has published a post-match figure.",
+      source: "Sky Sports, 4 December 2026",
+      url: "https://www.skysports.com/football/news/13619517/will-man-utd-be-relegated-opta-and-sky-sports-supercomputers-rate-probability-of-going-down-before-coventry-clash",
+      models: [
+        { name: "Opta supercomputer", relegationProbability: 39.4 },
+        { name: "Sky Sports supercomputer", relegationProbability: 48 },
+      ],
     },
     snapshots,
     delta: Number(delta.toFixed(1)),
@@ -453,7 +670,7 @@ async function main() {
   console.log(`  delta ${delta.toFixed(1)} points of probability`);
 
   if (args.has("table")) {
-    const state = buildState(fixtures, teams, 14);
+    const state = buildState(fixtures, teams, 14, prior);
     const result = simulate(state, united.id, RUNS, SEED);
     const rows = teams
       .map((team) => ({

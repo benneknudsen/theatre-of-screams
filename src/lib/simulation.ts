@@ -17,6 +17,11 @@ export interface SimulationSnapshot {
   meanPosition: number;
 }
 
+export interface SimulationModelReference {
+  name: string;
+  relegationProbability: number;
+}
+
 export interface Simulation {
   model: {
     name: string;
@@ -26,6 +31,26 @@ export interface Simulation {
     generatedAt: string;
     source: string;
     homeAverageGoals: number;
+    horizon: {
+      halfLifeMatchdays: number;
+      flatten: number;
+      priorSeason: number;
+      priorMatches: number;
+    };
+  };
+  /** Same run with the assumptions switched off, as bookends. */
+  variants: {
+    equalTeams: number;
+    formOnly: number;
+    ratingsAtFaceValue: number;
+  };
+  /** Published third-party forecasts, for comparison. */
+  references: {
+    asOf: string;
+    note: string;
+    source: string;
+    url: string;
+    models: SimulationModelReference[];
   };
   snapshots: {
     pre_match: SimulationSnapshot;
@@ -40,6 +65,8 @@ export const simulationModel = simulation.model;
 export const preMatchSimulation = simulation.snapshots.pre_match;
 export const presentDaySimulation = simulation.snapshots.post_coventry;
 export const probabilityDelta = simulation.delta;
+export const modelReferences = simulation.references;
+export const modelVariants = simulation.variants;
 
 export function simulationFor(mode: "pre_match" | "post_coventry") {
   return simulation.snapshots[mode];

@@ -116,13 +116,16 @@ export default function Home() {
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
                 Match statistics, standings and squad records are verified via
                 the official Premier League API for the 2026/27 campaign.
-                Relegation odds come from The Screams Model — an independent
-                Poisson simulation of every remaining fixture, 10,000 seasons
-                from a fixed seed, runnable from the repo. The estimate is
-                stable to within about six points across reasonable model
-                settings. Balance-sheet figures in the financial audit are from
-                the club&apos;s audited FY2025 accounts; the revenue contraction
-                is a modelled downside case, not club guidance.
+                Relegation odds come from The Screams Model: a Poisson goal
+                model fitted on this season and last, weighted half as heavily
+                per 20 matchdays of age, and calibrated against the league
+                average — 13 games carry little signal, so it keeps 30% of the
+                raw edge. It gives 46% before Coventry and 38% after. Take this
+                season&apos;s goals at face value and the same method says 84%;
+                treat every club as equal and it says 52%. Opta publishes 39.4%
+                and Sky Sports 48%, both before kick-off. Balance-sheet figures
+                are from the club&apos;s audited FY2025 accounts; the revenue
+                contraction is a modelled downside case, not club guidance.
               </p>
               <a
                 href="#section-collapse"

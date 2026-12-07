@@ -6,6 +6,12 @@ import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import { CursedArchive } from "@/components/sections/CursedArchive";
+import {
+  MODELLED_EXPOSURE,
+  postMatchStats,
+  preMatchStats,
+} from "@/lib/season-facts";
+import { status } from "@/lib/status";
 
 function SectionHeading({
   eyebrow,
@@ -35,27 +41,20 @@ function SectionHeading({
 }
 
 export default function Home() {
-  const { mode, snapshot, isPresentDay } = useSnapshot();
+  const { snapshot, isPresentDay } = useSnapshot();
   const [relegation] = snapshot.metrics;
-  const modelledExposure = mode === "post_coventry" ? "£210M" : "£350M";
 
-  const screamStats: [string, string][] = isPresentDay
-    ? [
-        ["3–1", "Last result, at Old Trafford"],
-        ["11", "Points on the board after 14 matches"],
-        ["7", "Goals conceded in Pochettino's last three matches"],
-        [relegation.value, "Simulated chance of relegation"],
-        ["2 W · 5 D · 7 L", "Season record after 14 matches"],
-        [modelledExposure, "Modelled exposure"],
-      ]
-    : [
-        ["11", "League games without a win"],
-        ["5–2", "Last three points: 30 Aug, at home to Ipswich"],
-        ["10", "Goals conceded in Pochettino's first three matches"],
-        [relegation.value, "Simulated chance of relegation"],
-        ["1 W · 5 D · 7 L", "Season record after 13 matches"],
-        [modelledExposure, "Modelled exposure"],
-      ];
+  const screamStats = isPresentDay
+    ? postMatchStats(
+        status.form.current,
+        relegation.value,
+        MODELLED_EXPOSURE.post_coventry,
+      )
+    : preMatchStats(
+        status.form.previous,
+        relegation.value,
+        MODELLED_EXPOSURE.pre_match,
+      );
 
   return (
     <div className="site-shell min-h-dvh">

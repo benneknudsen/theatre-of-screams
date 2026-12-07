@@ -2,7 +2,7 @@
 
 > An editorial forensic dossier mapping Manchester United's projected relegation battle across the 2026/27 Premier League campaign.
 
-**Live Deployment:** [https://theatre-of-screams.vercel.app](https://theatre-of-screams.vercel.app)  
+**Live Deployment:** [https://theatreofscreams.live](https://theatreofscreams.live)  
 **Repository:** [https://github.com/benneknudsen/theatre-of-screams](https://github.com/benneknudsen/theatre-of-screams)
 
 ---

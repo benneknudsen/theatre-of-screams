@@ -94,7 +94,7 @@ async function loadFixtures() {
       Origin: "https://www.premierleague.com",
       Referer: "https://www.premierleague.com/",
       "User-Agent":
-        "theatre-of-screams/1.0 (+https://theatre-of-screams.vercel.app)",
+        "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
     },
   });
 
@@ -128,7 +128,7 @@ async function loadPreviousSeason() {
       Origin: "https://www.premierleague.com",
       Referer: "https://www.premierleague.com/",
       "User-Agent":
-        "theatre-of-screams/1.0 (+https://theatre-of-screams.vercel.app)",
+        "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
     },
   });
 

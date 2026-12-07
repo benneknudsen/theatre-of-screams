@@ -6,6 +6,6 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
     },
-    sitemap: "https://theatre-of-screams.vercel.app/sitemap.xml",
+    sitemap: "https://theatreofscreams.live/sitemap.xml",
   };
 }

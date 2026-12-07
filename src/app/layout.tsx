@@ -41,7 +41,7 @@ const dmSans = DM_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://theatre-of-screams.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://theatreofscreams.live"
   ),
   title: "The Theatre of Screams — Manchester United Crisis Archive",
   description:
@@ -60,7 +60,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_GB",
-    url: "https://theatre-of-screams.vercel.app",
+    url: "https://theatreofscreams.live",
     siteName: "The Theatre of Screams",
     title: "The Theatre of Screams — Manchester United Crisis Archive",
     description:

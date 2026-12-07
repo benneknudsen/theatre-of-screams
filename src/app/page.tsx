@@ -6,6 +6,7 @@ import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import { CursedArchive } from "@/components/sections/CursedArchive";
+import { COLOPHON } from "@/lib/colophon";
 import { modelProse } from "@/lib/model-facts";
 import {
   MODELLED_EXPOSURE,
@@ -38,6 +39,35 @@ function SectionHeading({
         {intro}
       </p>
     </header>
+  );
+}
+
+function Colophon() {
+  return (
+    <div className="mt-8 max-w-[84ch] border-t border-hairline pt-6 text-sm leading-relaxed text-ink-secondary">
+      <p>{COLOPHON.disclaimer}</p>
+      <p className="mt-3">{COLOPHON.sources}</p>
+      <p className="mt-3">
+        Built by{" "}
+        <a
+          href={COLOPHON.author.portfolio}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+        >
+          {COLOPHON.author.name}
+        </a>
+        {" · "}
+        <a
+          href={COLOPHON.author.repository}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+        >
+          Source on GitHub
+        </a>
+      </p>
+    </div>
   );
 }
 
@@ -116,6 +146,7 @@ export default function Home() {
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
                 {modelProse()}
               </p>
+              <Colophon />
               <a
                 href="#section-collapse"
                 className="mt-6 inline-flex min-h-11 items-center rounded-full border border-hairline px-4 text-[11px] font-bold text-ink transition-colors duration-[var(--duration-fast)] hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono"

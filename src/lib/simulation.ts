@@ -63,7 +63,7 @@ export interface Simulation {
   delta: number;
 }
 
-const simulation = raw as Simulation;
+export const simulation = raw as Simulation;
 
 export const simulationModel = simulation.model;
 export const preMatchSimulation = simulation.snapshots.previous;

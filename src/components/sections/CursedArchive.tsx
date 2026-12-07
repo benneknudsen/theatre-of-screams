@@ -1,6 +1,7 @@
 "use client";
 
 import { useSnapshot } from "@/context/SnapshotContext";
+import { AbsurdityIndex } from "@/components/archive/AbsurdityIndex";
 import { DropZoneTable } from "@/components/archive/DropZoneTable";
 import { SquadFlopIndex } from "@/components/archive/SquadFlopIndex";
 import { archiveSummary } from "@/lib/season-facts";
@@ -108,6 +109,8 @@ export function CursedArchive() {
 
         <div className="relative z-[1]">
           <SquadFlopIndex />
+
+          <AbsurdityIndex />
 
           <div className="mt-10 border-t border-hairline pt-8">
             <p className="type-eyebrow">Historical lows</p>

@@ -189,10 +189,12 @@
   }
 
   .ticker-track {
+    --ticker-duration: 88s;
+
     display: flex;
     width: max-content;
     height: 100%;
-    animation: archive-crawl 52s linear infinite;
+    animation: archive-crawl var(--ticker-duration) linear infinite;
   }
 
   .breaking-ribbon:hover .ticker-track,
@@ -243,6 +245,7 @@
 
   .league-table caption {
     padding-block: var(--space-4);
+    padding-inline: var(--space-4);
     color: var(--text-secondary);
     font-family: var(--font-mono);
     font-size: var(--type-micro);

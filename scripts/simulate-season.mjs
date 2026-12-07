@@ -14,8 +14,14 @@
  * Writes src/data/simulation.json, which the page reads at build time.
  */
 
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  renameSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -170,16 +176,47 @@ function previousMatches(payload) {
  * rows for United, so that field stays 0 and the entity is logged as missing.
  */
 const SQUAD_ENTITIES = [
-  { key: "appearances", entity: "appearances" },
-  { key: "minutes", entity: "mins_played" },
-  { key: "goals", entity: "goals" },
-  { key: "assists", entity: "goal_assist" },
-  { key: "yellowCards", entity: "yellow_card" },
-  { key: "redCards", entity: "red_card" },
-  { key: "duelsWon", entity: "duel_won" },
-  { key: "errorsLeadingToGoal", entity: "error_leading_to_goal" },
-  { key: "bigChancesMissed", entity: "big_chance_missed" },
+  { key: "appearances", entity: "appearances", status: "appearances" },
+  { key: "minutes", entity: "mins_played", status: "minutes" },
+  { key: "goals", entity: "goals", status: "goals" },
+  { key: "assists", entity: "goal_assist", status: "assists" },
+  { key: "yellowCards", entity: "yellow_card", status: "yellow_card" },
+  { key: "redCards", entity: "red_card", status: "red_card" },
+  { key: "duelsWon", entity: "duel_won", status: "duels_won" },
+  {
+    key: "errorsLeadingToGoal",
+    entity: "error_leading_to_goal",
+    status: "errors_leading_to_goal",
+  },
+  {
+    key: "bigChancesMissed",
+    entity: "big_chance_missed",
+    status: "big_chances_missed",
+  },
 ];
+
+/** Read an existing data file without letting a half-written one kill the run. */
+function readJson(path) {
+  try {
+    return JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Write through a temp file so readers only ever see a whole file. The temp
+ * lives in the git-ignored `.cache` directory instead of beside the output: a
+ * run killed between write and rename cannot leave a file that
+ * `git add src/data` would commit. The rename stays atomic because both paths
+ * are on the same filesystem.
+ */
+function writeJsonAtomic(path, value) {
+  const temporary = resolve(ROOT, ".cache", `${basename(path)}.tmp`);
+  mkdirSync(dirname(temporary), { recursive: true });
+  writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`);
+  renameSync(temporary, path);
+}
 
 async function fetchSquadEntity(entity) {
   const url =
@@ -207,35 +244,40 @@ async function fetchSquadEntity(entity) {
 }
 
 /**
- * Pull the squad's player stats and write src/data/squad.json. A failed entity
- * call is logged and treated as zeroes so a bad stat cannot take the whole
- * simulation down; without appearances there is no squad to write.
+ * Pull the squad's player stats and write src/data/squad.json. Every fetched
+ * entity is recorded as `ok` or `missing` so a failed call is visible in the
+ * file instead of silently becoming a team of zeroes. Without appearances
+ * there is no roster, so the file is written with no players and the missing
+ * marker — the gate refuses to commit it.
  */
 async function loadSquad() {
   const results = await Promise.all(
-    SQUAD_ENTITIES.map(async ({ key, entity }) => {
+    SQUAD_ENTITIES.map(async ({ key, entity, status }) => {
       try {
         const content = await fetchSquadEntity(entity);
-        return { key, entity, content };
+        return { key, entity, status, content };
       } catch {
-        return { key, entity, content: null };
+        return { key, entity, status, content: null };
       }
     }),
   );
 
+  const entities = {};
   const rows = new Map();
-  for (const { key, entity, content } of results) {
+  for (const { key, entity, status, content } of results) {
     if (!content?.length) {
+      entities[status] = "missing";
       console.error(`squad: missing entity ${entity}`);
       continue;
     }
+
+    entities[status] = "ok";
     rows.set(key, content);
   }
 
   const appearances = rows.get("appearances");
   if (!appearances) {
-    console.error("squad: skipped (no appearances)");
-    return null;
+    console.error("squad: no appearances, writing the unavailable marker");
   }
 
   const values = new Map(
@@ -246,7 +288,7 @@ async function loadSquad() {
   );
   const valueFor = (key, playerId) => values.get(key)?.get(playerId) ?? 0;
 
-  const players = appearances
+  const players = (appearances ?? [])
     .map((row) => {
       const owner = row.owner;
       const playerId = owner.playerId;
@@ -281,22 +323,24 @@ async function loadSquad() {
     updatedAt: new Date().toISOString(),
     compSeason: SQUAD_COMP_SEASON,
     teamId: SQUAD_TEAM_ID,
+    entities,
     players,
   };
 
   // Keep the timestamp stable while the numbers are unchanged, so the
   // scheduled refresh only commits when a player's stats actually move.
-  if (existsSync(SQUAD_OUTPUT)) {
-    const previous = JSON.parse(readFileSync(SQUAD_OUTPUT, "utf8"));
+  const previous = readJson(SQUAD_OUTPUT);
+  if (previous) {
     const unchanged =
       previous.compSeason === output.compSeason &&
       previous.teamId === output.teamId &&
+      JSON.stringify(previous.entities) === JSON.stringify(output.entities) &&
       JSON.stringify(previous.players) === JSON.stringify(output.players);
     if (unchanged) output.updatedAt = previous.updatedAt;
   }
 
   mkdirSync(dirname(SQUAD_OUTPUT), { recursive: true });
-  writeFileSync(SQUAD_OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
+  writeJsonAtomic(SQUAD_OUTPUT, output);
   console.log(`written ${SQUAD_OUTPUT} (${players.length} players)`);
   return players.length;
 }
@@ -1024,8 +1068,8 @@ async function main() {
   // Only rewrite when a number actually moved, so the scheduled refresh does
   // not create a commit (and a deploy) every twenty minutes.
   const sameAsBefore = (path, next, ignoreKeys = []) => {
-    if (!existsSync(path)) return false;
-    const previous = JSON.parse(readFileSync(path, "utf8"));
+    const previous = readJson(path);
+    if (!previous) return false;
     const strip = (value, paths) => {
       const clone = JSON.parse(JSON.stringify(value));
       for (const path of paths) {
@@ -1059,9 +1103,7 @@ async function main() {
     );
   }
   console.log(`  delta ${delta.toFixed(1)} points of probability`);
-  if (squadSize !== null) {
-    console.log(`  squad ${squadSize} players`);
-  }
+  console.log(`  squad ${squadSize} players`);
 
   if (args.has("table")) {
     const state = buildState(fixtures, teams, 14, prior);

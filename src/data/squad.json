@@ -2,6 +2,17 @@
   "updatedAt": "2026-12-07T10:24:53.383Z",
   "compSeason": 841,
   "teamId": 12,
+  "entities": {
+    "appearances": "ok",
+    "minutes": "ok",
+    "goals": "ok",
+    "assists": "ok",
+    "yellow_card": "ok",
+    "red_card": "ok",
+    "duels_won": "ok",
+    "errors_leading_to_goal": "missing",
+    "big_chances_missed": "ok"
+  },
   "players": [
     {
       "id": 738869,

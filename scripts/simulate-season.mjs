@@ -209,10 +209,17 @@ function normalise(payload) {
 /** League table and per-team ratios from the matches played up to a gameweek. */
 function buildState(fixtures, teams, throughGameweek, prior) {
   const played = fixtures.filter((f) => f.played && f.gameweek <= throughGameweek);
-  // Everything from the next gameweek onwards is simulated, including rounds
-  // that have since been played — a snapshot must not "know" the future.
+  // Every fixture still to be played is simulated — including the rest of the
+  // current round. On a Saturday evening United's match is done while five
+  // others in the same gameweek are not, and dropping those would leave the
+  // table short of six results and the relegation odds wrong.
+  // Two groups belong here: rounds after the cut-off (unknown at the time,
+  // whether or not they have since been played) and fixtures still to come
+  // inside the cut-off round. On a Saturday evening United's match is done
+  // while five others in the same gameweek are not; dropping either group
+  // would leave the table short of results.
   const remaining = fixtures
-    .filter((f) => f.gameweek > throughGameweek)
+    .filter((fixture) => !fixture.played || fixture.gameweek > throughGameweek)
     .sort((a, b) => a.gameweek - b.gameweek);
 
   const table = new Map(

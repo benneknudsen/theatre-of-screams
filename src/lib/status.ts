@@ -69,6 +69,25 @@ export interface StatusSafety {
   gap: number;
 }
 
+export interface StatusTableRow {
+  position: number;
+  club: string;
+  played: number;
+  won: number;
+  drawn: number;
+  lost: number;
+  goalsFor: number;
+  goalsAgainst: number;
+  /** goalsFor − goalsAgainst; negative for a negative goal difference. */
+  goalDifference: number;
+  points: number;
+}
+
+export interface StatusTable {
+  previous: StatusTableRow[];
+  current: StatusTableRow[];
+}
+
 export interface Status {
   updatedAt: string;
   gameweek: number;
@@ -85,6 +104,7 @@ export interface Status {
   /** Gap to the club currently 17th, in points. */
   pointsFromSafety: number;
   safety: StatusSafety;
+  table: StatusTable;
   form: StatusForm;
   lastMatch: MatchSummary | null;
   nextMatch: MatchSummary | null;

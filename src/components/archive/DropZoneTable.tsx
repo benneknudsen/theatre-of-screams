@@ -2,76 +2,24 @@
 
 import { Fragment } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
-import type { SnapshotMode } from "@/types/snapshot";
-
-interface StandingRow {
-  pos: string;
-  club: string;
-  gp: string;
-  gd: string;
-  pts: string;
-  record?: string;
-  destination?: string;
-}
-
-interface TableSnapshot {
-  caption: string;
-  rows: StandingRow[];
-  relegationAfterPos: string;
-}
-
-const TABLE_SNAPSHOTS: Record<SnapshotMode, TableSnapshot> = {
-  pre_match: {
-    caption: "Matchday 13 standings · the bottom six",
-    relegationAfterPos: "17",
-    rows: [
-      { pos: "15", club: "Nottingham Forest", gp: "13", gd: "−5", pts: "13" },
-      { pos: "16", club: "Fulham", gp: "13", gd: "−3", pts: "12" },
-      { pos: "17", club: "Ipswich Town", gp: "14", gd: "−10", pts: "12" },
-      { pos: "18", club: "Sunderland", gp: "13", gd: "−12", pts: "9" },
-      {
-        pos: "19",
-        club: "Manchester United",
-        gp: "13",
-        gd: "−14",
-        pts: "8",
-        record: "1 W · 5 D · 7 L · 15 GF · 29 GA",
-        destination: "Relegation zone · 4 points from safety",
-      },
-      { pos: "20", club: "Crystal Palace", gp: "14", gd: "−17", pts: "8" },
-    ],
-  },
-  post_coventry: {
-    caption: "Matchday 14 standings · the bottom six",
-    relegationAfterPos: "17",
-    rows: [
-      { pos: "15", club: "Nottingham Forest", gp: "14", gd: "−5", pts: "14" },
-      { pos: "16", club: "Fulham", gp: "14", gd: "−3", pts: "13" },
-      { pos: "17", club: "Ipswich Town", gp: "14", gd: "−10", pts: "12" },
-      { pos: "18", club: "Sunderland", gp: "14", gd: "−11", pts: "12" },
-      {
-        pos: "19",
-        club: "Manchester United",
-        gp: "14",
-        gd: "−12",
-        pts: "11",
-        record: "2 W · 5 D · 7 L · 18 GF · 30 GA",
-        destination: "Relegation zone · 1 point from safety",
-      },
-      { pos: "20", club: "Crystal Palace", gp: "14", gd: "−17", pts: "8" },
-    ],
-  },
-};
+import {
+  dropZoneCaption,
+  dropZoneRows,
+  relegationAfterPos,
+} from "@/lib/league-table";
+import { status } from "@/lib/status";
 
 export function DropZoneTable() {
-  const { mode } = useSnapshot();
-  const table = TABLE_SNAPSHOTS[mode];
+  const { mode, data } = useSnapshot();
+  const rows = dropZoneRows(status, mode);
+  const caption = dropZoneCaption(data.played);
+  const lineAfter = relegationAfterPos(status, mode);
 
   return (
     <figure className="bento-card overflow-hidden">
       <div className="overflow-x-auto">
         <table className="league-table w-full sm:min-w-[560px]">
-          <caption>{table.caption}</caption>
+          <caption>{caption}</caption>
           <colgroup>
             <col style={{ width: "8%" }} />
             <col style={{ width: "52%" }} />
@@ -89,7 +37,7 @@ export function DropZoneTable() {
             </tr>
           </thead>
           <tbody>
-            {table.rows.map((row) => {
+            {rows.map((row) => {
               const isUnited = row.club === "Manchester United";
 
               return (
@@ -109,7 +57,7 @@ export function DropZoneTable() {
                     <td className="goal-difference">{row.gd}</td>
                     <td className="points-number">{row.pts}</td>
                   </tr>
-                  {row.pos === table.relegationAfterPos ? (
+                  {row.pos === lineAfter ? (
                     <tr className="relegation-rule">
                       <td colSpan={5}>Relegation line ↓</td>
                     </tr>

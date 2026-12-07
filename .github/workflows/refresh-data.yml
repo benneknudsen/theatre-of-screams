@@ -1,17 +1,22 @@
 name: Refresh matchday data
 
-# The page states facts, so it has to notice when they change. This runs on a
-# schedule, rebuilds the numbers from the Premier League feed, and commits only
-# when a value actually moved — which is what triggers the Vercel deploy.
+# The page states facts, so it has to notice when they change. The chain is
+# event-driven: QStash calls /api/dispatch-refresh at the exact moment a match
+# or a round ends, that route fires a repository_dispatch here, and this run
+# rebuilds the numbers and arms the next delivery. The daily 06:00 UTC run is a
+# watchdog: it repairs a dropped chain, covers gaps longer than QStash's
+# seven-day limit, and catches kickoffs moved by TV.
 #
-# Two moments matter: Manchester United kick off, and the round they are in
-# finishes. Both are covered by a poll every 20 minutes; the script decides
-# which snapshot the cut-off belongs to, so nothing here needs editing per
-# matchday.
+# Two moments matter: Manchester United's match ends, and the round they are in
+# finishes. The script decides which one is next, so nothing here needs editing
+# per matchday.
 
 on:
+  repository_dispatch:
+    types: [matchday-refresh]
   schedule:
-    - cron: "*/20 * * * *"
+    # Daily watchdog: repairs a dropped chain, handles >6-day breaks, catches TV reschedules.
+    - cron: "0 6 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,7 +24,8 @@ permissions:
 
 concurrency:
   group: refresh-matchday-data
-  cancel-in-progress: true
+  # Never let a watchdog run kill a matchday refresh that is still polling.
+  cancel-in-progress: false
 
 jobs:
   refresh:
@@ -34,6 +40,12 @@ jobs:
 
       - run: npm ci
 
+      - name: Wait for target fixtures to settle
+        if: github.event_name == 'repository_dispatch'
+        env:
+          DISPATCH_FIXTURE_IDS: ${{ join(github.event.client_payload.fixtureIds, ',') }}
+        run: node scripts/schedule-next-refresh.mjs --wait-for-completion
+
       - name: Rebuild the numbers from the feed
         run: npm run simulate
 
@@ -41,11 +53,17 @@ jobs:
         run: |
           if git diff --quiet -- src/data; then
             echo "Nothing changed since the last run."
-            exit 0
+          else
+            git config user.name "theatre-of-screams[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add src/data
+            git commit -m "chore(data): refresh matchday data from the Premier League feed"
+            git push
           fi
 
-          git config user.name "theatre-of-screams[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add src/data
-          git commit -m "chore(data): refresh matchday data from the Premier League feed"
-          git push
+      - name: Schedule next matchday refresh
+        env:
+          QSTASH_TOKEN: ${{ secrets.QSTASH_TOKEN }}
+          DISPATCH_SECRET: ${{ secrets.DISPATCH_SECRET }}
+          DISPATCH_WEBHOOK_URL: ${{ vars.DISPATCH_WEBHOOK_URL || 'https://theatreofscreams.live/api/dispatch-refresh' }}
+        run: node scripts/schedule-next-refresh.mjs

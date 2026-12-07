@@ -694,6 +694,7 @@ async function main() {
 
   const snapshots = {};
   const form = {};
+  const tables = {};
   let homeAverage = 0;
   let currentState = null;
 
@@ -706,7 +707,21 @@ async function main() {
     if (key === "current") currentState = state;
     form[key] = formEntry(state, united.id);
 
-    const leagueOrder = rankedTable(state);
+    // Rank full rows: the published table needs names and records, not just
+    // the order `rankedTable` returns.
+    const leagueOrder = rankTable([...state.table.values()]);
+    tables[key] = leagueOrder.map((row, index) => ({
+      position: index + 1,
+      club: row.name,
+      played: row.played,
+      won: row.won,
+      drawn: row.drawn,
+      lost: row.lost,
+      goalsFor: row.goalsFor,
+      goalsAgainst: row.goalsAgainst,
+      goalDifference: row.goalsFor - row.goalsAgainst,
+      points: row.points,
+    }));
 
     snapshots[key] = {
       throughGameweek,
@@ -818,6 +833,10 @@ async function main() {
       gap,
     },
     form,
+    table: {
+      previous: tables.previous,
+      current: tables.current,
+    },
     lastMatch: describe(lastMatch),
     nextMatch: nextMatch ? describe(nextMatch) : null,
   };

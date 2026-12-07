@@ -23,9 +23,12 @@ const OUTPUT = resolve(ROOT, "src/data/simulation.json");
 const STATUS_OUTPUT = resolve(ROOT, "src/data/status.json");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
+const SQUAD_OUTPUT = resolve(ROOT, "src/data/squad.json");
 
 const COMPETITION = 1;
 const COMP_SEASON = 841;
+const SQUAD_COMP_SEASON = 841;
+const SQUAD_TEAM_ID = 12;
 // Previous season, used as the quality prior (independent of current form)
 const PREV_SEASON = 777;
 const TOTAL_TEAMS = 20;
@@ -155,6 +158,147 @@ function previousMatches(payload) {
       awayScore: fixture.teams[1].score,
     }))
     .filter((match) => match.homeScore != null && match.awayScore != null);
+}
+
+/**
+ * The player-stats endpoint accepts the public stat labels but only returns
+ * rows for the feed's own identifiers. For compSeason 841, `minutes_played`,
+ * `assists`, `duels_won` and `big_chances_missed` answer 200 with an empty
+ * content array; `mins_played`, `goal_assist`, `duel_won` and
+ * `big_chance_missed` are the identifiers that carry the squad's numbers.
+ * `error_leading_to_goal` is the feed's identifier for errors; it returns no
+ * rows for United, so that field stays 0 and the entity is logged as missing.
+ */
+const SQUAD_ENTITIES = [
+  { key: "appearances", entity: "appearances" },
+  { key: "minutes", entity: "mins_played" },
+  { key: "goals", entity: "goals" },
+  { key: "assists", entity: "goal_assist" },
+  { key: "yellowCards", entity: "yellow_card" },
+  { key: "redCards", entity: "red_card" },
+  { key: "duelsWon", entity: "duel_won" },
+  { key: "errorsLeadingToGoal", entity: "error_leading_to_goal" },
+  { key: "bigChancesMissed", entity: "big_chance_missed" },
+];
+
+async function fetchSquadEntity(entity) {
+  const url =
+    "https://footballapi.pulselive.com/football/stats/ranked/players/" +
+    `${entity}?comps=${COMPETITION}&compSeasons=${SQUAD_COMP_SEASON}` +
+    `&teams=${SQUAD_TEAM_ID}&page=0&pageSize=100&sort=desc`;
+
+  const response = await fetch(url, {
+    headers: {
+      Origin: "https://www.premierleague.com",
+      Referer: "https://www.premierleague.com/",
+      Accept: "application/json",
+      "User-Agent":
+        "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
+    },
+    signal: AbortSignal.timeout(15_000),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Premier League squad request failed: ${response.status}`);
+  }
+
+  const payload = await response.json();
+  return payload.stats?.content ?? [];
+}
+
+/**
+ * Pull the squad's player stats and write src/data/squad.json. A failed entity
+ * call is logged and treated as zeroes so a bad stat cannot take the whole
+ * simulation down; without appearances there is no squad to write.
+ */
+async function loadSquad() {
+  const results = await Promise.all(
+    SQUAD_ENTITIES.map(async ({ key, entity }) => {
+      try {
+        const content = await fetchSquadEntity(entity);
+        return { key, entity, content };
+      } catch {
+        return { key, entity, content: null };
+      }
+    }),
+  );
+
+  const rows = new Map();
+  for (const { key, entity, content } of results) {
+    if (!content?.length) {
+      console.error(`squad: missing entity ${entity}`);
+      continue;
+    }
+    rows.set(key, content);
+  }
+
+  const appearances = rows.get("appearances");
+  if (!appearances) {
+    console.error("squad: skipped (no appearances)");
+    return null;
+  }
+
+  const values = new Map(
+    [...rows].map(([key, content]) => [
+      key,
+      new Map(content.map((row) => [row.owner.playerId, row.value])),
+    ]),
+  );
+  const valueFor = (key, playerId) => values.get(key)?.get(playerId) ?? 0;
+
+  const players = appearances
+    .map((row) => {
+      const owner = row.owner;
+      const playerId = owner.playerId;
+      const age = Number.parseInt(owner.age, 10);
+
+      return {
+        id: playerId,
+        name: owner.name.display,
+        shirt: Number(owner.info?.shirtNum ?? 0),
+        position: owner.info?.positionInfo ?? "",
+        nation: owner.nationalTeam?.country ?? "",
+        ageYears: Number.isNaN(age) ? 0 : age,
+        appearances: row.value,
+        minutes: valueFor("minutes", playerId),
+        goals: valueFor("goals", playerId),
+        assists: valueFor("assists", playerId),
+        yellowCards: valueFor("yellowCards", playerId),
+        redCards: valueFor("redCards", playerId),
+        errorsLeadingToGoal: valueFor("errorsLeadingToGoal", playerId),
+        bigChancesMissed: valueFor("bigChancesMissed", playerId),
+        duelsWon: valueFor("duelsWon", playerId),
+      };
+    })
+    .filter((player) => player.appearances > 0)
+    .sort(
+      (left, right) =>
+        right.appearances - left.appearances ||
+        left.name.localeCompare(right.name, "en"),
+    );
+
+  const output = {
+    updatedAt: new Date().toISOString(),
+    compSeason: SQUAD_COMP_SEASON,
+    teamId: SQUAD_TEAM_ID,
+    players,
+  };
+
+  // Keep the timestamp stable while the numbers are unchanged, so the
+  // scheduled refresh only commits when a player's stats actually move.
+  if (existsSync(SQUAD_OUTPUT)) {
+    const previous = JSON.parse(readFileSync(SQUAD_OUTPUT, "utf8"));
+    const unchanged =
+      previous.compSeason === output.compSeason &&
+      previous.teamId === output.teamId &&
+      JSON.stringify(previous.players) === JSON.stringify(output.players);
+    if (unchanged) output.updatedAt = previous.updatedAt;
+  }
+
+  mkdirSync(dirname(SQUAD_OUTPUT), { recursive: true });
+  writeFileSync(SQUAD_OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
+  console.log(`written ${SQUAD_OUTPUT} (${players.length} players)`);
+  return players.length;
 }
 
 /** mulberry32 — small, fast, deterministic. */
@@ -741,6 +885,8 @@ async function main() {
     return;
   }
 
+  const squadSize = await loadSquad();
+
   if (args.has("debug")) {
     const state = buildState(fixtures, teams, cutoffs.current, prior);
     const result = simulate(state, united.id, RUNS, SEED);
@@ -913,6 +1059,9 @@ async function main() {
     );
   }
   console.log(`  delta ${delta.toFixed(1)} points of probability`);
+  if (squadSize !== null) {
+    console.log(`  squad ${squadSize} players`);
+  }
 
   if (args.has("table")) {
     const state = buildState(fixtures, teams, 14, prior);

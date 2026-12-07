@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#DA291C"/>
+      <stop offset="1" stop-color="#B01F14"/>
+    </linearGradient>
+    <path id="mask-shape" d="M 252 306 C 252 272 372 248 512 248 C 652 248 772 272 772 306 C 772 382 760 458 742 522 C 724 592 684 652 636 698 C 612 726 596 742 584 756 C 566 778 544 800 512 800 C 480 800 458 778 440 756 C 428 742 412 726 388 698 C 340 652 300 592 282 522 C 264 458 252 382 252 306 Z M 322 450 C 360 404 440 394 478 424 C 442 468 358 476 322 450 Z M 702 450 C 664 404 584 394 546 424 C 582 468 666 476 702 450 Z M 437 676 C 474 600 550 600 587 676 C 550 700 474 700 437 676 Z"/>
+  </defs>
+  <rect width="1024" height="1024" rx="232" fill="url(#background)"/>
+  <ellipse cx="512" cy="140" rx="430" ry="210" fill="#FFFFFF" fill-opacity="0.10"/>
+  <use href="#mask-shape" fill="#FFF8ED" fill-rule="evenodd"/>
+  <rect x="3" y="3" width="1018" height="1018" rx="232" fill="none" stroke="#FFF8ED" stroke-opacity="0.14" stroke-width="6"/>
+</svg>

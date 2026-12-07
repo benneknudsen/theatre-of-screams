@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-07T07:05:27.361Z",
+  "gameweek": 14,
+  "previousGameweek": 13,
+  "played": 14,
+  "won": 2,
+  "drawn": 5,
+  "lost": 7,
+  "points": 11,
+  "goalsFor": 18,
+  "goalsAgainst": 30,
+  "goalDifference": -12,
+  "position": 19,
+  "pointsFromSafety": 1,
+  "lastMatch": {
+    "gameweek": 14,
+    "opponent": "Coventry City",
+    "atHome": true,
+    "score": "3-1",
+    "goalsFor": 3,
+    "goalsAgainst": 1,
+    "kickoff": 1796488500000
+  },
+  "nextMatch": {
+    "gameweek": 15,
+    "opponent": "Crystal Palace",
+    "atHome": false,
+    "score": null,
+    "goalsFor": null,
+    "goalsAgainst": null,
+    "kickoff": 1797188400000
+  }
+}

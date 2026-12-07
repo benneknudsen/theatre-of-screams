@@ -6,6 +6,7 @@ import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import { CursedArchive } from "@/components/sections/CursedArchive";
+import { modelProse } from "@/lib/model-facts";
 import {
   MODELLED_EXPOSURE,
   postMatchStats,
@@ -113,18 +114,7 @@ export default function Home() {
               </p>
               <p className="mt-3 type-eyebrow">Sir Alex Ferguson · 26 May 1999</p>
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
-                Match statistics, standings and squad records are verified via
-                the official Premier League API for the 2026/27 campaign.
-                Relegation odds come from The Screams Model: a Poisson goal
-                model fitted on this season and last, weighted half as heavily
-                per 20 matchdays of age, and calibrated against the league
-                average — 13 games carry little signal, so it keeps 30% of the
-                raw edge. It gives 46% before Coventry and 38% after. Take this
-                season&apos;s goals at face value and the same method says 84%;
-                treat every club as equal and it says 52%. Opta publishes 39.4%
-                and Sky Sports 48%, both before kick-off. Balance-sheet figures
-                are from the club&apos;s audited FY2025 accounts; the revenue
-                contraction is a modelled downside case, not club guidance.
+                {modelProse()}
               </p>
               <a
                 href="#section-collapse"

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "check": "tsc --noEmit && eslint && next build",
     "lint": "eslint",
-    "simulate": "node scripts/simulate-season.mjs"
+    "simulate": "node scripts/simulate-season.mjs",
+    "test:schedule": "node --test scripts/lib/refresh-schedule.test.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

@@ -3,6 +3,8 @@
 import { useSnapshot } from "@/context/SnapshotContext";
 import { DropZoneTable } from "@/components/archive/DropZoneTable";
 import { SquadFlopIndex } from "@/components/archive/SquadFlopIndex";
+import { archiveSummary } from "@/lib/season-facts";
+import { status } from "@/lib/status";
 
 const HISTORIC_PPG = 32 / 42;
 const SECTION_CLASS =
@@ -46,8 +48,8 @@ export function CursedArchive() {
           </h2>
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             {isPresentDay
-              ? "Matchday 14 standings · the bottom six. The 3–1 win over Coventry leaves United 19th on 11 points, one point behind 17th-placed Ipswich."
-              : "Matchday 13 standings · the bottom six. United's full record sits inside the club cell so the table survives every screen."}
+              ? archiveSummary(status)
+              : `Matchday ${status.previousGameweek} standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.`}
           </p>
         </header>
 
@@ -69,7 +71,7 @@ export function CursedArchive() {
 
             <article className="bento-card p-6 sm:p-8">
               <p className="type-eyebrow">
-                2026–27 · {isPresentDay ? "Matchday 14" : "Matchday 13"}
+                2026–27 · Matchday {data.played}
               </p>
               <p className="mt-4 type-stat text-5xl text-ink sm:text-6xl">
                 {ordinal(data.position)}

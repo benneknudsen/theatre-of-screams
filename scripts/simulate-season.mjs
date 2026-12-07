@@ -406,6 +406,99 @@ function rankTable(rows) {
   });
 }
 
+/** The league order at a state's cutoff: only the fields ranking needs. */
+function rankedTable(state) {
+  return rankTable(
+    [...state.table.values()].map((row) => ({
+      id: row.id,
+      points: row.points,
+      goalsFor: row.goalsFor,
+      goalsAgainst: row.goalsAgainst,
+    })),
+  );
+}
+
+/**
+ * Everything the page renders about United's form at one snapshot, derived
+ * from the same state the simulation uses. Keeping it here means a finished
+ * match updates the prose and the numbers together.
+ */
+function formEntry(state, unitedId) {
+  const row = state.table.get(unitedId);
+  const matches = state.played
+    .filter(
+      (fixture) =>
+        fixture.home.id === unitedId || fixture.away.id === unitedId,
+    )
+    .filter(
+      (fixture) => fixture.home.score !== null && fixture.away.score !== null,
+    )
+    .sort((a, b) => a.gameweek - b.gameweek)
+    .map((fixture) => {
+      const atHome = fixture.home.id === unitedId;
+      const goalsFor = atHome ? fixture.home.score : fixture.away.score;
+      const goalsAgainst = atHome ? fixture.away.score : fixture.home.score;
+
+      return {
+        gameweek: fixture.gameweek,
+        opponent: atHome ? fixture.away.name : fixture.home.name,
+        atHome,
+        score: `${goalsFor}-${goalsAgainst}`,
+        goalsFor,
+        goalsAgainst,
+        outcome:
+          goalsFor > goalsAgainst ? "W" : goalsFor === goalsAgainst ? "D" : "L",
+        kickoff: fixture.kickoff,
+      };
+    });
+
+  const latestWinIndex = matches.findLastIndex(
+    (match) => match.outcome === "W",
+  );
+  const lastWin = latestWinIndex === -1 ? null : matches[latestWinIndex];
+  const conceded = (subset) =>
+    subset.reduce((sum, match) => sum + match.goalsAgainst, 0);
+  const leagueOrder = rankedTable(state);
+
+  return {
+    position: leagueOrder.findIndex((teamRow) => teamRow.id === unitedId) + 1,
+    played: row.played,
+    points: row.points,
+    won: row.won,
+    drawn: row.drawn,
+    lost: row.lost,
+    goalsFor: row.goalsFor,
+    goalsAgainst: row.goalsAgainst,
+    lastFive: matches
+      .slice(-5)
+      .reverse()
+      .map((match) => ({
+        gameweek: match.gameweek,
+        opponent: match.opponent,
+        atHome: match.atHome,
+        score: match.score,
+        goalsFor: match.goalsFor,
+        goalsAgainst: match.goalsAgainst,
+        outcome: match.outcome,
+      })),
+    lastWin: lastWin
+      ? {
+          gameweek: lastWin.gameweek,
+          opponent: lastWin.opponent,
+          atHome: lastWin.atHome,
+          score: lastWin.score,
+          kickoff: lastWin.kickoff,
+        }
+      : null,
+    winlessRun:
+      latestWinIndex === -1
+        ? matches.length
+        : matches.length - 1 - latestWinIndex,
+    concededLastThree: conceded(matches.slice(-3)),
+    concededSeasonFirstThree: conceded(matches.slice(0, 3)),
+  };
+}
+
 /** Poisson probability mass function. */
 function poissonPmf(k, lambda) {
   let logP = -lambda + k * Math.log(lambda);
@@ -600,6 +693,7 @@ async function main() {
   const cutoffs = snapshotCutoffs(fixtures, united.id);
 
   const snapshots = {};
+  const form = {};
   let homeAverage = 0;
   let currentState = null;
 
@@ -610,15 +704,9 @@ async function main() {
     const summary = summarise(result, united.id);
     homeAverage = state.homeAverage;
     if (key === "current") currentState = state;
+    form[key] = formEntry(state, united.id);
 
-    const leagueOrder = rankTable(
-      [...state.table.values()].map((row) => ({
-        id: row.id,
-        points: row.points,
-        goalsFor: row.goalsFor,
-        goalsAgainst: row.goalsAgainst,
-      })),
-    );
+    const leagueOrder = rankedTable(state);
 
     snapshots[key] = {
       throughGameweek,
@@ -675,17 +763,11 @@ async function main() {
   // Live facts the page renders: everything here is read from the feed, so a
   // finished match changes the header, the scoreline and the position without
   // anyone touching a component.
-  const ranked = rankTable(
-    [...currentState.table.values()].map((row) => ({
-      id: row.id,
-      points: row.points,
-      goalsFor: row.goalsFor,
-      goalsAgainst: row.goalsAgainst,
-    })),
-  );
+  const ranked = rankedTable(currentState);
   const unitedRow = currentState.table.get(united.id);
   const position = ranked.findIndex((row) => row.id === united.id) + 1;
-  const seventeenth = currentState.table.get(ranked[16].id);
+  const safetyPosition = TOTAL_TEAMS - RELEGATION_PLACES;
+  const safetyRow = currentState.table.get(ranked[safetyPosition - 1].id);
   const lastMatch = currentState.played
     .filter((fixture) => fixture.home.id === united.id || fixture.away.id === united.id)
     .sort((a, b) => a.gameweek - b.gameweek)
@@ -698,21 +780,22 @@ async function main() {
     if (!fixture) return null;
     const atHome = fixture.home.id === united.id;
     const opponent = atHome ? fixture.away.name : fixture.home.name;
-    const settled = fixture.home.score != null && fixture.away.score != null;
+    const goalsFor = atHome ? fixture.home.score : fixture.away.score;
+    const goalsAgainst = atHome ? fixture.away.score : fixture.home.score;
+    const settled = goalsFor != null && goalsAgainst != null;
+
     return {
       gameweek: fixture.gameweek,
       opponent,
       atHome,
-      score: settled
-        ? atHome
-          ? `${fixture.home.score}-${fixture.away.score}`
-          : `${fixture.away.score}-${fixture.home.score}`
-        : null,
-      goalsFor: settled ? (atHome ? fixture.home.score : fixture.away.score) : null,
-      goalsAgainst: settled ? (atHome ? fixture.away.score : fixture.home.score) : null,
+      score: settled ? `${goalsFor}-${goalsAgainst}` : null,
+      goalsFor: settled ? goalsFor : null,
+      goalsAgainst: settled ? goalsAgainst : null,
       kickoff: fixture.kickoff,
     };
   };
+
+  const gap = Math.max(0, safetyRow.points - unitedRow.points);
 
   const status = {
     updatedAt: new Date().toISOString(),
@@ -727,7 +810,14 @@ async function main() {
     goalsAgainst: unitedRow.goalsAgainst,
     goalDifference: unitedRow.goalsFor - unitedRow.goalsAgainst,
     position,
-    pointsFromSafety: Math.max(0, seventeenth.points - unitedRow.points),
+    pointsFromSafety: gap,
+    safety: {
+      position: safetyPosition,
+      team: safetyRow.name,
+      points: safetyRow.points,
+      gap,
+    },
+    form,
     lastMatch: describe(lastMatch),
     nextMatch: nextMatch ? describe(nextMatch) : null,
   };

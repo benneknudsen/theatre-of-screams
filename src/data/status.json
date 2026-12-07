@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T07:05:27.361Z",
+  "updatedAt": "2026-12-07T09:35:09.943Z",
   "gameweek": 14,
   "previousGameweek": 13,
   "played": 14,
@@ -12,6 +12,148 @@
   "goalDifference": -12,
   "position": 19,
   "pointsFromSafety": 1,
+  "safety": {
+    "position": 17,
+    "team": "Ipswich Town",
+    "points": 12,
+    "gap": 1
+  },
+  "form": {
+    "previous": {
+      "position": 19,
+      "played": 13,
+      "points": 8,
+      "won": 1,
+      "drawn": 5,
+      "lost": 7,
+      "goalsFor": 15,
+      "goalsAgainst": 29,
+      "lastFive": [
+        {
+          "gameweek": 13,
+          "opponent": "Newcastle United",
+          "atHome": false,
+          "score": "1-2",
+          "goalsFor": 1,
+          "goalsAgainst": 2,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 12,
+          "opponent": "Brentford",
+          "atHome": true,
+          "score": "0-4",
+          "goalsFor": 0,
+          "goalsAgainst": 4,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 11,
+          "opponent": "Liverpool",
+          "atHome": false,
+          "score": "0-4",
+          "goalsFor": 0,
+          "goalsAgainst": 4,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 10,
+          "opponent": "Aston Villa",
+          "atHome": true,
+          "score": "4-4",
+          "goalsFor": 4,
+          "goalsAgainst": 4,
+          "outcome": "D"
+        },
+        {
+          "gameweek": 9,
+          "opponent": "Chelsea",
+          "atHome": false,
+          "score": "0-2",
+          "goalsFor": 0,
+          "goalsAgainst": 2,
+          "outcome": "L"
+        }
+      ],
+      "lastWin": {
+        "gameweek": 2,
+        "opponent": "Ipswich Town",
+        "atHome": true,
+        "score": "5-2",
+        "kickoff": 1788103800000
+      },
+      "winlessRun": 11,
+      "concededLastThree": 10,
+      "concededSeasonFirstThree": 6
+    },
+    "current": {
+      "position": 19,
+      "played": 14,
+      "points": 11,
+      "won": 2,
+      "drawn": 5,
+      "lost": 7,
+      "goalsFor": 18,
+      "goalsAgainst": 30,
+      "lastFive": [
+        {
+          "gameweek": 14,
+          "opponent": "Coventry City",
+          "atHome": true,
+          "score": "3-1",
+          "goalsFor": 3,
+          "goalsAgainst": 1,
+          "outcome": "W"
+        },
+        {
+          "gameweek": 13,
+          "opponent": "Newcastle United",
+          "atHome": false,
+          "score": "1-2",
+          "goalsFor": 1,
+          "goalsAgainst": 2,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 12,
+          "opponent": "Brentford",
+          "atHome": true,
+          "score": "0-4",
+          "goalsFor": 0,
+          "goalsAgainst": 4,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 11,
+          "opponent": "Liverpool",
+          "atHome": false,
+          "score": "0-4",
+          "goalsFor": 0,
+          "goalsAgainst": 4,
+          "outcome": "L"
+        },
+        {
+          "gameweek": 10,
+          "opponent": "Aston Villa",
+          "atHome": true,
+          "score": "4-4",
+          "goalsFor": 4,
+          "goalsAgainst": 4,
+          "outcome": "D"
+        }
+      ],
+      "lastWin": {
+        "gameweek": 14,
+        "opponent": "Coventry City",
+        "atHome": true,
+        "score": "3-1",
+        "kickoff": 1796488500000
+      },
+      "winlessRun": 0,
+      "concededLastThree": 7,
+      "concededSeasonFirstThree": 6
+    }
+  },
   "lastMatch": {
     "gameweek": 14,
     "opponent": "Coventry City",

@@ -8,10 +8,9 @@ import {
   buildSnapshotData,
   transformSnapshotData,
 } from "@/lib/data-transformer";
+import { revalidationAnnouncement } from "@/lib/season-facts";
+import { status } from "@/lib/status";
 import type { SnapshotData } from "@/types/snapshot";
-
-const POST_COVENTRY_ANNOUNCEMENT =
-  "Present-day snapshot revalidated. Manchester United sit 19th with 11 points after beating Coventry City 3–1.";
 
 async function extractSecret(request: NextRequest): Promise<string | null> {
   const querySecret = request.nextUrl.searchParams.get("secret");
@@ -62,7 +61,7 @@ export async function POST(request: NextRequest) {
 
   let source: DataSource = "snapshot";
   let snapshot: SnapshotData;
-  const announcement = POST_COVENTRY_ANNOUNCEMENT;
+  const announcement = revalidationAnnouncement(status);
 
   try {
     const input = await getLiveSnapshotInput();

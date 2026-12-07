@@ -11,6 +11,8 @@ export interface SimulationSnapshot {
   matchesPlayed: number;
   remainingFixtures: number;
   pointsAtCutoff: number;
+  /** League position at that cutoff, 1-20. */
+  positionAtCutoff: number;
   /** Share of the 10,000 simulated seasons in which United finish 18th or lower. */
   relegationProbability: number;
   expectedPoints: number;
@@ -53,8 +55,10 @@ export interface Simulation {
     models: SimulationModelReference[];
   };
   snapshots: {
-    pre_match: SimulationSnapshot;
-    post_coventry: SimulationSnapshot;
+    /** The round before Manchester United's most recent match. */
+    previous: SimulationSnapshot;
+    /** Last round Manchester United have played. */
+    current: SimulationSnapshot;
   };
   delta: number;
 }
@@ -62,14 +66,16 @@ export interface Simulation {
 const simulation = raw as Simulation;
 
 export const simulationModel = simulation.model;
-export const preMatchSimulation = simulation.snapshots.pre_match;
-export const presentDaySimulation = simulation.snapshots.post_coventry;
+export const preMatchSimulation = simulation.snapshots.previous;
+export const presentDaySimulation = simulation.snapshots.current;
 export const probabilityDelta = simulation.delta;
 export const modelReferences = simulation.references;
 export const modelVariants = simulation.variants;
 
 export function simulationFor(mode: "pre_match" | "post_coventry") {
-  return simulation.snapshots[mode];
+  return mode === "pre_match"
+    ? simulation.snapshots.previous
+    : simulation.snapshots.current;
 }
 
 export const formatProbability = (value: number) => `${Math.round(value)}%`;

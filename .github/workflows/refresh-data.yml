@@ -1,0 +1,51 @@
+name: Refresh matchday data
+
+# The page states facts, so it has to notice when they change. This runs on a
+# schedule, rebuilds the numbers from the Premier League feed, and commits only
+# when a value actually moved — which is what triggers the Vercel deploy.
+#
+# Two moments matter: Manchester United kick off, and the round they are in
+# finishes. Both are covered by a poll every 20 minutes; the script decides
+# which snapshot the cut-off belongs to, so nothing here needs editing per
+# matchday.
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-matchday-data
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Rebuild the numbers from the feed
+        run: npm run simulate
+
+      - name: Commit only when a number moved
+        run: |
+          if git diff --quiet -- src/data; then
+            echo "Nothing changed since the last run."
+            exit 0
+          fi
+
+          git config user.name "theatre-of-screams[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/data
+          git commit -m "chore(data): refresh matchday data from the Premier League feed"
+          git push

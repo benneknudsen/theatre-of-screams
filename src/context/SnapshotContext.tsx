@@ -16,6 +16,7 @@ import {
   presentDaySimulation,
   probabilityDelta,
 } from "@/lib/simulation";
+import { ordinal, status } from "@/lib/status";
 import type {
   SnapshotContent,
   SnapshotContextValue,
@@ -24,13 +25,33 @@ import type {
 
 const SNAPSHOT_DATA = buildSnapshotData();
 
+/** Facts about the season as it stands, straight from the generated status. */
+const SAFETY = status.pointsFromSafety;
+const SAFETY_LABEL = SAFETY === 1 ? "one point" : `${SAFETY} points`;
+
+function leadFor(match = status.lastMatch) {
+  if (!match?.score || match.goalsFor == null || match.goalsAgainst == null) {
+    return `United sit ${ordinal(status.position)} with ${status.points} points after ${status.played} matches.`;
+  }
+
+  const scoreline = match.score.replace("-", "–");
+  const outcome =
+    match.goalsFor > match.goalsAgainst
+      ? "win"
+      : match.goalsFor === match.goalsAgainst
+        ? "draw"
+        : "defeat";
+  const preposition = match.atHome ? "over" : "at";
+
+  return `A ${scoreline} ${outcome} ${preposition} ${match.opponent} leaves United on ${status.points} points — ${ordinal(status.position)}, ${SAFETY_LABEL} from safety.`;
+}
+
 const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   pre_match: {
     mode: "pre_match",
-    announcement: "Matchday 13 pre-match crisis baseline displayed.",
-    headerStatus: "Matchday 13 · 8 points · 19th place",
-    heroLead:
-      "Thirteen matches have turned an era of restoration into a survival document.",
+    announcement: `Matchday ${status.previousGameweek} pre-match crisis baseline displayed.`,
+    headerStatus: `Matchday ${status.previousGameweek} · ${preMatchSimulation.pointsAtCutoff} points · ${ordinal(preMatchSimulation.positionAtCutoff)} place`,
+    heroLead: `${status.previousGameweek} matches have turned an era of restoration into a survival document.`,
     metrics: [
       {
         id: "relegation-probability",
@@ -51,11 +72,9 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   },
   post_coventry: {
     mode: "post_coventry",
-    announcement:
-      "Present-day scenario displayed. Manchester United are 19th with 11 points after beating Coventry City 3–1.",
-    headerStatus: "Present Day · 11 points · 19th place",
-    heroLead:
-      "The 3–1 win over Coventry City ended a 97-day wait and lifted United to 11 points — still 19th, one point from safety.",
+    announcement: `Present-day scenario displayed. Manchester United are ${ordinal(status.position)} with ${status.points} points after matchday ${status.gameweek}.`,
+    headerStatus: `Present Day · ${status.points} points · ${ordinal(status.position)} place`,
+    heroLead: leadFor(),
     metrics: [
       {
         id: "relegation-probability",
@@ -70,7 +89,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "current-position",
         label: "Current league position",
-        value: "19th",
+        value: ordinal(status.position),
       },
       {
         id: "projected-points",

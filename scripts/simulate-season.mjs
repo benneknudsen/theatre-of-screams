@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
+const STATUS_OUTPUT = resolve(ROOT, "src/data/status.json");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
 
@@ -49,11 +50,31 @@ const LAST_SEASON_GAMEWEEKS = 38;
 const FLATTEN = Number(args.get("flatten") ?? 0.3);
 const settings = { flatten: FLATTEN };
 
-/** Snapshots the page can toggle between. */
-const SNAPSHOTS = [
-  { key: "pre_match", throughGameweek: 13 },
-  { key: "post_coventry", throughGameweek: 14 },
-];
+/**
+ * The two snapshots the page toggles between are derived from the feed, not
+ * written down: "current" is the last gameweek Manchester United have played,
+ * "previous" is the round before it. When a round finishes the same rule moves
+ * both forward, so there is nothing to edit after a match.
+ */
+function snapshotCutoffs(fixtures, unitedId) {
+  if (args.has("gameweeks")) {
+    const [previous, current] = args.get("gameweeks").split(",").map(Number);
+    return { previous, current };
+  }
+
+  const unitedRounds = fixtures
+    .filter(
+      (fixture) =>
+        fixture.played &&
+        (fixture.home.id === unitedId || fixture.away.id === unitedId),
+    )
+    .map((fixture) => fixture.gameweek);
+
+  const current = Math.max(...unitedRounds);
+  return { previous: current - 1, current };
+}
+
+const SNAPSHOT_KEYS = ["previous", "current"];
 
 async function loadFixtures() {
   if (args.has("fixtures")) {
@@ -72,6 +93,8 @@ async function loadFixtures() {
     headers: {
       Origin: "https://www.premierleague.com",
       Referer: "https://www.premierleague.com/",
+      "User-Agent":
+        "theatre-of-screams/1.0 (+https://theatre-of-screams.vercel.app)",
     },
   });
 
@@ -104,6 +127,8 @@ async function loadPreviousSeason() {
     headers: {
       Origin: "https://www.premierleague.com",
       Referer: "https://www.premierleague.com/",
+      "User-Agent":
+        "theatre-of-screams/1.0 (+https://theatre-of-screams.vercel.app)",
     },
   });
 
@@ -154,6 +179,7 @@ function normalise(payload) {
     id: fixture.id,
     gameweek: gameweekOf(fixture),
     played: isPlayed(fixture),
+    kickoff: fixture.kickoff?.millis ?? null,
     home: {
       id: fixture.teams[0].team.id,
       name: fixture.teams[0].team.name,
@@ -564,19 +590,34 @@ async function main() {
   const united = teams.find((team) => /manchester united/i.test(team.name));
   if (!united) throw new Error("Manchester United not found in fixture list");
 
+  const cutoffs = snapshotCutoffs(fixtures, united.id);
+
   const snapshots = {};
   let homeAverage = 0;
+  let currentState = null;
 
-  for (const snapshot of SNAPSHOTS) {
-    const state = buildState(fixtures, teams, snapshot.throughGameweek, prior);
+  for (const key of SNAPSHOT_KEYS) {
+    const throughGameweek = cutoffs[key];
+    const state = buildState(fixtures, teams, throughGameweek, prior);
     const result = simulate(state, united.id, RUNS, SEED);
     const summary = summarise(result, united.id);
     homeAverage = state.homeAverage;
+    if (key === "current") currentState = state;
 
-    snapshots[snapshot.key] = {
-      throughGameweek: snapshot.throughGameweek,
+    const leagueOrder = rankTable(
+      [...state.table.values()].map((row) => ({
+        id: row.id,
+        points: row.points,
+        goalsFor: row.goalsFor,
+        goalsAgainst: row.goalsAgainst,
+      })),
+    );
+
+    snapshots[key] = {
+      throughGameweek,
       matchesPlayed: state.played.length,
       remainingFixtures: state.remaining.length,
+      positionAtCutoff: leagueOrder.findIndex((row) => row.id === united.id) + 1,
       pointsAtCutoff: state.table.get(united.id)?.points ?? 0,
       ...summary,
     };
@@ -591,7 +632,7 @@ async function main() {
   }
 
   if (args.has("debug")) {
-    const state = buildState(fixtures, teams, 13, prior);
+    const state = buildState(fixtures, teams, cutoffs.current, prior);
     const result = simulate(state, united.id, RUNS, SEED);
     const rows = [...result.relegationCounts.entries()]
       .map(([id, count]) => ({
@@ -609,7 +650,7 @@ async function main() {
   // with this season's results taken at face value.
   const variant = (flatten, priorList) => {
     settings.flatten = flatten;
-    const state = buildState(fixtures, teams, 13, priorList);
+    const state = buildState(fixtures, teams, cutoffs.current, priorList);
     const result = simulate(state, united.id, RUNS, SEED);
     settings.flatten = FLATTEN;
     return summarise(result, united.id).relegationProbability;
@@ -621,8 +662,68 @@ async function main() {
   };
 
   const delta =
-    snapshots.post_coventry.relegationProbability -
-    snapshots.pre_match.relegationProbability;
+    snapshots.current.relegationProbability -
+    snapshots.previous.relegationProbability;
+
+  // Live facts the page renders: everything here is read from the feed, so a
+  // finished match changes the header, the scoreline and the position without
+  // anyone touching a component.
+  const ranked = rankTable(
+    [...currentState.table.values()].map((row) => ({
+      id: row.id,
+      points: row.points,
+      goalsFor: row.goalsFor,
+      goalsAgainst: row.goalsAgainst,
+    })),
+  );
+  const unitedRow = currentState.table.get(united.id);
+  const position = ranked.findIndex((row) => row.id === united.id) + 1;
+  const seventeenth = currentState.table.get(ranked[16].id);
+  const lastMatch = currentState.played
+    .filter((fixture) => fixture.home.id === united.id || fixture.away.id === united.id)
+    .sort((a, b) => a.gameweek - b.gameweek)
+    .at(-1);
+  const nextMatch = currentState.remaining.find(
+    (fixture) => fixture.home.id === united.id || fixture.away.id === united.id,
+  );
+
+  const describe = (fixture) => {
+    if (!fixture) return null;
+    const atHome = fixture.home.id === united.id;
+    const opponent = atHome ? fixture.away.name : fixture.home.name;
+    const settled = fixture.home.score != null && fixture.away.score != null;
+    return {
+      gameweek: fixture.gameweek,
+      opponent,
+      atHome,
+      score: settled
+        ? atHome
+          ? `${fixture.home.score}-${fixture.away.score}`
+          : `${fixture.away.score}-${fixture.home.score}`
+        : null,
+      goalsFor: settled ? (atHome ? fixture.home.score : fixture.away.score) : null,
+      goalsAgainst: settled ? (atHome ? fixture.away.score : fixture.home.score) : null,
+      kickoff: fixture.kickoff,
+    };
+  };
+
+  const status = {
+    updatedAt: new Date().toISOString(),
+    gameweek: cutoffs.current,
+    previousGameweek: cutoffs.previous,
+    played: unitedRow.played,
+    won: unitedRow.won,
+    drawn: unitedRow.drawn,
+    lost: unitedRow.lost,
+    points: unitedRow.points,
+    goalsFor: unitedRow.goalsFor,
+    goalsAgainst: unitedRow.goalsAgainst,
+    goalDifference: unitedRow.goalsFor - unitedRow.goalsAgainst,
+    position,
+    pointsFromSafety: Math.max(0, seventeenth.points - unitedRow.points),
+    lastMatch: describe(lastMatch),
+    nextMatch: nextMatch ? describe(nextMatch) : null,
+  };
 
   const output = {
     model: {
@@ -657,7 +758,35 @@ async function main() {
   };
 
   mkdirSync(dirname(OUTPUT), { recursive: true });
+
+  // Only rewrite when a number actually moved, so the scheduled refresh does
+  // not create a commit (and a deploy) every twenty minutes.
+  const sameAsBefore = (path, next, ignoreKeys = []) => {
+    if (!existsSync(path)) return false;
+    const previous = JSON.parse(readFileSync(path, "utf8"));
+    const strip = (value, paths) => {
+      const clone = JSON.parse(JSON.stringify(value));
+      for (const path of paths) {
+        const parts = path.split(".");
+        let node = clone;
+        for (const part of parts.slice(0, -1)) node = node?.[part];
+        if (node) delete node[parts.at(-1)];
+      }
+      return JSON.stringify(clone);
+    };
+    return strip(previous, ignoreKeys) === strip(next, ignoreKeys);
+  };
+
+  if (sameAsBefore(OUTPUT, output, ["model.generatedAt"])) {
+    output.model.generatedAt = JSON.parse(readFileSync(OUTPUT, "utf8")).model.generatedAt;
+  }
   writeFileSync(OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
+
+  if (sameAsBefore(STATUS_OUTPUT, status, ["updatedAt"])) {
+    status.updatedAt = JSON.parse(readFileSync(STATUS_OUTPUT, "utf8")).updatedAt;
+  }
+  mkdirSync(dirname(STATUS_OUTPUT), { recursive: true });
+  writeFileSync(STATUS_OUTPUT, `${JSON.stringify(status, null, 2)}\n`);
 
   console.log(`Screams Model — ${RUNS.toLocaleString("en-GB")} seasons, seed ${SEED}`);
   for (const [key, snapshot] of Object.entries(snapshots)) {

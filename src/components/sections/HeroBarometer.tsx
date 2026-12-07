@@ -8,6 +8,7 @@ import {
   presentDaySimulation,
 } from "@/lib/simulation";
 import { useSnapshot } from "@/context/SnapshotContext";
+import { status } from "@/lib/status";
 import { TrendBadge } from "@/components/ui/TrendBadge";
 import type { TrendIndicator } from "@/types/snapshot";
 
@@ -321,7 +322,11 @@ export function HeroBarometer() {
         <figure className="bento-card relative z-[1] mx-auto flex w-full max-w-[420px] flex-col p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3 border-b border-hairline pb-3 type-eyebrow">
             <span>The Screams Model</span>
-            <span>{isPresentDay ? "Post-Coventry" : "Matchday 13"}</span>
+            <span>
+              {isPresentDay
+                ? `Matchday ${status.gameweek}`
+                : `Matchday ${status.previousGameweek}`}
+            </span>
           </div>
 
           <Gauge probability={probability} />
@@ -334,7 +339,7 @@ export function HeroBarometer() {
             <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
               <TrendBadge trend={relegationTrend} />
               <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
-                Down from {Math.round(BASELINE_PROBABILITY)}% at matchday 13
+                Down from {Math.round(BASELINE_PROBABILITY)}% at matchday {status.previousGameweek}
               </p>
             </div>
           ) : (

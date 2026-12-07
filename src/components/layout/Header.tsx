@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useSnapshot } from "@/context/SnapshotContext";
+import { status } from "@/lib/status";
 import type { SnapshotMode } from "@/types/snapshot";
 
 type Theme = "programme" | "defcon1";
@@ -55,15 +56,15 @@ const SNAPSHOT_OPTIONS: {
 }[] = [
   {
     mode: "post_coventry",
-    fullLabel: "Present Day (Matchday 14)",
+    fullLabel: `Present Day (Matchday ${status.gameweek})`,
     shortLabel: "Present",
-    ariaLabel: "Show the current post-Coventry standings and metrics",
+    ariaLabel: `Show the current standings after matchday ${status.gameweek}`,
   },
   {
     mode: "pre_match",
-    fullLabel: "Before Coventry (Matchday 13)",
-    shortLabel: "MD 13",
-    ariaLabel: "Show the Matchday 13 pre-match crisis baseline before Coventry",
+    fullLabel: `Matchday ${status.previousGameweek}`,
+    shortLabel: `MD ${status.previousGameweek}`,
+    ariaLabel: `Show the matchday ${status.previousGameweek} baseline, before the latest match`,
   },
 ];
 

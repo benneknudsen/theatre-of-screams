@@ -4,7 +4,7 @@
     "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 13 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
     "runs": 10000,
     "seed": 20261206,
-    "generatedAt": "2026-12-07T05:52:45.837Z",
+    "generatedAt": "2026-12-07T07:05:27.362Z",
     "source": "footballapi.pulselive.com/football/fixtures?comps=1&compSeasons=841",
     "homeAverageGoals": 1.56,
     "horizon": {
@@ -15,9 +15,9 @@
     }
   },
   "variants": {
-    "equalTeams": 52,
-    "formOnly": 84.2,
-    "ratingsAtFaceValue": 24.4
+    "equalTeams": 44.9,
+    "formOnly": 69.3,
+    "ratingsAtFaceValue": 20.1
   },
   "references": {
     "asOf": "2026-12-04",
@@ -36,10 +36,11 @@
     ]
   },
   "snapshots": {
-    "pre_match": {
+    "previous": {
       "throughGameweek": 13,
       "matchesPlayed": 130,
       "remainingFixtures": 250,
+      "positionAtCutoff": 19,
       "pointsAtCutoff": 8,
       "relegationProbability": 46.4,
       "expectedPoints": 41.2,
@@ -47,10 +48,11 @@
       "probabilityFortyPoints": 60.6,
       "meanPosition": 16.47
     },
-    "post_coventry": {
+    "current": {
       "throughGameweek": 14,
       "matchesPlayed": 140,
       "remainingFixtures": 240,
+      "positionAtCutoff": 19,
       "pointsAtCutoff": 11,
       "relegationProbability": 37.8,
       "expectedPoints": 42.8,

@@ -8,13 +8,13 @@ import {
   type StandingsResponse,
 } from "@/lib/types/premier-league";
 import copyEn from "../../../docs/design/copy.en.json";
+import { PREMIER_LEAGUE_COMPETITION } from "../../../scripts/lib/competition.mjs";
 
 export const PULSELIVE_BASE_URL = "https://footballapi.pulselive.com/football";
 export const PULSELIVE_ORIGIN = "https://www.premierleague.com";
 export const DEFAULT_TEAM_ID = MANCHESTER_UNITED_TEAM_ID;
 export const REQUEST_TIMEOUT_MS = 2500;
 
-const DEFAULT_COMPETITION = 1;
 const DEFAULT_COMP_SEASON = 777;
 
 export type DataSource = "live" | "snapshot";
@@ -116,7 +116,7 @@ export async function fetchStandings(): Promise<
   ApiResult<StandingsResponse>
 > {
   const params = new URLSearchParams({
-    comp: String(DEFAULT_COMPETITION),
+    comp: String(PREMIER_LEAGUE_COMPETITION),
     compSeasons: String(DEFAULT_COMP_SEASON),
     altIds: "true",
   });
@@ -148,7 +148,7 @@ export async function fetchTeamFixtures(
 ): Promise<ApiResult<FixturesResponse>> {
   const params = new URLSearchParams({
     teams: String(teamId),
-    comps: String(DEFAULT_COMPETITION),
+    comps: String(PREMIER_LEAGUE_COMPETITION),
     compSeasons: String(DEFAULT_COMP_SEASON),
     page: "0",
     pageSize: "30",

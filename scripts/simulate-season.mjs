@@ -24,6 +24,11 @@ import {
 import { basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import {
+  assertLeagueSeason,
+  PREMIER_LEAGUE_COMPETITION,
+} from "./lib/competition.mjs";
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
 const STATUS_OUTPUT = resolve(ROOT, "src/data/status.json");
@@ -31,7 +36,6 @@ const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
 const SQUAD_OUTPUT = resolve(ROOT, "src/data/squad.json");
 
-const COMPETITION = 1;
 const COMP_SEASON = 841;
 const SQUAD_COMP_SEASON = 841;
 const SQUAD_TEAM_ID = 12;
@@ -87,16 +91,22 @@ const SNAPSHOT_KEYS = ["previous", "current"];
 
 async function loadFixtures() {
   if (args.has("fixtures")) {
-    return JSON.parse(readFileSync(resolve(ROOT, args.get("fixtures")), "utf8"));
+    const payload = JSON.parse(
+      readFileSync(resolve(ROOT, args.get("fixtures")), "utf8"),
+    );
+    assertLeagueSeason(payload, "Premier League fixtures");
+    return payload;
   }
 
   if (args.has("offline") && existsSync(CACHE)) {
-    return JSON.parse(readFileSync(CACHE, "utf8"));
+    const payload = JSON.parse(readFileSync(CACHE, "utf8"));
+    assertLeagueSeason(payload, "Premier League fixtures");
+    return payload;
   }
 
   const url =
     "https://footballapi.pulselive.com/football/fixtures" +
-    `?comps=${COMPETITION}&compSeasons=${COMP_SEASON}&pageSize=500&page=0`;
+    `?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${COMP_SEASON}&pageSize=500&page=0`;
 
   const response = await fetch(url, {
     headers: {
@@ -112,6 +122,7 @@ async function loadFixtures() {
   }
 
   const payload = await response.json();
+  assertLeagueSeason(payload, "Premier League fixtures");
   mkdirSync(dirname(CACHE), { recursive: true });
   writeFileSync(CACHE, JSON.stringify(payload, null, 1));
   return payload;
@@ -125,12 +136,14 @@ async function loadFixtures() {
 async function loadPreviousSeason() {
   if (args.has("no-prior")) return null;
   if (args.has("offline") && existsSync(CACHE_PREV)) {
-    return JSON.parse(readFileSync(CACHE_PREV, "utf8"));
+    const payload = JSON.parse(readFileSync(CACHE_PREV, "utf8"));
+    assertLeagueSeason(payload, "Previous season fixtures");
+    return payload;
   }
 
   const url =
     "https://footballapi.pulselive.com/football/fixtures" +
-    `?comps=${COMPETITION}&compSeasons=${PREV_SEASON}&pageSize=500&page=0`;
+    `?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${PREV_SEASON}&pageSize=500&page=0`;
 
   const response = await fetch(url, {
     headers: {
@@ -146,6 +159,7 @@ async function loadPreviousSeason() {
   }
 
   const payload = await response.json();
+  assertLeagueSeason(payload, "Previous season fixtures");
   mkdirSync(dirname(CACHE_PREV), { recursive: true });
   writeFileSync(CACHE_PREV, JSON.stringify(payload, null, 1));
   return payload;
@@ -221,7 +235,7 @@ function writeJsonAtomic(path, value) {
 async function fetchSquadEntity(entity) {
   const url =
     "https://footballapi.pulselive.com/football/stats/ranked/players/" +
-    `${entity}?comps=${COMPETITION}&compSeasons=${SQUAD_COMP_SEASON}` +
+    `${entity}?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${SQUAD_COMP_SEASON}` +
     `&teams=${SQUAD_TEAM_ID}&page=0&pageSize=100&sort=desc`;
 
   const response = await fetch(url, {
@@ -1039,7 +1053,7 @@ async function main() {
       runs: RUNS,
       seed: SEED,
       generatedAt: new Date().toISOString(),
-      source: `footballapi.pulselive.com/football/fixtures?comps=${COMPETITION}&compSeasons=${COMP_SEASON}`,
+      source: `footballapi.pulselive.com/football/fixtures?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${COMP_SEASON}`,
       homeAverageGoals: Number(homeAverage.toFixed(2)),
       horizon: {
         halfLifeMatchdays: HALF_LIFE,

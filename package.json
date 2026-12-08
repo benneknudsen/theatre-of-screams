@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "tsc --noEmit && eslint && npm run test:absurd && npm run test:tokens && npm run test:facts && npm run test:table && npm run test:squad && npm run test:model && npm run test:colophon && next build",
+    "check": "next typegen && tsc --noEmit && eslint && npm run test:absurd && npm run test:tokens && npm run test:facts && npm run test:table && npm run test:squad && npm run test:model && npm run test:colophon && next build",
     "lint": "eslint",
     "simulate": "node scripts/simulate-season.mjs",
     "test:schedule": "node --test scripts/lib/refresh-schedule.test.mjs",

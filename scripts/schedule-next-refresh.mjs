@@ -19,6 +19,10 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
+  assertLeagueSeason,
+  PREMIER_LEAGUE_COMPETITION,
+} from "./lib/competition.mjs";
+import {
   computeNextRefreshTarget,
   normaliseFixtures,
 } from "./lib/refresh-schedule.mjs";
@@ -26,7 +30,6 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 
-const COMPETITION = 1;
 const COMP_SEASON = 841;
 
 const POLL_ATTEMPTS = 7;
@@ -46,12 +49,14 @@ async function loadPayload() {
     if (!existsSync(CACHE)) {
       throw new Error(`Offline fixture cache not found at ${CACHE}`);
     }
-    return JSON.parse(readFileSync(CACHE, "utf8"));
+    const payload = JSON.parse(readFileSync(CACHE, "utf8"));
+    assertLeagueSeason(payload, "Premier League fixtures");
+    return payload;
   }
 
   const url =
     "https://footballapi.pulselive.com/football/fixtures" +
-    `?comps=${COMPETITION}&compSeasons=${COMP_SEASON}&pageSize=500&page=0`;
+    `?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${COMP_SEASON}&pageSize=500&page=0`;
 
   const response = await fetch(url, {
     headers: {
@@ -66,7 +71,9 @@ async function loadPayload() {
     throw new Error(`Premier League fixtures request failed: ${response.status}`);
   }
 
-  return response.json();
+  const payload = await response.json();
+  assertLeagueSeason(payload, "Premier League fixtures");
+  return payload;
 }
 
 function parseFixtureIds(value) {

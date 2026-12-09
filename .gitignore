@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .cache
+
+# opencode review files — never commit
+.oc-review/

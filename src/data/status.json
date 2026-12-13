@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-07T09:59:53.137Z",
+  "updatedAt": "2026-12-13T20:33:42.872Z",
   "gameweek": 14,
   "previousGameweek": 13,
   "played": 14,
@@ -653,9 +653,9 @@
     "gameweek": 15,
     "opponent": "Crystal Palace",
     "atHome": false,
-    "score": null,
-    "goalsFor": null,
-    "goalsAgainst": null,
+    "score": "0-2",
+    "goalsFor": 0,
+    "goalsAgainst": 2,
     "kickoff": 1797188400000
   }
 }

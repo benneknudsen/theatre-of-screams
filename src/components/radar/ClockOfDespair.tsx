@@ -1,10 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import {
   clockBody,
-  clockDays,
   clockEyebrow,
+  clockParts,
   viewedStatus,
   wonLatestMatch,
 } from "@/lib/match-notes";
@@ -17,7 +18,10 @@ interface ClockUnit {
 
 function ClockPills({ units }: { units: ClockUnit[] }) {
   return (
-    <div className="mt-8 grid grid-cols-4 gap-2 sm:gap-3">
+    <div
+      aria-hidden="true"
+      className="mt-8 grid grid-cols-4 gap-2 sm:gap-3"
+    >
       {units.map((unit) => (
         <div
           key={unit.label}
@@ -33,9 +37,6 @@ function ClockPills({ units }: { units: ClockUnit[] }) {
   );
 }
 
-const MS_PER_HOUR = 3_600_000;
-const MS_PER_MINUTE = 60_000;
-
 function pad(value: number): string {
   return String(value).padStart(2, "0");
 }
@@ -46,23 +47,41 @@ export function ClockOfDespair({ className }: { className?: string }) {
   // of the fixture after its latest played match, so its timestamp is
   // already that kick-off (in a blank round, not the later last match).
   const viewed = viewedStatus(status, isPresentDay);
-  const lastWin = viewed.form.current.lastWin;
   const victorySecured = wonLatestMatch(viewed);
 
-  const elapsed =
-    lastWin?.kickoff === null || lastWin?.kickoff === undefined
-      ? 0
-      : Math.max(0, Date.parse(viewed.updatedAt) - lastWin.kickoff);
-  const days = clockDays(viewed);
+  // Real time only after mount: the first render (SSR and hydration) uses
+  // `viewed.updatedAt` — exactly the HTML the server sent — so there is no
+  // hydration mismatch and no interval before mount. The snapshot view
+  // never ticks: it stays frozen at `viewed.updatedAt`.
+  const [now, setNow] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isPresentDay) return;
+
+    const tick = () => setNow(Date.now());
+    tick();
+    const interval = setInterval(tick, 1_000);
+    const onVisibilityChange = () => {
+      if (!document.hidden) tick();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [isPresentDay]);
+
+  const effectiveNow =
+    isPresentDay && now !== null ? now : Date.parse(viewed.updatedAt);
+  const parts = clockParts(viewed.form.current.lastWin?.kickoff, effectiveNow);
+  const days = parts.days;
 
   const units: ClockUnit[] = [
     { value: pad(days), label: "Days" },
-    { value: pad(Math.floor(elapsed / MS_PER_HOUR) % 24), label: "Hours" },
-    {
-      value: pad(Math.floor(elapsed / MS_PER_MINUTE) % 60),
-      label: "Minutes",
-    },
-    { value: pad(Math.floor(elapsed / 1_000) % 60), label: "Seconds" },
+    { value: pad(parts.hours), label: "Hours" },
+    { value: pad(parts.minutes), label: "Minutes" },
+    { value: pad(parts.seconds), label: "Seconds" },
   ];
 
   return (
@@ -98,7 +117,7 @@ export function ClockOfDespair({ className }: { className?: string }) {
           {days} {days === 1 ? "Day" : "Days"} · since the last league win
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-          {clockBody(viewed)}
+          {clockBody(viewed, effectiveNow)}
         </p>
       </div>
     </article>

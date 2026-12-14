@@ -290,7 +290,18 @@ test("modelProse renders the fixture simulation word for word", () => {
 
   assert.equal(
     modelProse(simulationFixture(), fixtureStatus),
-    `Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 37.8% before ${opponent} and 37.7% after. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
+    `Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 37.8% before ${opponent} and 37.7% after. The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
+  );
+});
+
+test("modelProse states the round split is a fixed-order attribution with noise (AC6)", () => {
+  const prose = modelProse(simulationFixture(), md15Status());
+
+  assert.ok(
+    prose.includes(
+      "The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise.",
+    ),
+    prose,
   );
 });
 

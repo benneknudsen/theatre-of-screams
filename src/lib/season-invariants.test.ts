@@ -11,6 +11,7 @@ import {
 } from "./data-transformer.ts";
 import { splitFactNumbers } from "./fact-tokens.ts";
 import { dropZoneRows } from "./league-table.ts";
+import { roundSumsToDelta } from "./round-decomposition.ts";
 import type { Simulation } from "./simulation.ts";
 import {
   managerPpgFor,
@@ -1114,4 +1115,36 @@ test("matchday labels and the survival block come from the gameweek helpers (AC6
     !mountain.includes(">Points still required<"),
     "the still-required label must not be hardcoded in the component",
   );
+});
+
+test("the committed round decomposition sums to the delta and counts the current bottom clubs (AC1)", () => {
+  // A relationship invariant on the committed data, not a pin: whatever
+  // round the feed has reached, a written round block must agree with the
+  // two snapshots, with the headline delta and with the current table.
+  if (!simulation.round) {
+    assert.ok(
+      simulation.snapshots.previous.throughGameweek < 1,
+      "a missing round block is only the season-opening case",
+    );
+    return;
+  }
+
+  const round = simulation.round;
+  assert.equal(round.previousGameweek, simulation.snapshots.previous.throughGameweek);
+  assert.equal(round.currentGameweek, simulation.snapshots.current.throughGameweek);
+  assert.equal(round.currentGameweek, status.gameweek);
+  assert.equal(round.previousGameweek, status.previousGameweek);
+  assert.equal(round.previousProbability, simulation.snapshots.previous.relegationProbability);
+  assert.equal(round.currentProbability, simulation.snapshots.current.relegationProbability);
+  assert.ok(roundSumsToDelta(round), "own + bottom + rest must equal the delta");
+  assert.equal(
+    Math.round((round.currentProbability - round.previousProbability) * 10),
+    Math.round(simulation.delta * 10),
+    "the round's own probabilities must reproduce the headline delta",
+  );
+
+  const expectedBottomClubs = status.table.current
+    .filter((row) => row.position >= 15 && row.position <= 20 && row.club !== "Manchester United")
+    .map((row) => ({ club: row.club, position: row.position, points: row.points }));
+  assert.deepEqual(round.bottomClubs, expectedBottomClubs);
 });

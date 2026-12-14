@@ -12,6 +12,10 @@ import {
 } from "./season-facts.ts";
 import { ordinal, type FormEntry, type Status } from "./status.ts";
 import { formatProbabilityValue } from "./probability-format.ts";
+import {
+  formatPercentagePoints,
+  roundDeltaTenths,
+} from "./round-decomposition.ts";
 import type { Simulation } from "./simulation.ts";
 
 /**
@@ -250,6 +254,7 @@ export function copyFacts(
     requiredPpgValue === null || previousRequiredPpgValue === null
       ? 0
       : requiredPpgValue - previousRequiredPpgValue;
+  const round = simulation.round;
   const remainingFixturesValue = Math.max(0, TOTAL_FIXTURES - status.played);
   const previousRemainingFixturesValue = Math.max(
     0,
@@ -340,6 +345,18 @@ export function copyFacts(
       simulation.snapshots.previous.relegationProbability,
     ),
     oddsTrend: `${delta < 0 ? "↓" : delta > 0 ? "↑" : "—"} ${delta > 0 ? "+" : ""}${delta.toFixed(1)}% Relegation Odds`,
+    // The round decomposition, empty when there is no round to attribute
+    // so the hero line degrades away instead of naming a residue.
+    roundGameweek: round ? String(round.currentGameweek) : "",
+    roundOwn: round ? formatPercentagePoints(round.own) : "",
+    roundBottom:
+      round && round.bottom !== null
+        ? formatPercentagePoints(round.bottom)
+        : "",
+    roundRest: round ? formatPercentagePoints(round.rest) : "",
+    roundDelta: round
+      ? formatPercentagePoints(roundDeltaTenths(round) / 10)
+      : "",
     paceTrend: `${paceDiff < 0 ? "↓" : paceDiff > 0 ? "↑" : "—"} ${paceDiff > 0 ? "+" : ""}${paceDiff.toFixed(2)} PPG required pace`,
 
     relief: `£${reliefAmount}M`,

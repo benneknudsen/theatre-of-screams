@@ -66,6 +66,7 @@ export function modelProse(
     "Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign.",
     `Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per ${halfLifeMatchdays} matchdays of age, and calibrated against the league average — ${throughGameweek} games carry little signal, so it keeps ${formatShare(flatten)} of the raw edge.`,
     `It gives ${formatProbability(sim.snapshots.previous.relegationProbability)} before ${opponent} and ${formatProbability(sim.snapshots.current.relegationProbability)} after.`,
+    "The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise.",
     `Take this season's goals at face value and the same method says ${formatProbability(sim.variants.ratingsAtFaceValue)}; treat every club as equal and it says ${formatProbability(sim.variants.equalTeams)}.`,
     `${publishedForecasts(sim.references.models)}, both before kick-off.`,
     "Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.",

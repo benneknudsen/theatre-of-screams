@@ -6,6 +6,11 @@ import test from "node:test";
 import { copyFacts, fillTemplate } from "./copy-facts.ts";
 import { principalLossesFor } from "./principal-losses.ts";
 import {
+  decomposeRoundProbabilities,
+  formatPercentagePoints,
+  roundSumsToDelta,
+} from "./round-decomposition.ts";
+import {
   probabilityTrend,
   probabilityTrendNote,
 } from "./season-facts.ts";
@@ -382,6 +387,7 @@ function simulationFixture(
   previousProbability: number,
   currentProbability: number,
   delta: number,
+  round?: Simulation["round"],
 ): Simulation {
   const snapshot = (throughGameweek: number, relegationProbability: number) => ({
     throughGameweek,
@@ -430,6 +436,7 @@ function simulationFixture(
       current: snapshot(currentThrough, currentProbability),
     },
     delta,
+    ...(round ? { round } : {}),
   };
 }
 
@@ -1495,4 +1502,159 @@ test("the baseline drought counts to the following fixture at a blank round (AC7
 
   const blankFacts = copyFacts(blank, md15Simulation());
   assert.equal(blankFacts.previousDroughtDays, "20");
+});
+
+/**
+ * The round-decomposition fixtures below are explicit probabilities, never
+ * read from the committed data files: 37.8 before the round, 46.1 with only
+ * United's fixture added, 38.2 with the bottom clubs' fixtures, 37.7 with
+ * the whole round. The components must come out at +8.3 / −7.9 / −0.5.
+ */
+const ROUND_INPUT = {
+  previousGameweek: 14,
+  currentGameweek: 15,
+  previousProbability: 37.8,
+  ownProbability: 46.1,
+  ownAndBottomProbability: 38.2,
+  currentProbability: 37.7,
+  unitedFixturePlayed: true,
+  bottomFixturesPlayed: true,
+};
+
+function bottomClubsOfFixture(): NonNullable<Simulation["round"]>["bottomClubs"] {
+  // Positions 15–20 of the fixture's current table, minus United, derived
+  // here from the fixture status alone — not from any committed file.
+  return md15Status()
+    .table.current.filter(
+      (row) => row.position >= 15 && row.position <= 20 && row.club !== "Manchester United",
+    )
+    .map((row) => ({ club: row.club, position: row.position, points: row.points }));
+}
+
+test("round decomposition of 37.8 → 37.7 gives own +8.3, bottom −7.9, rest −0.5 (AC2)", () => {
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    bottomClubs: bottomClubsOfFixture(),
+  });
+  assert.ok(round, "a played round decomposes");
+  assert.equal(round.own, 8.3);
+  assert.equal(round.bottom, -7.9);
+  assert.equal(round.rest, -0.5);
+  assert.ok(roundSumsToDelta(round), "components sum to the −0.1 delta");
+
+  const roundFacts = copyFacts(
+    md15Status(),
+    simulationFixture(14, 15, 37.8, 37.7, -0.1, round),
+  );
+  assert.equal(roundFacts.roundOwn, "+8.3 pp");
+  assert.equal(roundFacts.roundBottom, "−7.9 pp");
+  assert.equal(roundFacts.roundRest, "−0.5 pp");
+  assert.equal(roundFacts.roundDelta, "−0.1 pp");
+
+  const en = copyFile("copy.en.json") as { hero: Record<string, string> };
+  const sentence = fillTemplate(en.hero.roundDecomposition, roundFacts);
+  assert.equal(
+    sentence,
+    "Matchday 15: own result +8.3 pp · bottom six −7.9 pp · rest of the league −0.5 pp = −0.1 pp",
+  );
+  assert.ok(sentence.endsWith("= −0.1 pp"), sentence);
+
+  const da = copyFile("copy.da.json") as { hero: Record<string, string> };
+  const daSentence = fillTemplate(da.hero.roundDecomposition, roundFacts);
+  assert.ok(daSentence.startsWith("Spillerunde 15:"), daSentence);
+  assert.ok(daSentence.endsWith("= −0.1 pp"), daSentence);
+});
+
+test("the round invariant fails when a component moves by 0.1 (AC1/AC6)", () => {
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    bottomClubs: bottomClubsOfFixture(),
+  });
+  assert.ok(round);
+  assert.ok(roundSumsToDelta(round));
+
+  const nudged = {
+    ...round,
+    bottom: Math.round(((round.bottom ?? 0) + 0.1) * 10) / 10,
+  };
+  assert.equal(roundSumsToDelta(nudged), false, "bottom +0.1 must break the sum");
+});
+
+test("with United's fixture postponed there is no round to attribute (AC1)", () => {
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    bottomClubs: bottomClubsOfFixture(),
+    unitedFixturePlayed: false,
+  });
+  assert.equal(round, null);
+
+  const noRoundFacts = copyFacts(md15Status(), md15Simulation());
+  assert.equal(noRoundFacts.roundOwn, "");
+  assert.equal(noRoundFacts.roundDelta, "");
+});
+
+test("with no other bottom fixtures the line shows only own and rest (AC1)", () => {
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    bottomClubs: bottomClubsOfFixture(),
+    bottomFixturesPlayed: false,
+  });
+  assert.ok(round);
+  assert.equal(round.own, 8.3);
+  assert.equal(round.bottom, null);
+  assert.equal(round.rest, -8.4);
+  assert.ok(roundSumsToDelta(round), "own + rest still sums to the delta");
+
+  const factsOnly = copyFacts(
+    md15Status(),
+    simulationFixture(14, 15, 37.8, 37.7, -0.1, round),
+  );
+  assert.equal(factsOnly.roundBottom, "");
+
+  const en = copyFile("copy.en.json") as { hero: Record<string, string> };
+  const sentence = fillTemplate(en.hero.roundDecompositionNoBottom, factsOnly);
+  assert.equal(
+    sentence,
+    "Matchday 15: own result +8.3 pp · rest of the league −8.4 pp = −0.1 pp",
+  );
+  assert.ok(!sentence.includes("bottom six"), sentence);
+});
+
+test("at season opening there is no round object (AC1)", () => {
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    previousGameweek: 0,
+    currentGameweek: 1,
+    bottomClubs: bottomClubsOfFixture(),
+  });
+  assert.equal(round, null);
+});
+
+test("bottomClubs are positions 15–20 minus United, from the fixture table (AC3)", () => {
+  const derived = md15Status()
+    .table.current.filter(
+      (row) => row.position >= 15 && row.position <= 20 && row.club !== "Manchester United",
+    )
+    .map((row) => ({ club: row.club, position: row.position, points: row.points }));
+
+  const round = decomposeRoundProbabilities({
+    ...ROUND_INPUT,
+    bottomClubs: derived,
+  });
+  assert.ok(round);
+  assert.deepEqual(round.bottomClubs, derived);
+  assert.ok(
+    !round.bottomClubs.some((club) => club.club === "Manchester United"),
+    "United is never counted in the bottom cluster",
+  );
+  assert.equal(round.bottomClubs.length, 5);
+});
+
+test("a component under 0.05 pp renders 0.0 pp, never −0.0", () => {
+  assert.equal(formatPercentagePoints(0), "0.0 pp");
+  assert.equal(formatPercentagePoints(-0.04), "0.0 pp");
+  assert.equal(formatPercentagePoints(-0.01), "0.0 pp");
+  assert.equal(formatPercentagePoints(0.04), "0.0 pp");
+  assert.equal(formatPercentagePoints(8.3), "+8.3 pp");
+  assert.equal(formatPercentagePoints(-7.9), "−7.9 pp");
 });

@@ -1117,6 +1117,45 @@ test("matchday labels and the survival block come from the gameweek helpers (AC6
   );
 });
 
+test("the OG image computes its debt headline instead of hardcoding a £ figure (issue #24)", () => {
+  const source = readFileSync(
+    new URL("../app/opengraph-image.tsx", import.meta.url),
+    "utf8",
+  );
+
+  // Formatter calls are the one place a £B figure may be produced; strip
+  // them (including multiline argument lists) before scanning what remains.
+  const withoutFormatterCalls = source
+    .replace(/formatGrossDebtBurden\([^)]*\)/g, "formatGrossDebtBurden()")
+    .replace(/formatMillionsAsBillions\([^)]*\)/g, "formatMillionsAsBillions()");
+
+  const poundFigure = /£\s*[0-9]/;
+  const suffixedFigure = /[0-9]+(?:\.[0-9]+)?\s*(?:B|M|bn|m)\b/;
+
+  const hits: string[] = [];
+  withoutFormatterCalls.split("\n").forEach((line, index) => {
+    if (poundFigure.test(line)) {
+      hits.push(`opengraph-image.tsx:${index + 1}: pound figure: ${line.trim()}`);
+    }
+    if (suffixedFigure.test(line)) {
+      hits.push(
+        `opengraph-image.tsx:${index + 1}: suffixed figure: ${line.trim()}`,
+      );
+    }
+  });
+
+  assert.deepEqual(
+    hits,
+    [],
+    `hardcoded £ figure(s) in the OG image:\n${hits.join("\n")}`,
+  );
+
+  assert.ok(
+    source.includes("formatGrossDebtBurden("),
+    "OG image must render the gross debt burden through formatGrossDebtBurden",
+  );
+});
+
 test("the committed round decomposition sums to the delta and counts the current bottom clubs (AC1)", () => {
   // A relationship invariant on the committed data, not a pin: whatever
   // round the feed has reached, a written round block must agree with the

@@ -40,3 +40,6 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .cache
+
+# Review artefacts (diff captures, gate state) — never committed
+.oc-review/

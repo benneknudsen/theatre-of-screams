@@ -62,6 +62,12 @@ const LAST_SEASON_GAMEWEEKS = 38;
 // ratings at face value, 0 = treat every club as average. Chosen by log-loss.
 const FLATTEN = Number(args.get("flatten") ?? 0.3);
 const settings = { flatten: FLATTEN };
+/**
+ * The first gameweek with the current manager in charge. This is the one
+ * fixed fact about the appointment; every manager figure in status.json is
+ * derived from the played matches at or after it, so it moves with the feed.
+ */
+const MANAGER_FIRST_GAMEWEEK = 11;
 
 /**
  * The two snapshots the page toggles between are derived from the feed, not
@@ -621,6 +627,43 @@ function rankedTable(state) {
 }
 
 /**
+ * The manager's record in charge, derived from every United match in the
+ * season (the same list `winlessRun` reads) at or after the first gameweek
+ * in charge. Nothing else is written down, so the next finished match
+ * moves matches, points and conceded together.
+ */
+function managerRecord(matches) {
+  const inCharge = matches.filter(
+    (match) => match.gameweek >= MANAGER_FIRST_GAMEWEEK,
+  );
+  const pointsOf = (list) =>
+    list.reduce(
+      (total, match) =>
+        total +
+        (match.goalsFor > match.goalsAgainst
+          ? 3
+          : match.goalsFor === match.goalsAgainst
+            ? 1
+            : 0),
+      0,
+    );
+  const concededOf = (list) =>
+    list.reduce((total, match) => total + match.goalsAgainst, 0);
+  const firstThree = inCharge.slice(0, 3);
+
+  return {
+    firstGameweek: MANAGER_FIRST_GAMEWEEK,
+    matches: inCharge.length,
+    points: pointsOf(inCharge),
+    conceded: concededOf(inCharge),
+    firstThree: {
+      points: pointsOf(firstThree),
+      conceded: concededOf(firstThree),
+    },
+  };
+}
+
+/**
  * Everything the page renders about United's form at one snapshot, derived
  * from the same state the simulation uses. Keeping it here means a finished
  * match updates the prose and the numbers together.
@@ -698,6 +741,7 @@ function formEntry(state, unitedId) {
         : matches.length - 1 - latestWinIndex,
     concededLastThree: conceded(matches.slice(-3)),
     concededSeasonFirstThree: conceded(matches.slice(0, 3)),
+    manager: managerRecord(matches),
   };
 }
 
@@ -1037,6 +1081,7 @@ async function main() {
       gap,
     },
     form,
+    manager: form.current.manager,
     table: {
       previous: tables.previous,
       current: tables.current,
@@ -1048,8 +1093,7 @@ async function main() {
   const output = {
     model: {
       name: "The Screams Model",
-      method:
-        "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 13 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
+      method: `Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — ${cutoffs.current} games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.`,
       runs: RUNS,
       seed: SEED,
       generatedAt: new Date().toISOString(),

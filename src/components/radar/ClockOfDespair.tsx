@@ -1,6 +1,14 @@
 "use client";
 
 import { useSnapshot } from "@/context/SnapshotContext";
+import {
+  clockBody,
+  clockDays,
+  clockEyebrow,
+  viewedStatus,
+  wonLatestMatch,
+} from "@/lib/match-notes";
+import { status } from "@/lib/status";
 
 interface ClockUnit {
   value: string;
@@ -25,76 +33,74 @@ function ClockPills({ units }: { units: ClockUnit[] }) {
   );
 }
 
+const MS_PER_HOUR = 3_600_000;
+const MS_PER_MINUTE = 60_000;
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
 export function ClockOfDespair({ className }: { className?: string }) {
-  const { data, isPresentDay } = useSnapshot();
-  const lastWin = data.lastWin;
-  const droughtBroken = isPresentDay || data.droughtBroken;
+  const { isPresentDay } = useSnapshot();
+  // `viewedStatus` freezes the earlier snapshot's clock at the kick-off
+  // of the fixture after its latest played match, so its timestamp is
+  // already that kick-off (in a blank round, not the later last match).
+  const viewed = viewedStatus(status, isPresentDay);
+  const lastWin = viewed.form.current.lastWin;
+  const victorySecured = wonLatestMatch(viewed);
 
-  // Frozen snapshot: last league win was 30 Aug 2026, 16:30 BST (Man Utd 5–2 Ipswich Town).
-  // The matchday 14 fixture kicked off 5 Dec 2026, 16:35 GMT — 97 days, 1 hour and 5 minutes later.
-  const FROZEN = { days: "97", hours: "01", minutes: "05", seconds: "00" };
+  const elapsed =
+    lastWin?.kickoff === null || lastWin?.kickoff === undefined
+      ? 0
+      : Math.max(0, Date.parse(viewed.updatedAt) - lastWin.kickoff);
+  const days = clockDays(viewed);
 
-  const units: ClockUnit[] = droughtBroken
-    ? [
-        { value: "00", label: "Days" },
-        { value: "00", label: "Hours" },
-        { value: "00", label: "Minutes" },
-        { value: "00", label: "Seconds" },
-      ]
-    : [
-        { value: FROZEN.days, label: "Days" },
-        { value: FROZEN.hours, label: "Hours" },
-        { value: FROZEN.minutes, label: "Minutes" },
-        { value: FROZEN.seconds, label: "Seconds" },
-      ];
+  const units: ClockUnit[] = [
+    { value: pad(days), label: "Days" },
+    { value: pad(Math.floor(elapsed / MS_PER_HOUR) % 24), label: "Hours" },
+    {
+      value: pad(Math.floor(elapsed / MS_PER_MINUTE) % 60),
+      label: "Minutes",
+    },
+    { value: pad(Math.floor(elapsed / 1_000) % 60), label: "Seconds" },
+  ];
 
   return (
     <article
       className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <p className="type-eyebrow">
-          {droughtBroken
-            ? "Status · Victory secured"
-            : "Status · Frozen at Coventry kickoff"}
-        </p>
+        <p className="type-eyebrow">{clockEyebrow(viewed)}</p>
         <span
           className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.625rem] font-bold tracking-wider uppercase type-mono ${
-            droughtBroken
+            victorySecured
               ? "border-positive text-positive"
               : "border-alarm text-alarm"
           }`}
         >
           <span aria-hidden="true">●</span>
-          {droughtBroken ? "Drought broken" : "Clock frozen"}
+          {victorySecured ? "Victory secured" : "Clock running"}
         </span>
       </div>
 
       <h3 className="mt-3 text-3xl text-ink">
-        {droughtBroken ? "Drought Broken" : "Clock of Despair"}
+        {victorySecured ? "Victory Secured" : "Clock of Despair"}
       </h3>
 
       <ClockPills units={units} />
 
-      {droughtBroken ? (
-        <div className="mt-6 border-t border-hairline pt-4">
-          <p className="type-mono text-[0.6875rem] font-bold text-positive">
-            00 Days · Drought broken
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Victory secured: Manchester United {lastWin?.score ?? "3–1"} {lastWin?.opponent ?? "Coventry City"} · {lastWin?.venue ?? "Old Trafford"} · 5 December 2026, 16:35 GMT.
-          </p>
-        </div>
-      ) : (
-        <div className="mt-6 border-t border-hairline pt-4">
-          <p className="type-mono text-[0.6875rem] font-bold text-alarm">
-            97 Days · Clock frozen at kickoff
-          </p>
-          <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-            Stopped at the matchday 14 kickoff (5 Dec 2026, 16:35 GMT). Previous league win: 30 August 2026, Manchester United 5–2 Ipswich Town at Old Trafford.
-          </p>
-        </div>
-      )}
+      <div className="mt-6 border-t border-hairline pt-4">
+        <p
+          className={`type-mono text-[0.6875rem] font-bold ${
+            victorySecured ? "text-positive" : "text-alarm"
+          }`}
+        >
+          {days} {days === 1 ? "Day" : "Days"} · since the last league win
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
+          {clockBody(viewed)}
+        </p>
+      </div>
     </article>
   );
 }

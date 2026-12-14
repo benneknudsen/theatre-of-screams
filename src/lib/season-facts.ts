@@ -2,19 +2,215 @@ import {
   ordinal,
   type FormEntry,
   type FormMatch,
+  type ManagerRecord,
   type Status,
 } from "./status.ts";
-import type { SnapshotMode } from "../types/snapshot.ts";
+import { dropZoneCaption, safetyPhrase } from "./league-table.ts";
+import type { TrendIndicator } from "../types/snapshot.ts";
 
 /**
  * Editorial downside case, not a feed fact. The exposure is modelled from the
  * club's audited FY2025 accounts, so it belongs in code rather than the
- * generated status file.
+ * generated status file. This gross total is the single source for the
+ * modelled £M figure; `exposureFor` nets off any relief that still applies
+ * to the snapshot it is given.
  */
-export const MODELLED_EXPOSURE: Record<SnapshotMode, string> = {
-  post_coventry: "£210M",
-  pre_match: "£350M",
+export const MODELLED_EXPOSURE_GROSS_MILLIONS = 350;
+
+/** The gross modelled total, before any result relief. */
+export function grossExposure(): string {
+  return `£${MODELLED_EXPOSURE_GROSS_MILLIONS}M`;
+}
+
+/**
+ * The one result that carries a modelled exposure relief, in £M. Relief is
+ * not a property of the present day in general: it applies only while the
+ * latest match is this exact fixture, so the next finished match drops it.
+ */
+export const RESULT_RELIEF = {
+  gameweek: 14,
+  opponent: "Coventry City",
+  amount: 140,
 };
+
+function reliefForMatch(
+  match: { gameweek: number; opponent: string } | null | undefined,
+): number {
+  return match &&
+    match.gameweek === RESULT_RELIEF.gameweek &&
+    match.opponent === RESULT_RELIEF.opponent
+    ? RESULT_RELIEF.amount
+    : 0;
+}
+
+export function applicableRelief(status: Status): number {
+  return reliefForMatch(status.lastMatch);
+}
+
+/** Relief that still applies to one snapshot, from its own latest match. */
+export function reliefFor(entry: FormEntry): number {
+  return reliefForMatch(entry.lastFive[0]);
+}
+
+/** The relief line for one snapshot, from that snapshot's own latest match. */
+export function reliefLabelFor(entry: FormEntry): string {
+  const relief = reliefFor(entry);
+  return relief > 0
+    ? `↑ +£${relief}M Exposure Relief`
+    : "No result relief from the latest match";
+}
+
+/**
+ * The modelled exposure of one snapshot: the gross total less any relief
+ * that still applies to that snapshot's latest match. The previous snapshot
+ * at matchday 14 therefore reads £210M while the present day, one match
+ * later, reads the gross £350M again.
+ */
+export function exposureFor(entry: FormEntry): string {
+  return `£${MODELLED_EXPOSURE_GROSS_MILLIONS - reliefFor(entry)}M`;
+}
+
+/**
+ * Points per game under the manager in charge, or null before the first
+ * match in charge: dividing by zero matches must never surface as NaN.
+ */
+export function managerPpgFor(record: ManagerRecord): number | null {
+  return record.matches > 0 ? record.points / record.matches : null;
+}
+
+/** The manager's points per game as text: "—" while no match is in charge. */
+export function managerPpgLabel(record: ManagerRecord): string {
+  const value = managerPpgFor(record);
+  return value === null ? "—" : value.toFixed(2);
+}
+
+/**
+ * The fixture that was next for the previous snapshot: the first fixture
+ * after that snapshot's own latest played match. In a normal sequence
+ * that is the match played since (`lastMatch`); after a postponed round
+ * it is the still-upcoming fixture for the skipped round (`nextMatch`
+ * when it names that round). When neither candidate is the round after
+ * the previous snapshot's latest match the next fixture cannot be
+ * derived safely from the snapshot, so there is none and the row hides
+ * rather than naming an already-played match as "Next".
+ */
+export function previousNextMatch(status: Status): Status["lastMatch"] {
+  const latest = status.form.previous.lastFive[0];
+  if (!latest) return null;
+  const expectedGameweek = latest.gameweek + 1;
+  if (status.lastMatch?.gameweek === expectedGameweek) {
+    return status.lastMatch;
+  }
+  if (status.nextMatch?.gameweek === expectedGameweek) {
+    return status.nextMatch;
+  }
+  return null;
+}
+
+/**
+ * Whether the fixture-polarity card has a "Next" match to show: in the
+ * present day that is the upcoming fixture, in the baseline the fixture
+ * derived for that snapshot by `previousNextMatch`.
+ */
+export function showNextFixture(status: Status, isPresentDay: boolean): boolean {
+  return isPresentDay
+    ? status.nextMatch !== null
+    : previousNextMatch(status) !== null;
+}
+
+/**
+ * The published baseline required pace, in points per game. This is the
+ * editorial baseline the present-day requirement is compared against — a
+ * published constant, not a value derived from the current table.
+ */
+export const PUBLISHED_BASELINE_REQUIRED_PPG = 1.28;
+
+/**
+ * Trend of the required pace against the published baseline. A falling
+ * requirement is relief and points down; a rising requirement points up and
+ * is never relief; an unchanged requirement is flat.
+ */
+export function requiredPaceTrend(
+  requiredPpg: number,
+  baseline: number = PUBLISHED_BASELINE_REQUIRED_PPG,
+): TrendIndicator {
+  const delta = Math.round((requiredPpg - baseline) * 100) / 100;
+
+  if (delta < 0) {
+    return {
+      direction: "down",
+      value: `-${Math.abs(delta).toFixed(2)}`,
+      label: "PPG Relief",
+    };
+  }
+  if (delta > 0) {
+    return {
+      direction: "up",
+      value: `+${delta.toFixed(2)}`,
+      label: "PPG above baseline",
+    };
+  }
+  return { direction: "flat", value: "0.00", label: "PPG vs baseline" };
+}
+
+/**
+ * Trend of the relegation probability against the previous snapshot. The
+ * badge and the gauge both render whole percents, so the direction follows
+ * the *rounded* change: a move of under half a percentage point rounds to
+ * the same whole number the gauge shows and is flat (rendered without an
+ * arrow), never a "down 0%" or "up 0%" badge over an unchanged gauge.
+ */
+export function probabilityTrend(
+  delta: number,
+  label: string,
+  currentProbability?: number,
+  baselineProbability?: number,
+): TrendIndicator {
+  // When both sides are known the badge follows the *rounded* change the
+  // gauge and the note show, so a raw move that rounds to the same whole
+  // percent on both sides is flat with no arrow, and the badge magnitude
+  // is exactly the difference between the two rounded percents. Otherwise
+  // a raw move under half a percentage point is flat.
+  let roundedDelta: number;
+  if (
+    currentProbability !== undefined &&
+    baselineProbability !== undefined
+  ) {
+    roundedDelta =
+      Math.round(currentProbability) - Math.round(baselineProbability);
+  } else if (Math.abs(delta) < 0.5) {
+    roundedDelta = 0;
+  } else {
+    roundedDelta = Math.sign(delta) * Math.round(Math.abs(delta));
+  }
+  if (roundedDelta === 0) {
+    return { direction: "flat", value: "0%", label };
+  }
+  return {
+    direction: roundedDelta > 0 ? "up" : "down",
+    value: `${Math.abs(roundedDelta)}%`,
+    label,
+  };
+}
+
+/**
+ * The note under the probability trend badge. A flat trend reads
+ * "unchanged since matchday N" with no number, so it can never say the
+ * probability fell from the very number the gauge still shows; otherwise
+ * the baseline is quoted with the same whole-percent rounding the gauge
+ * and badge use (AC56).
+ */
+export function probabilityTrendNote(
+  trend: TrendIndicator,
+  baselineProbability: number,
+  previousGameweek: number,
+): string {
+  if (trend.direction === "flat") {
+    return `unchanged since matchday ${previousGameweek}`;
+  }
+  const word = trend.direction === "up" ? "Up from" : "Down from";
+  return `${word} ${Math.round(baselineProbability)}% at matchday ${previousGameweek}`;
+}
 
 export type StatRow = [string, string];
 
@@ -28,6 +224,42 @@ export function lastResultValue(score: string): string {
   return score.replace("-", "–");
 }
 
+/**
+ * Home team first with an en-dash: the feed stores United's goals first, so
+ * an away score is flipped ("2–1" for a 1–2 defeat at Crystal Palace).
+ * This is the same orientation `ResultPhrases.score` uses for the archive
+ * prose, so every sentence naming a result agrees with `lastResultLine`.
+ */
+export function homeFirstScore(match: {
+  atHome: boolean;
+  goalsFor: number | null;
+  goalsAgainst: number | null;
+}): string {
+  const goalsFor = match.goalsFor ?? 0;
+  const goalsAgainst = match.goalsAgainst ?? 0;
+  return match.atHome
+    ? `${goalsFor}–${goalsAgainst}`
+    : `${goalsAgainst}–${goalsFor}`;
+}
+
+/** The last win's score, home team first (the feed stores United's goals first). */
+export function lastWinScore(lastWin: NonNullable<FormEntry["lastWin"]>): string {
+  const [goalsFor, goalsAgainst] = lastWin.score.split("-").map(Number);
+  return homeFirstScore({ atHome: lastWin.atHome, goalsFor, goalsAgainst });
+}
+
+/**
+ * The latest result as the scoreline is rendered everywhere else: home team
+ * first, so an away score is flipped from United's perspective
+ * ("Crystal Palace 2–1 Manchester United", not "1–2").
+ */
+export function lastResultLine(match: FormMatch): string {
+  const score = homeFirstScore(match);
+  return match.atHome
+    ? `Manchester United ${score} ${match.opponent}`
+    : `${match.opponent} ${score} Manchester United`;
+}
+
 export function lastResultLabel(
   match: Pick<FormMatch, "atHome" | "opponent">,
 ): string {
@@ -36,9 +268,76 @@ export function lastResultLabel(
     : `Last result, away at ${match.opponent}`;
 }
 
+const EXPLICIT_SHORT_NAMES: Record<string, string> = {
+  // Stripping "City" would leave a bare "Manchester" colliding with
+  // Manchester United; both Manchester clubs get unambiguous short forms.
+  "Manchester City": "Man City",
+  "Manchester United": "Manchester United",
+};
+
 /** "Ipswich Town" → "Ipswich", matching the prose's city-name style. */
 export function shortClubName(club: string): string {
-  return club.replace(/\s+(Town|City)$/u, "");
+  return EXPLICIT_SHORT_NAMES[club] ?? club.replace(/\s+(Town|City)$/u, "");
+}
+
+/** "1 fixture" / "23 fixtures": singular only for exactly one fixture. */
+export function fixtureCountLabel(count: number): string {
+  return `${count} fixture${count === 1 ? "" : "s"}`;
+}
+
+/** The gameweek naming one snapshot, in a blank round too (never `played`). */
+export function snapshotGameweek(status: Status, isPresentDay: boolean): number {
+  return isPresentDay ? status.gameweek : status.previousGameweek;
+}
+
+/**
+ * The manager benchmark gap, named after its sign: above the benchmark
+ * reads "above", below reads "below", and level reads level — never a
+ * negative number followed by the word "below".
+ */
+export function benchmarkGapLabel(managerPpg: number, benchmark: number): string {
+  const gap = Math.round((managerPpg - benchmark) * 100) / 100;
+  if (gap > 0) return `${gap.toFixed(2)} PPG above the benchmark`;
+  if (gap < 0) return `${Math.abs(gap).toFixed(2)} PPG below the benchmark`;
+  return "Level with the benchmark";
+}
+
+export interface SurvivalBlock {
+  eyebrow: string;
+  value: number;
+  sentence: string | null;
+}
+
+/**
+ * The "points still required" block of the survival mountain. While
+ * fixtures remain it is unchanged; at season end there is nothing still
+ * required, so it reads as a completed season instead — secured by the
+ * margin when the target was reached, short by the gap when it was not.
+ */
+export function survivalBlock(input: {
+  points: number;
+  pointsNeeded: number;
+  remainingFixtures: number;
+  survivalTarget: number;
+}): SurvivalBlock {
+  if (input.remainingFixtures > 0) {
+    return {
+      eyebrow: "Points still required",
+      value: input.pointsNeeded,
+      sentence: null,
+    };
+  }
+  const margin = input.points - input.survivalTarget;
+  let sentence: string;
+  if (margin > 0) {
+    sentence = `Survival secured by ${margin} ${margin === 1 ? "point" : "points"}`;
+  } else if (margin === 0) {
+    sentence = `Survival secured · ${input.points} points meets the target`;
+  } else {
+    const short = -margin;
+    sentence = `${short} ${short === 1 ? "point" : "points"} short of survival`;
+  }
+  return { eyebrow: "Season complete", value: input.points, sentence };
 }
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-GB", {
@@ -59,12 +358,7 @@ export function lastWinLabel(lastWin: FormEntry["lastWin"]): string {
   return `Last three points: ${date}${venue} ${shortClubName(lastWin.opponent)}`;
 }
 
-function pointGapLabel(gap: number): string {
-  if (gap === 0) return "level";
-  return gap === 1 ? "one point" : `${gap} points`;
-}
-
-export function preMatchStats(
+export function previousStats(
   form: FormEntry,
   relegation: string,
   exposure: string,
@@ -73,15 +367,9 @@ export function preMatchStats(
 
   return [
     [String(form.winlessRun), "League games without a win"],
+    [lastWin ? lastWinScore(lastWin) : "—", lastWinLabel(lastWin)],
     [
-      lastWin ? lastResultValue(lastWin.score) : "—",
-      lastWinLabel(lastWin),
-    ],
-    // Pochettino's first three matches in charge are, on this snapshot, the
-    // last three United have played, so concededLastThree is the right field
-    // here. concededSeasonFirstThree counts the season's opening three, not his.
-    [
-      String(form.concededLastThree),
+      String(form.manager.firstThree.conceded),
       "Goals conceded in Pochettino's first three matches",
     ],
     [relegation, "Simulated chance of relegation"],
@@ -90,7 +378,7 @@ export function preMatchStats(
   ];
 }
 
-export function postMatchStats(
+export function currentStats(
   form: FormEntry,
   relegation: string,
   exposure: string,
@@ -99,7 +387,7 @@ export function postMatchStats(
 
   return [
     [
-      latest ? lastResultValue(latest.score) : "—",
+      latest ? lastResultLine(latest) : "—",
       latest ? lastResultLabel(latest) : "Last result",
     ],
     [String(form.points), `Points on the board after ${form.played} matches`],
@@ -113,21 +401,76 @@ export function postMatchStats(
   ];
 }
 
+interface ResultPhrases {
+  /** Home team first, en-dash: an away score is flipped from United's. */
+  score: string;
+  /** "win over Coventry" / "defeat at Crystal Palace" — short club name. */
+  archive: string;
+  /** "beating Coventry City 3–1" / "losing 2–1 at Crystal Palace". */
+  revalidation: string;
+}
+
+/**
+ * The latest result as prose, for both sentences that describe it. `score`
+ * in the feed is always from United's perspective, so the rendered line
+ * puts the home team's goals first, as `lastResultLine` does for results.
+ */
+function resultPhrases(status: Status): ResultPhrases | null {
+  const match = status.lastMatch;
+  if (
+    !match?.score ||
+    match.goalsFor === null ||
+    match.goalsAgainst === null
+  ) {
+    return null;
+  }
+
+  const score = homeFirstScore(match);
+  const short = shortClubName(match.opponent);
+
+  let archive: string;
+  let revalidation: string;
+
+  if (match.goalsFor > match.goalsAgainst) {
+    archive = match.atHome ? `win over ${short}` : `win at ${short}`;
+    revalidation = `beating ${match.opponent} ${score}`;
+  } else if (match.goalsFor === match.goalsAgainst) {
+    archive = `draw with ${short}`;
+    revalidation = `drawing ${score} with ${match.opponent}`;
+  } else {
+    archive = match.atHome ? `defeat to ${short}` : `defeat at ${short}`;
+    revalidation = match.atHome
+      ? `losing ${score} to ${match.opponent}`
+      : `losing ${score} at ${match.opponent}`;
+  }
+
+  return { score, archive, revalidation };
+}
+
 /** The present-day drop-zone sentence, every fact read from the pipeline. */
 export function archiveSummary(status: Status): string {
-  const lastMatch = status.lastMatch;
-  const score = lastMatch?.score ? lastResultValue(lastMatch.score) : "last";
-  const opponent = lastMatch
-    ? shortClubName(lastMatch.opponent)
-    : "the last opponent";
+  const result = resultPhrases(status);
+  const belowRow = status.table.current.find((row) => row.position === 18);
+  const safety = safetyPhrase({
+    position: status.position,
+    points: status.points,
+    safetyPosition: status.safety.position,
+    safetyTeam: shortClubName(status.safety.team),
+    safetyPoints: status.safety.points,
+    belowPosition: belowRow?.position,
+    belowTeam: belowRow ? shortClubName(belowRow.club) : undefined,
+    belowPoints: belowRow?.points,
+  });
+  const lead = result
+    ? `The ${result.score} ${result.archive} leaves United`
+    : "United are";
 
-  return `Matchday ${status.gameweek} standings · the bottom six. The ${score} win over ${opponent} leaves United ${ordinal(status.position)} on ${status.points} points, ${pointGapLabel(status.safety.gap)} behind ${ordinal(status.safety.position)}-placed ${shortClubName(status.safety.team)}.`;
+  return `${dropZoneCaption(status.gameweek)}. ${lead} ${ordinal(status.position)} on ${status.points} points, ${safety}.`;
 }
 
 export function revalidationAnnouncement(status: Status): string {
-  const lastMatch = status.lastMatch;
-  const score = lastMatch?.score ? lastResultValue(lastMatch.score) : "";
-  const opponent = lastMatch?.opponent ?? "";
+  const result = resultPhrases(status);
+  const after = result ? ` after ${result.revalidation}` : "";
 
-  return `Present-day snapshot revalidated. Manchester United sit ${ordinal(status.position)} with ${status.points} points after beating ${opponent} ${score}.`;
+  return `Present-day snapshot revalidated. Manchester United sit ${ordinal(status.position)} with ${status.points} points${after}.`;
 }

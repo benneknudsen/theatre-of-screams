@@ -1,4 +1,4 @@
-export type SnapshotMode = "pre_match" | "post_coventry";
+export type SnapshotMode = "previous" | "current";
 
 export type TrendDirection = "up" | "down" | "flat";
 
@@ -47,8 +47,8 @@ export interface SnapshotData {
   remainingFixtures: number;
   pointsNeeded: number;
   currentPpg: number;
-  requiredPpg: number;
-  ppgGap: number;
+  requiredPpg: number | null;
+  ppgGap: number | null;
   daysSinceLastWin: number;
   droughtBroken: boolean;
   lastWinMargin: number;

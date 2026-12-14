@@ -1,55 +1,14 @@
 import copy from "../../../docs/design/copy.en.json";
+import type { AbyssScenario, LossCategory } from "@/lib/principal-losses";
 
-export type AbyssScenario = "relegation" | "mitigation";
-
-export interface LossCategory {
-  id: string;
-  label: string;
-  values: Record<AbyssScenario, number>;
-  detail: string;
-}
+export type { AbyssScenario, LossCategory };
 
 export const ABSOLUTE_SCALE_MILLIONS = 150;
-
-export const PRINCIPAL_LOSSES: LossCategory[] = [
-  {
-    id: "kit",
-    label: copy.finance.kit,
-    values: { relegation: 42, mitigation: 36 },
-    detail: copy.finance.kitBody,
-  },
-  {
-    id: "broadcast",
-    label: copy.finance.broadcast,
-    values: { relegation: 150, mitigation: 132 },
-    detail: copy.finance.broadcastBody,
-  },
-  {
-    id: "merit",
-    label: copy.finance.merit,
-    values: { relegation: 56, mitigation: 48 },
-    detail: copy.finance.meritBody,
-  },
-  {
-    id: "matchday",
-    label: copy.finance.matchday,
-    values: { relegation: 50, mitigation: 46 },
-    detail: copy.finance.matchdayBody,
-  },
-  {
-    id: "commercial",
-    label: copy.finance.commercial,
-    values: { relegation: 52, mitigation: 44 },
-    detail: copy.finance.commercialBody,
-  },
-];
 
 export const SCENARIO_TOTALS: Record<AbyssScenario, number> = {
   relegation: 350,
   mitigation: 250,
 };
-
-export const COVENTRY_RELIEF = 140;
 
 export function scenarioValue(category: LossCategory, scenario: AbyssScenario) {
   return category.values[scenario];

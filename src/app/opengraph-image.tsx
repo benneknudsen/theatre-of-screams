@@ -1,9 +1,9 @@
 import { ImageResponse } from "next/og";
-import { MODELLED_EXPOSURE } from "@/lib/season-facts";
-import { presentDaySimulation } from "@/lib/simulation";
+import { exposureFor } from "@/lib/season-facts";
+import { currentSimulation } from "@/lib/simulation";
 import { status } from "@/lib/status";
 
-const SIMULATED_PROBABILITY = `${presentDaySimulation.relegationProbability.toFixed(1)}%`;
+const SIMULATED_PROBABILITY = `${currentSimulation.relegationProbability.toFixed(1)}%`;
 
 export const alt = "The Theatre of Screams — Manchester United Crisis Archive";
 export const size = {
@@ -70,7 +70,7 @@ export default async function Image() {
                 fontWeight: 700,
               }}
             >
-              Forensic Crisis Dossier // Matchday {status.form.current.played}
+              Forensic Crisis Dossier // Matchday {status.gameweek}
             </span>
           </div>
 
@@ -156,7 +156,7 @@ export default async function Image() {
                 color: "#FFF8ED",
               }}
             >
-              −{MODELLED_EXPOSURE.post_coventry}
+              −{exposureFor(status.form.current)}
             </span>
           </div>
 

@@ -8,14 +8,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import copy from "../../docs/design/copy.en.json";
 import { buildSnapshotData } from "@/lib/data-transformer";
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import { eraLeadFor, leadFor } from "@/lib/match-notes";
 import {
   formatProbability,
   meanFinishLabel,
-  preMatchSimulation,
-  presentDaySimulation,
+  previousSimulation,
+  currentSimulation,
   probabilityDelta,
+  simulation,
 } from "@/lib/simulation";
+import { probabilityTrend } from "@/lib/season-facts";
 import { ordinal, status } from "@/lib/status";
 import type {
   SnapshotContent,
@@ -24,67 +29,48 @@ import type {
 } from "@/types/snapshot";
 
 const SNAPSHOT_DATA = buildSnapshotData();
-
-/** Facts about the season as it stands, straight from the generated status. */
-const SAFETY = status.pointsFromSafety;
-const SAFETY_LABEL = SAFETY === 1 ? "one point" : `${SAFETY} points`;
-
-function leadFor(match = status.lastMatch) {
-  if (!match?.score || match.goalsFor == null || match.goalsAgainst == null) {
-    return `United sit ${ordinal(status.position)} with ${status.points} points after ${status.played} matches.`;
-  }
-
-  const scoreline = match.score.replace("-", "–");
-  const outcome =
-    match.goalsFor > match.goalsAgainst
-      ? "win"
-      : match.goalsFor === match.goalsAgainst
-        ? "draw"
-        : "defeat";
-  const preposition = match.atHome ? "over" : "at";
-
-  return `A ${scoreline} ${outcome} ${preposition} ${match.opponent} leaves United on ${status.points} points — ${ordinal(status.position)}, ${SAFETY_LABEL} from safety.`;
-}
+const COPY_FACTS = copyFacts(status, simulation);
 
 const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
-  pre_match: {
-    mode: "pre_match",
-    announcement: `Matchday ${status.previousGameweek} pre-match crisis baseline displayed.`,
-    headerStatus: `Matchday ${status.previousGameweek} · ${preMatchSimulation.pointsAtCutoff} points · ${ordinal(preMatchSimulation.positionAtCutoff)} place`,
-    heroLead: `${status.previousGameweek} matches have turned an era of restoration into a survival document.`,
+  previous: {
+    mode: "previous",
+    announcement: fillTemplate(copy.snapshots.previous.announcement, COPY_FACTS),
+    headerStatus: fillTemplate(copy.snapshots.previous.headerStatus, COPY_FACTS),
+    heroLead: eraLeadFor(status.form.previous),
     metrics: [
       {
         id: "relegation-probability",
         label: "Relegation probability",
-        value: formatProbability(preMatchSimulation.relegationProbability),
+        value: formatProbability(previousSimulation.relegationProbability),
       },
       {
         id: "projected-finish",
         label: "Mean simulated finish",
-        value: meanFinishLabel(preMatchSimulation.meanPosition),
+        value: meanFinishLabel(previousSimulation.meanPosition),
       },
       {
         id: "projected-points",
         label: "Mean simulated total",
-        value: `${preMatchSimulation.expectedPoints.toFixed(1)} pts`,
+        value: `${previousSimulation.expectedPoints.toFixed(1)} pts`,
       },
     ],
   },
-  post_coventry: {
-    mode: "post_coventry",
-    announcement: `Present-day scenario displayed. Manchester United are ${ordinal(status.position)} with ${status.points} points after matchday ${status.gameweek}.`,
-    headerStatus: `Present Day · ${status.points} points · ${ordinal(status.position)} place`,
-    heroLead: leadFor(),
+  current: {
+    mode: "current",
+    announcement: fillTemplate(copy.snapshots.current.announcement, COPY_FACTS),
+    headerStatus: fillTemplate(copy.snapshots.current.headerStatus, COPY_FACTS),
+    heroLead: leadFor(status),
     metrics: [
       {
         id: "relegation-probability",
         label: "Relegation probability",
-        value: formatProbability(presentDaySimulation.relegationProbability),
-        trend: {
-          direction: "down",
-          value: `${Math.abs(Math.round(probabilityDelta))}%`,
-          label: "vs. matchday 13",
-        },
+        value: formatProbability(currentSimulation.relegationProbability),
+        trend: probabilityTrend(
+          probabilityDelta,
+          `vs. matchday ${status.previousGameweek}`,
+          currentSimulation.relegationProbability,
+          previousSimulation.relegationProbability,
+        ),
       },
       {
         id: "current-position",
@@ -94,7 +80,7 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
       {
         id: "projected-points",
         label: "Mean simulated total",
-        value: `${presentDaySimulation.expectedPoints.toFixed(1)} pts`,
+        value: `${currentSimulation.expectedPoints.toFixed(1)} pts`,
       },
     ],
   },
@@ -103,10 +89,10 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
 const SnapshotContext = createContext<SnapshotContextValue | null>(null);
 
 export function SnapshotProvider({ children }: { children: ReactNode }) {
-  const [mode, setMode] = useState<SnapshotMode>("post_coventry");
+  const [mode, setMode] = useState<SnapshotMode>("current");
 
   const toggleMode = useCallback(() => {
-    setMode((current) => (current === "post_coventry" ? "pre_match" : "post_coventry"));
+    setMode((current) => (current === "current" ? "previous" : "current"));
   }, []);
 
   const value = useMemo<SnapshotContextValue>(
@@ -114,7 +100,7 @@ export function SnapshotProvider({ children }: { children: ReactNode }) {
       mode,
       snapshot: SNAPSHOT_CONTENT[mode],
       data: SNAPSHOT_DATA[mode],
-      isPresentDay: mode === "post_coventry",
+      isPresentDay: mode === "current",
       setMode,
       toggleMode,
     }),

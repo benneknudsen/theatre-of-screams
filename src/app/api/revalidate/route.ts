@@ -69,10 +69,10 @@ export async function POST(request: NextRequest) {
     snapshot = transformSnapshotData(
       { standings: input.standings, results: input.results },
       source,
-    ).post_coventry;
+    ).current;
   } catch {
     source = "snapshot";
-    snapshot = buildSnapshotData().post_coventry;
+    snapshot = buildSnapshotData().current;
   }
 
   revalidatePath("/");

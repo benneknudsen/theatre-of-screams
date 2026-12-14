@@ -3,11 +3,15 @@
 import type { CSSProperties } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { TrendBadge } from "@/components/ui/TrendBadge";
+import {
+  fixtureCountLabel,
+  requiredPaceTrend,
+  survivalBlock,
+} from "@/lib/season-facts";
 
 const CHART_WIDTH = 560;
 const MAX_PPG = 1.5;
 const CHART_SCALE = CHART_WIDTH / MAX_PPG;
-const BASELINE_REQUIRED_PPG = 1.28;
 
 const LABEL_STYLE: CSSProperties = {
   fill: "var(--text-secondary)",
@@ -47,6 +51,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
   const { data, isPresentDay } = useSnapshot();
   const {
     currentPpg,
+    played,
     requiredPpg,
     pointsNeeded,
     remainingFixtures,
@@ -54,8 +59,29 @@ export function SurvivalMountain({ className }: { className?: string }) {
   } = data;
 
   const currentRatio = Math.min(1, currentPpg / MAX_PPG);
-  const requiredRatio = Math.min(1, requiredPpg / MAX_PPG);
-  const relief = Math.abs(BASELINE_REQUIRED_PPG - requiredPpg).toFixed(2);
+  const requiredRatio =
+    requiredPpg === null ? 0 : Math.min(1, requiredPpg / MAX_PPG);
+  const paceTrend =
+    requiredPpg === null
+      ? { direction: "flat" as const, value: "—", label: "No fixtures remaining" }
+      : requiredPaceTrend(requiredPpg);
+  const requiredLabel = requiredPpg === null ? "—" : `${formatPpg(requiredPpg)} PPG`;
+  const requiredAria =
+    requiredPpg === null
+      ? "no required pace, no fixtures remaining"
+      : `${formatPpg(requiredPpg)} required points per game`;
+  const paceTone =
+    paceTrend.direction === "down"
+      ? "positive"
+      : paceTrend.direction === "up"
+        ? "negative"
+        : "neutral";
+  const survival = survivalBlock({
+    points: data.points,
+    pointsNeeded,
+    remainingFixtures,
+    survivalTarget,
+  });
 
   return (
     <article
@@ -64,26 +90,21 @@ export function SurvivalMountain({ className }: { className?: string }) {
       <p className="type-eyebrow">The 40-Point Mountain</p>
       <h3 className="mt-3 text-3xl text-ink">Pace Against Survival</h3>
       <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-        Current output against the pace needed from the remaining{" "}
-        {remainingFixtures} fixtures.
+        {remainingFixtures > 0
+          ? `Current output against the pace needed from the remaining ${fixtureCountLabel(remainingFixtures)}.`
+          : `The season is complete · ${played + remainingFixtures} fixtures played.`}
       </p>
 
       {isPresentDay ? (
         <p className="mt-4">
-          <TrendBadge
-            trend={{
-              direction: "down",
-              value: `-${relief}`,
-              label: "PPG Relief",
-            }}
-          />
+          <TrendBadge trend={paceTrend} tone={paceTone} />
         </p>
       ) : null}
 
       <svg
         viewBox={`0 0 ${CHART_WIDTH} 220`}
         role="img"
-        aria-label={`${formatPpg(currentPpg)} current points per game versus ${formatPpg(requiredPpg)} required points per game`}
+        aria-label={`${formatPpg(currentPpg)} current points per game versus ${requiredAria}`}
         className="mt-6 w-full"
       >
         <text x="0" y="20" style={LABEL_STYLE}>
@@ -112,7 +133,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
           Required pace
         </text>
         <text x={CHART_WIDTH} y="108" textAnchor="end" style={VALUE_STYLE}>
-          {formatPpg(requiredPpg)} PPG
+          {requiredLabel}
         </text>
         <rect
           x="0"
@@ -142,7 +163,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
           0.5
         </text>
         <text
-          x={1 * CHART_SCALE}
+          x={CHART_SCALE}
           y="184"
           textAnchor="middle"
           style={AXIS_STYLE}
@@ -164,10 +185,15 @@ export function SurvivalMountain({ className }: { className?: string }) {
 
       <div className="mt-4 flex items-end justify-between gap-4 border-t border-hairline pt-4">
         <div>
-          <p className="type-eyebrow">Points still required</p>
+          <p className="type-eyebrow">{survival.eyebrow}</p>
           <p className="type-stat mt-1 text-4xl text-gold tabular-nums">
-            {pointsNeeded}
+            {survival.value}
           </p>
+          {survival.sentence ? (
+            <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+              {survival.sentence}
+            </p>
+          ) : null}
         </div>
         <div className="text-right">
           <p className="type-eyebrow">Fixtures left</p>

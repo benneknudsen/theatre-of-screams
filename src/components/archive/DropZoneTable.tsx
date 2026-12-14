@@ -10,9 +10,11 @@ import {
 import { status } from "@/lib/status";
 
 export function DropZoneTable() {
-  const { mode, data } = useSnapshot();
+  const { mode } = useSnapshot();
   const rows = dropZoneRows(status, mode);
-  const caption = dropZoneCaption(data.played);
+  const caption = dropZoneCaption(
+    mode === "current" ? status.gameweek : status.previousGameweek,
+  );
   const lineAfter = relegationAfterPos(status, mode);
 
   return (

@@ -1,12 +1,12 @@
 {
   "model": {
     "name": "The Screams Model",
-    "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 13 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
+    "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 15 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
     "runs": 10000,
     "seed": 20261206,
-    "generatedAt": "2026-12-07T07:05:27.362Z",
+    "generatedAt": "2026-12-13T21:41:49.679Z",
     "source": "footballapi.pulselive.com/football/fixtures?comps=1&compSeasons=841",
-    "homeAverageGoals": 1.56,
+    "homeAverageGoals": 1.55,
     "horizon": {
       "halfLifeMatchdays": 20,
       "flatten": 0.3,
@@ -15,9 +15,9 @@
     }
   },
   "variants": {
-    "equalTeams": 44.9,
-    "formOnly": 69.3,
-    "ratingsAtFaceValue": 20.1
+    "equalTeams": 47.9,
+    "formOnly": 59.9,
+    "ratingsAtFaceValue": 14.8
   },
   "references": {
     "asOf": "2026-12-04",
@@ -37,18 +37,6 @@
   },
   "snapshots": {
     "previous": {
-      "throughGameweek": 13,
-      "matchesPlayed": 130,
-      "remainingFixtures": 250,
-      "positionAtCutoff": 19,
-      "pointsAtCutoff": 8,
-      "relegationProbability": 46.4,
-      "expectedPoints": 41.2,
-      "pointsStandardDeviation": 6.33,
-      "probabilityFortyPoints": 60.6,
-      "meanPosition": 16.47
-    },
-    "current": {
       "throughGameweek": 14,
       "matchesPlayed": 140,
       "remainingFixtures": 240,
@@ -59,7 +47,19 @@
       "pointsStandardDeviation": 6.19,
       "probabilityFortyPoints": 70.2,
       "meanPosition": 15.77
+    },
+    "current": {
+      "throughGameweek": 15,
+      "matchesPlayed": 149,
+      "remainingFixtures": 231,
+      "positionAtCutoff": 19,
+      "pointsAtCutoff": 11,
+      "relegationProbability": 37.7,
+      "expectedPoints": 41.7,
+      "pointsStandardDeviation": 6.15,
+      "probabilityFortyPoints": 63.8,
+      "meanPosition": 16.04
     }
   },
-  "delta": -8.6
+  "delta": -0.1
 }

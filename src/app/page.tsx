@@ -9,9 +9,9 @@ import { CursedArchive } from "@/components/sections/CursedArchive";
 import { COLOPHON } from "@/lib/colophon";
 import { modelProse } from "@/lib/model-facts";
 import {
-  MODELLED_EXPOSURE,
-  postMatchStats,
-  preMatchStats,
+  currentStats,
+  exposureFor,
+  previousStats,
 } from "@/lib/season-facts";
 import { status } from "@/lib/status";
 
@@ -76,15 +76,15 @@ export default function Home() {
   const [relegation] = snapshot.metrics;
 
   const screamStats = isPresentDay
-    ? postMatchStats(
+    ? currentStats(
         status.form.current,
         relegation.value,
-        MODELLED_EXPOSURE.post_coventry,
+        exposureFor(status.form.current),
       )
-    : preMatchStats(
+    : previousStats(
         status.form.previous,
         relegation.value,
-        MODELLED_EXPOSURE.pre_match,
+        exposureFor(status.form.previous),
       );
 
   return (

@@ -4,6 +4,7 @@ import type {
   SnapshotData,
   SnapshotMode,
 } from "@/types/snapshot";
+import { previousNextMatch } from "./season-facts.ts";
 import { status, type FormEntry } from "./status.ts";
 
 export const SURVIVAL_TARGET = 40;
@@ -33,6 +34,13 @@ function isoDate(kickoff: number | null): string {
 
 const REFERENCE_DATE =
   isoDate(status.lastMatch?.kickoff ?? null) || status.updatedAt.slice(0, 10);
+
+// The previous snapshot's clock froze at the kick-off of the fixture
+// after its latest played match, not at the current last match: at a
+// blank round those differ by a round, and the baseline must not run
+// long. In a normal sequence the two kick-offs are the same match.
+const PREVIOUS_REFERENCE_DATE =
+  isoDate(previousNextMatch(status)?.kickoff ?? null) || REFERENCE_DATE;
 
 function matchWinFrom(lastWin: FormEntry["lastWin"]): MatchWin | null {
   if (!lastWin) return null;
@@ -71,16 +79,16 @@ function baselineFrom(entry: FormEntry, mode: SnapshotMode): SnapshotBaseline {
     goalsFor: entry.goalsFor,
     goalsAgainst: entry.goalsAgainst,
     lastWin: matchWinFrom(entry.lastWin),
-    referenceDate: REFERENCE_DATE,
+    referenceDate: mode === "previous" ? PREVIOUS_REFERENCE_DATE : REFERENCE_DATE,
     lastResult: lastResultLine(entry),
   };
 }
 
-const PRE_MATCH_BASELINE = baselineFrom(status.form.previous, "pre_match");
+const PREVIOUS_BASELINE = baselineFrom(status.form.previous, "previous");
 
-const POST_COVENTRY_BASELINE = baselineFrom(
+const CURRENT_BASELINE = baselineFrom(
   status.form.current,
-  "post_coventry",
+  "current",
 );
 
 function roundToTwo(value: number): number {
@@ -93,14 +101,29 @@ function daysBetween(fromISO: string, toISO: string): number {
   return Math.max(0, Math.round((to - from) / MS_PER_DAY));
 }
 
+/**
+ * Points per game still required over the fixtures left, or null when there
+ * are none: dividing by zero remaining fixtures must never surface as
+ * Infinity on the page.
+ */
+export function requiredPpgFor(points: number, played: number): number | null {
+  const remainingFixtures = TOTAL_FIXTURES - played;
+  if (remainingFixtures <= 0) return null;
+  const pointsNeeded = Math.max(0, SURVIVAL_TARGET - points);
+  return roundToTwo(pointsNeeded / remainingFixtures);
+}
+
 function computeSnapshotData(
   baseline: SnapshotBaseline,
   source: "live" | "snapshot",
 ): SnapshotData {
   const remainingFixtures = TOTAL_FIXTURES - baseline.played;
   const pointsNeeded = Math.max(0, SURVIVAL_TARGET - baseline.points);
-  const currentPpg = roundToTwo(baseline.points / baseline.played);
-  const requiredPpg = roundToTwo(pointsNeeded / remainingFixtures);
+  // A snapshot before the season's first match has played nothing:
+  // dividing by zero matches must never surface as NaN.
+  const currentPpg =
+    baseline.played > 0 ? roundToTwo(baseline.points / baseline.played) : 0;
+  const requiredPpg = requiredPpgFor(baseline.points, baseline.played);
   const daysSinceLastWin = baseline.lastWin
     ? daysBetween(baseline.lastWin.date, baseline.referenceDate)
     : 0;
@@ -122,7 +145,8 @@ function computeSnapshotData(
     pointsNeeded,
     currentPpg,
     requiredPpg,
-    ppgGap: roundToTwo(requiredPpg - currentPpg),
+    ppgGap:
+      requiredPpg === null ? null : roundToTwo(requiredPpg - currentPpg),
     daysSinceLastWin,
     droughtBroken: baseline.lastWin !== null && daysSinceLastWin === 0,
     lastWinMargin: baseline.lastWin?.margin ?? 0,
@@ -134,8 +158,8 @@ function computeSnapshotData(
 
 export function buildSnapshotData(): Record<SnapshotMode, SnapshotData> {
   return {
-    pre_match: computeSnapshotData(PRE_MATCH_BASELINE, "snapshot"),
-    post_coventry: computeSnapshotData(POST_COVENTRY_BASELINE, "snapshot"),
+    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot"),
+    current: computeSnapshotData(CURRENT_BASELINE, "snapshot"),
   };
 }
 
@@ -154,8 +178,8 @@ function lastResultLabel(results?: MatchResult[]): string {
     )
     .sort((a, b) => b.kickoffMillis - a.kickoffMillis)[0];
 
-  if (!latest || latest.homeScore === null || latest.awayScore === null) {
-    return POST_COVENTRY_BASELINE.lastResult;
+  if (!latest) {
+    return CURRENT_BASELINE.lastResult;
   }
 
   return `${latest.homeTeam} ${latest.homeScore}–${latest.awayScore} ${latest.awayTeam}`;
@@ -175,17 +199,17 @@ function baselineFromStandings(
   const overall = entry?.overall;
 
   return {
-    mode: "post_coventry",
-    position: entry?.position ?? POST_COVENTRY_BASELINE.position,
-    played: overall?.played ?? POST_COVENTRY_BASELINE.played,
-    points: overall?.points ?? POST_COVENTRY_BASELINE.points,
-    wins: overall?.won ?? POST_COVENTRY_BASELINE.wins,
-    draws: overall?.drawn ?? POST_COVENTRY_BASELINE.draws,
-    losses: overall?.lost ?? POST_COVENTRY_BASELINE.losses,
-    goalsFor: overall?.goalsFor ?? POST_COVENTRY_BASELINE.goalsFor,
-    goalsAgainst: overall?.goalsAgainst ?? POST_COVENTRY_BASELINE.goalsAgainst,
+    mode: "current",
+    position: entry?.position ?? CURRENT_BASELINE.position,
+    played: overall?.played ?? CURRENT_BASELINE.played,
+    points: overall?.points ?? CURRENT_BASELINE.points,
+    wins: overall?.won ?? CURRENT_BASELINE.wins,
+    draws: overall?.drawn ?? CURRENT_BASELINE.draws,
+    losses: overall?.lost ?? CURRENT_BASELINE.losses,
+    goalsFor: overall?.goalsFor ?? CURRENT_BASELINE.goalsFor,
+    goalsAgainst: overall?.goalsAgainst ?? CURRENT_BASELINE.goalsAgainst,
     lastWin: matchWinFrom(status.form.current.lastWin),
-    referenceDate: POST_COVENTRY_BASELINE.referenceDate,
+    referenceDate: CURRENT_BASELINE.referenceDate,
     lastResult: lastResultLabel(results),
   };
 }
@@ -194,12 +218,12 @@ export function transformSnapshotData(
   input: SnapshotTransformInput = {},
   source: "live" | "snapshot" = "snapshot",
 ): Record<SnapshotMode, SnapshotData> {
-  const postBaseline = input.standings
+  const currentBaseline = input.standings
     ? baselineFromStandings(input.standings, input.results)
-    : POST_COVENTRY_BASELINE;
+    : CURRENT_BASELINE;
 
   return {
-    pre_match: computeSnapshotData(PRE_MATCH_BASELINE, "snapshot"),
-    post_coventry: computeSnapshotData(postBaseline, source),
+    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot"),
+    current: computeSnapshotData(currentBaseline, source),
   };
 }

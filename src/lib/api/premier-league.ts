@@ -9,6 +9,7 @@ import {
 } from "@/lib/types/premier-league";
 import copyEn from "../../../docs/design/copy.en.json";
 import { PREMIER_LEAGUE_COMPETITION } from "../../../scripts/lib/competition.mjs";
+import { resultLine, status } from "@/lib/status";
 
 export const PULSELIVE_BASE_URL = "https://footballapi.pulselive.com/football";
 export const PULSELIVE_ORIGIN = "https://www.premierleague.com";
@@ -18,7 +19,9 @@ export const REQUEST_TIMEOUT_MS = 2500;
 const DEFAULT_COMP_SEASON = 777;
 
 export type DataSource = "live" | "snapshot";
-export type SnapshotCopy = (typeof copyEn.snapshots)["post_coventry"];
+export type SnapshotCopy =
+  | (typeof copyEn.snapshots)["current"]
+  | (typeof copyEn.snapshots)["previous"];
 
 export interface ApiResult<T> {
   data: T;
@@ -39,22 +42,27 @@ const unitedTeam = {
   club: { name: "Manchester United", abbr: "MUN" },
 };
 
+// The fallbacks mirror the committed snapshot, so a finished match moves
+// them too instead of pinning one fixture's numbers in code.
+const FALLBACK_FORM = status.form.current;
+const FALLBACK_LAST_MATCH = status.lastMatch;
+
 const FALLBACK_STANDINGS: StandingsResponse = {
   tables: [
     {
       entries: [
         {
-          position: 17,
+          position: FALLBACK_FORM.position,
           team: unitedTeam,
           overall: {
-            played: 14,
-            won: 2,
-            drawn: 5,
-            lost: 7,
-            goalsFor: 18,
-            goalsAgainst: 30,
-            goalDifference: -12,
-            points: 11,
+            played: FALLBACK_FORM.played,
+            won: FALLBACK_FORM.won,
+            drawn: FALLBACK_FORM.drawn,
+            lost: FALLBACK_FORM.lost,
+            goalsFor: FALLBACK_FORM.goalsFor,
+            goalsAgainst: FALLBACK_FORM.goalsAgainst,
+            goalDifference: FALLBACK_FORM.goalsFor - FALLBACK_FORM.goalsAgainst,
+            points: FALLBACK_FORM.points,
           },
         },
       ],
@@ -63,33 +71,49 @@ const FALLBACK_STANDINGS: StandingsResponse = {
   compSeason: { label: "2026/27" },
 };
 
-const FALLBACK_FIXTURES: FixturesResponse = {
-  content: [
-    {
-      id: 66301,
-      kickoff: {
-        millis: Date.parse("2026-12-05T15:00:00Z"),
-        label: "Victory secured: Manchester United 3–1 Coventry City · Old Trafford",
-        completeness: 3,
+const FALLBACK_FIXTURES: FixturesResponse = ((): FixturesResponse => {
+  const match = FALLBACK_LAST_MATCH;
+  const goalsFor = match?.goalsFor ?? 0;
+  const goalsAgainst = match?.goalsAgainst ?? 0;
+  const opponentTeam = { id: 100, name: match?.opponent ?? "" };
+  const homeTeam = match?.atHome ? unitedTeam : opponentTeam;
+  const awayTeam = match?.atHome ? opponentTeam : unitedTeam;
+
+  return {
+    content: [
+      {
+        id: match?.gameweek ?? 0,
+        kickoff: {
+          millis: match?.kickoff ?? 0,
+          label: resultLine(match) ?? "",
+          completeness: 3,
+        },
+        teams: [
+          { team: homeTeam, score: match?.atHome ? goalsFor : goalsAgainst },
+          { team: awayTeam, score: match?.atHome ? goalsAgainst : goalsFor },
+        ],
+        status: "C",
+        outcome:
+          goalsFor === goalsAgainst ? "D" : goalsFor > goalsAgainst
+            ? match?.atHome
+              ? "H"
+              : "A"
+            : match?.atHome
+              ? "A"
+              : "H",
+        ground: { name: match?.atHome ? "Old Trafford" : "" },
       },
-      teams: [
-        { team: unitedTeam, score: 3 },
-        { team: { id: 100, name: "Coventry City" }, score: 1 },
-      ],
-      status: "C",
-      outcome: "H",
-      ground: { name: copyEn.snapshots.post_coventry.lastVenue },
-    },
-  ],
-  pageInfo: { numEntries: 1 },
-};
+    ],
+    pageInfo: { numEntries: 1 },
+  };
+})();
 
 export function getFallbackSnapshotCopy(
-  mode: "pre_match" | "post_coventry",
+  mode: "previous" | "current",
 ): SnapshotCopy {
-  return mode === "post_coventry"
-    ? copyEn.snapshots.post_coventry
-    : copyEn.snapshots.pre_match;
+  return mode === "current"
+    ? copyEn.snapshots.current
+    : copyEn.snapshots.previous;
 }
 
 async function requestPulseLive(path: string): Promise<unknown> {
@@ -199,6 +223,6 @@ export async function getLiveSnapshotInput(): Promise<LiveSnapshotInput> {
       standings.source === "live" && fixtures.source === "live"
         ? "live"
         : "snapshot",
-    copy: getFallbackSnapshotCopy("post_coventry"),
+    copy: getFallbackSnapshotCopy("current"),
   };
 }

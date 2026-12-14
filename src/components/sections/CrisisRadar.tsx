@@ -4,23 +4,24 @@ import copy from "../../../docs/design/copy.en.json";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { ClockOfDespair } from "@/components/radar/ClockOfDespair";
 import { SurvivalMountain } from "@/components/radar/SurvivalMountain";
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import {
+  benchmarkGapLabel,
+  managerPpgFor,
+  managerPpgLabel,
+  showNextFixture,
+} from "@/lib/season-facts";
+import { simulation } from "@/lib/simulation";
+import { status } from "@/lib/status";
 
 const BENCHMARK_MAX = 2;
 const ELITE_BENCHMARK = 1.8;
 const RELEGATION_BENCHMARK = 0.9;
 
-/**
- * Mauricio Pochettino took charge before the 22 November 2026 defeat at Liverpool.
- * Verified via PulseLive fixtures: Liverpool 4–0, Brentford 0–4, Newcastle 1–2,
- * then Coventry City 3–1. Pre-match snapshot covers his first three matches.
- */
-const MANAGER_RECORD: Record<
-  "pre_match" | "post_coventry",
-  { matches: number; points: number; conceded: number }
-> = {
-  pre_match: { matches: 3, points: 0, conceded: 10 },
-  post_coventry: { matches: 4, points: 3, conceded: 11 },
-};
+// The manager's record is derived in the pipeline from the first gameweek
+// in charge (status.manager); each snapshot carries its own, so the
+// benchmark moves with the feed instead of a literal in this component.
+const COPY_FACTS = copyFacts(status, simulation);
 
 type BenchmarkTone = "alarm" | "gold" | "neutral";
 
@@ -64,9 +65,11 @@ function BenchmarkBar({
 
 function ManagerBenchmark({ className }: { className?: string }) {
   const { mode } = useSnapshot();
-  const record = MANAGER_RECORD[mode];
-  const managerPpg = record.points / record.matches;
-  const gap = ELITE_BENCHMARK - managerPpg;
+  const record =
+    mode === "current" ? status.manager : status.form.previous.manager;
+  const managerPpg = managerPpgFor(record);
+  const gapLabel =
+    managerPpg === null ? null : benchmarkGapLabel(managerPpg, ELITE_BENCHMARK);
 
   return (
     <article
@@ -74,7 +77,7 @@ function ManagerBenchmark({ className }: { className?: string }) {
     >
       <p className="type-eyebrow">Manager Crisis Benchmark</p>
       <h3 className="mt-3 text-3xl text-ink">
-        {managerPpg.toFixed(2)}{" "}
+        {managerPpgLabel(record)}{" "}
         <span className="text-ink-tertiary">vs</span>{" "}
         {ELITE_BENCHMARK.toFixed(2)}
       </h3>
@@ -87,7 +90,7 @@ function ManagerBenchmark({ className }: { className?: string }) {
       <div className="mt-6 grid gap-4">
         <BenchmarkBar
           label="Pochettino · points per game"
-          value={managerPpg}
+          value={managerPpg ?? 0}
           tone="alarm"
         />
         <BenchmarkBar
@@ -103,10 +106,20 @@ function ManagerBenchmark({ className }: { className?: string }) {
       </div>
 
       <p className="mt-auto border-t border-hairline pt-4 text-sm leading-relaxed text-ink-secondary">
-        <span className="font-bold text-alarm tabular-nums">
-          {gap.toFixed(2)} PPG
-        </span>{" "}
-        below the benchmark. The gap between survival and freefall.
+        {gapLabel === null ? (
+          <>
+            <span className="font-bold text-alarm tabular-nums">—</span> No
+            matches in charge yet — no benchmark gap yet. The gap between
+            survival and freefall.
+          </>
+        ) : (
+          <>
+            <span className="font-bold text-alarm tabular-nums">
+              {gapLabel}
+            </span>{" "}
+            The gap between survival and freefall.
+          </>
+        )}
       </p>
     </article>
   );
@@ -139,9 +152,13 @@ function FixtureRow({
 
 function FixturePolarity({ className }: { className?: string }) {
   const { data, isPresentDay } = useSnapshot();
-  const fixtures = isPresentDay
-    ? copy.snapshots.post_coventry
-    : copy.snapshots.pre_match;
+  const block = isPresentDay ? copy.snapshots.current : copy.snapshots.previous;
+  const fixtures = Object.fromEntries(
+    Object.entries(block).map(([key, value]) => [
+      key,
+      fillTemplate(value, COPY_FACTS),
+    ]),
+  ) as Record<keyof typeof block, string>;
 
   const riskTone = isPresentDay
     ? "border-[var(--accent-gold)] text-gold"
@@ -171,12 +188,14 @@ function FixturePolarity({ className }: { className?: string }) {
           venue={fixtures.lastVenue}
           tag={fixtures.lastTag}
         />
-        <FixtureRow
-          label="Next"
-          result={fixtures.nextResult}
-          venue={fixtures.nextVenue}
-          tag={fixtures.nextTag}
-        />
+        {showNextFixture(status, isPresentDay) ? (
+          <FixtureRow
+            label="Next"
+            result={fixtures.nextResult}
+            venue={fixtures.nextVenue}
+            tag={fixtures.nextTag}
+          />
+        ) : null}
       </div>
     </article>
   );

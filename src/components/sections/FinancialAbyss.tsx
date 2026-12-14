@@ -4,9 +4,7 @@ import { useState } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import copy from "../../../docs/design/copy.en.json";
 import {
-  COVENTRY_RELIEF,
   LossWaterfall,
-  PRINCIPAL_LOSSES,
   SCENARIO_TOTALS,
   formatFullMillions,
   formatMillions,
@@ -14,6 +12,13 @@ import {
   scenarioValue,
   type AbyssScenario,
 } from "@/components/abyss/LossWaterfall";
+import { principalLossesFor } from "@/lib/principal-losses";
+import { reliefFor } from "@/lib/season-facts";
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import { simulation } from "@/lib/simulation";
+import { status } from "@/lib/status";
+
+const COPY_FACTS = copyFacts(status, simulation);
 
 const SCENARIO_OPTIONS: { id: AbyssScenario; label: string }[] = [
   { id: "relegation", label: copy.finance.scenario },
@@ -21,10 +26,16 @@ const SCENARIO_OPTIONS: { id: AbyssScenario; label: string }[] = [
 ];
 
 const BALANCE_FIGURES = [
-  { value: copy.finance.debt, label: copy.finance.debtLabel },
-  { value: copy.finance.netDebt, label: copy.finance.netDebtLabel },
-  { value: copy.finance.installments, label: copy.finance.installmentsLabel },
-  { value: copy.finance.contingent, label: copy.finance.contingentLabel },
+  { value: fillTemplate(copy.finance.debt, COPY_FACTS), label: copy.finance.debtLabel },
+  { value: fillTemplate(copy.finance.netDebt, COPY_FACTS), label: copy.finance.netDebtLabel },
+  {
+    value: fillTemplate(copy.finance.installments, COPY_FACTS),
+    label: copy.finance.installmentsLabel,
+  },
+  {
+    value: fillTemplate(copy.finance.contingent, COPY_FACTS),
+    label: copy.finance.contingentLabel,
+  },
 ];
 
 export function FinancialAbyss() {
@@ -32,23 +43,44 @@ export function FinancialAbyss() {
   const [scenario, setScenario] = useState<AbyssScenario>("relegation");
   const [hasCompared, setHasCompared] = useState(false);
 
-  const isPostCoventry = mode === "post_coventry";
-  const effectiveScenario: AbyssScenario = isPostCoventry
+  const viewedEntry =
+    mode === "current" ? status.form.current : status.form.previous;
+  const viewedFacts =
+    mode === "current"
+      ? COPY_FACTS
+      : {
+          ...COPY_FACTS,
+          ordinalPosition: COPY_FACTS.previousOrdinalPosition,
+          position: COPY_FACTS.previousPosition,
+        };
+  const losses = principalLossesFor(viewedFacts);
+  const relief = reliefFor(viewedEntry);
+  const hasResultRelief = relief > 0;
+  const effectiveScenario: AbyssScenario = hasResultRelief
     ? "relegation"
     : scenario;
-  const total =
-    SCENARIO_TOTALS[effectiveScenario] -
-    (isPostCoventry ? COVENTRY_RELIEF : 0);
+  const total = SCENARIO_TOTALS[effectiveScenario] - relief;
 
   const scenarioName =
     effectiveScenario === "mitigation"
       ? copy.finance.comparison
       : copy.finance.scenario;
-  const noteText = isPostCoventry
-    ? `Post-Coventry exposure is already shown net of the ${formatRelief(COVENTRY_RELIEF)} result relief, so no further mitigation is applied.`
-    : hasCompared
-      ? copy.finance.modeNoteActive.replace("{{scenario}}", scenarioName)
-      : copy.finance.modeNote;
+  const lastMatch = status.lastMatch;
+  const outcomeWord =
+    lastMatch?.goalsFor == null || lastMatch?.goalsAgainst == null
+      ? "match"
+      : lastMatch.goalsFor > lastMatch.goalsAgainst
+        ? "win"
+        : lastMatch.goalsFor === lastMatch.goalsAgainst
+          ? "draw"
+          : "defeat";
+  const noteText = hasResultRelief
+    ? `Exposure is already shown net of the ${formatRelief(relief)} result relief, so no further mitigation is applied.`
+    : mode === "current"
+      ? `No result relief applies to the matchday ${status.gameweek} ${outcomeWord}, so exposure is shown gross.`
+      : hasCompared
+        ? fillTemplate(copy.finance.modeNoteActive, { scenario: scenarioName })
+        : copy.finance.modeNote;
 
   return (
     <section
@@ -90,17 +122,17 @@ export function FinancialAbyss() {
               <p className="mt-3 type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
                 {formatFullMillions(total)} modelled
               </p>
-              {isPostCoventry ? (
+              {hasResultRelief ? (
                 <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--audit-positive-border)] bg-[var(--audit-positive-bg)] px-3 py-1 text-[0.6875rem] font-bold text-[var(--audit-positive)] type-mono">
                   <span aria-hidden="true">↑</span>{" "}
-                  {formatRelief(COVENTRY_RELIEF)} Exposure Relief
+                  {formatRelief(relief)} Exposure Relief
                 </p>
               ) : null}
             </div>
           </div>
 
           <div className="mt-10 grid gap-6 border-y border-[var(--audit-border)] py-5 lg:grid-cols-[minmax(280px,0.7fr)_1fr] lg:items-center">
-            {isPostCoventry ? (
+            {hasResultRelief ? (
               <p className="rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-4 text-[0.6875rem] leading-snug text-[var(--audit-secondary)] type-mono">
                 Category split pending — the brief supplies the net total only.
               </p>
@@ -144,12 +176,12 @@ export function FinancialAbyss() {
           </div>
 
           <LossWaterfall
-            categories={PRINCIPAL_LOSSES}
+            categories={losses}
             scenario={effectiveScenario}
           />
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-            {PRINCIPAL_LOSSES.map((category, index) => {
+            {losses.map((category, index) => {
               const value = scenarioValue(category, effectiveScenario);
               const isBroadcast = category.id === "broadcast";
 
@@ -190,7 +222,7 @@ export function FinancialAbyss() {
                 {copy.finance.debtTitle}
               </h3>
               <p className="mt-4 text-sm leading-relaxed text-[var(--audit-secondary)]">
-                {copy.finance.debtBody}
+                {fillTemplate(copy.finance.debtBody, COPY_FACTS)}
               </p>
             </div>
 
@@ -210,7 +242,7 @@ export function FinancialAbyss() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-[var(--audit-tertiary)]">
-            {copy.finance.exposureNote}
+            {fillTemplate(copy.finance.exposureNote, COPY_FACTS)}
           </p>
           <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {copy.finance.sourceNote}

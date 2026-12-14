@@ -31,11 +31,18 @@ import {
   BIG_CHANCE_MISSED_ENTITY,
   parseBigChancesMissed,
 } from "./lib/chances.mjs";
+import {
+  buildHistory,
+  historyWindowSeasons,
+  loadCompSeasons,
+  loadHistorySeason,
+} from "./lib/history.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
 const STATUS_OUTPUT = resolve(ROOT, "src/data/status.json");
 const CHANCES_OUTPUT = resolve(ROOT, "src/data/chances.json");
+const HISTORY_OUTPUT = resolve(ROOT, "src/data/history.json");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
 
@@ -1120,6 +1127,55 @@ async function main() {
     delta: Number(delta.toFixed(1)),
     ...(round ? { round } : {}),
   };
+
+  // Company-you-keep history (#37): the stage is the gameweek of the
+  // status built above in this same run (`status.gameweek`, from the
+  // feed just loaded) — never the status.json still on disk from the
+  // last run, or the two files would disagree by one matchday after
+  // every finished round (F1). The window is the last
+  // HISTORY_WINDOW_SEASON_COUNT completed seasons before the current
+  // compSeason, derived from the cached compseasons list so it rolls
+  // forward on its own (F5), and each season in it is cached under
+  // .cache/ so a refresh does not refetch them. A short or unfinished
+  // season throws before anything below is written, so no half-built
+  // history can reach the page.
+  const stageGameweek = status.gameweek;
+  if (!Number.isInteger(stageGameweek) || stageGameweek < 1) {
+    throw new Error("Cannot derive the history stage gameweek from the current status");
+  }
+  const cacheDir = resolve(ROOT, ".cache");
+  const compSeasons = await loadCompSeasons({ cacheDir });
+  const windowSeasons = historyWindowSeasons(compSeasons, COMP_SEASON);
+  // `historyWindowSeasons` has already thrown if COMP_SEASON is absent
+  // from the list, so this entry is known to be present.
+  const currentEntry = compSeasons.find((entry) => entry.id === COMP_SEASON);
+  const historySeasons = [];
+  for (const { season, compSeasonId } of windowSeasons) {
+    historySeasons.push({
+      season,
+      compSeasonId,
+      payload: await loadHistorySeason({
+        cacheDir,
+        season,
+        compSeasonId,
+      }),
+    });
+  }
+  const history = buildHistory({
+    stageGameweek,
+    // The compseasons entry's label, normalised to the short season
+    // form the window uses.
+    currentSeason: currentEntry.season,
+    current: {
+      club: united.name,
+      pointsAtStage: unitedRow.points,
+      position,
+    },
+    seasons: historySeasons,
+  });
+  mkdirSync(dirname(HISTORY_OUTPUT), { recursive: true });
+  writeFileSync(HISTORY_OUTPUT, `${JSON.stringify(history, null, 2)}\n`);
+  console.log(`written ${HISTORY_OUTPUT}`);
 
   const chancesTotal = await loadChances(united.id);
 

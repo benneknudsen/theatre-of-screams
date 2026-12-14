@@ -85,5 +85,14 @@
   },
   "absurdity": {
     "bigChancesMissed": "{{bigChancesTotal}} big chances missed — {{bigChancesPerMatch}} a match, and counting."
+  },
+  "history": {
+    "title": "The company you keep",
+    "currentLine": "{{historyCurrentSeason}} so far: {{historyCurrentClub}} have {{historyCurrentPoints}} points after {{historyStage}} matches and sit {{historyCurrentOrdinalPosition}} — measured against the last {{historySeasonCount}} completed seasons, {{historyWindowStart}} to {{historyWindowEnd}}.",
+    "baseRate": "In the last {{historySeasonCount}} seasons ({{historyWindowStart}} to {{historyWindowEnd}}), {{historyClubsAtOrBelow}} clubs reached {{historyStage}} matches on {{historyPointsLine}} points or fewer — {{historyRelegated}} of them went down and {{historySurvived}} stayed up.",
+    "lastSeasonUnited": "A year earlier, in {{historyPreviousSeason}}, {{historyCurrentClub}} had {{historyPreviousPoints}} points after {{historyStage}} matches and finished {{historyPreviousFinalOrdinal}} — same club, same sample point, a different season.",
+    "lastSeasonBottom": "In {{historyPreviousSeason}}, {{historyLastBottomRelegated}} of the bottom {{historyLastBottomCount}} after {{historyStage}} matches went down: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} points, finished {{historyLastBottomFinalOrdinalA}}), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} points, finished {{historyLastBottomFinalOrdinalB}}), and {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} points, finished {{historyLastBottomFinalOrdinalC}}).",
+    "exception": "The line is not a verdict: across those {{historySeasonCount}} seasons, {{historySurvived}} of the {{historyClubsAtOrBelow}} clubs at or below it stayed up. In {{historyExceptionSeason}} alone ({{historyExceptionSeasonCount}} clubs), {{historyExceptionClubA}} had {{historyExceptionPointsA}} points after {{historyStage}} matches and finished {{historyExceptionFinalOrdinalA}}, while {{historyExceptionClubB}} had {{historyExceptionPointsB}} points and finished {{historyExceptionFinalOrdinalB}}.",
+    "exceptionOne": "The line is not a verdict: across those {{historySeasonCount}} seasons, {{historySurvived}} of the {{historyClubsAtOrBelow}} clubs at or below it stayed up. In {{historyExceptionSeason}} alone ({{historyExceptionSeasonCount}} club), {{historyExceptionClubA}} had {{historyExceptionPointsA}} points after {{historyStage}} matches and finished {{historyExceptionFinalOrdinalA}}."
   }
 }

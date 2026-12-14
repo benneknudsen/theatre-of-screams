@@ -75,6 +75,42 @@ test("keeps currency, percentages, decimals and signed numbers whole", () => {
   assert.deepEqual(numericTexts("then a 3–1 at home to the leaders."), ["3–1"]);
 });
 
+test("season names stay whole plain text while the fact numbers around them highlight", () => {
+  const fact =
+    "2026/27 so far: 11 points after 15 matches — the last 7 completed seasons, 2019/20 to 2025/26.";
+  assert.deepEqual(numericTexts(fact), ["11", "15", "7"]);
+  const prose = splitFactNumbers(fact)
+    .filter((token) => !token.numeric)
+    .map((token) => token.text)
+    .join("");
+  for (const season of ["2026/27", "2019/20", "2025/26"]) {
+    assert.ok(prose.includes(season), `${season} not whole prose in: ${prose}`);
+  }
+  assert.equal(
+    splitFactNumbers(fact).map((token) => token.text).join(""),
+    fact,
+    `tokenising changed: ${fact}`,
+  );
+  // A Danish ordinal beside a season: the ordinal still highlights.
+  assert.deepEqual(numericTexts("sluttede på 3. pladsen i 2022/23."), ["3"]);
+  // Scope: a plain fraction is not a season name and keeps its numbers.
+  assert.deepEqual(numericTexts("1/2 a chance, in 2025/26 alone."), ["1", "2"]);
+});
+
+test("English ordinals highlight whole, exactly like Danish ones (F6)", () => {
+  // AC5: the points, the sample and the finishing ordinal all highlight.
+  assert.deepEqual(
+    numericTexts("had 25 points after 15 matches and finished 3rd."),
+    ["25", "15", "3rd"],
+  );
+  assert.deepEqual(
+    numericTexts("finished 19th after 15 matches, ahead of 13th and 16th."),
+    ["19th", "15", "13th", "16th"],
+  );
+  // The Danish form keeps highlighting beside the English one.
+  assert.deepEqual(numericTexts("sluttede på 3. pladsen i 2022/23."), ["3"]);
+});
+
 test("word boundaries leave identifiers alone and never split a scoreline", () => {
   const cases: [string, string[]][] = [
     ["then a 3–1 at home to the leaders.", ["3–1"]],

@@ -12,6 +12,11 @@ import {
   type AbyssScenario,
 } from "./principal-losses.ts";
 import { chances, type ChancesData } from "./chances.ts";
+import {
+  history as committedHistory,
+  historyFacts,
+  type HistoryData,
+} from "./history.ts";
 import { ordinal, type FormEntry, type Status } from "./status.ts";
 import { formatProbabilityValue } from "./probability-format.ts";
 import {
@@ -183,6 +188,7 @@ export function copyFacts(
   simulation: Simulation,
   locale: "da-DK" | "en-GB" = "en-GB",
   chancesData: ChancesData | null = chances,
+  historyData: HistoryData | null = committedHistory,
 ): Record<string, string> {
   const current = status.form.current;
   const previous = status.form.previous;
@@ -360,5 +366,10 @@ export function copyFacts(
     mitigationTotal: `£${SCENARIO_TOTALS.mitigation}M`,
     modelledExposureTotal: relegationTotal,
     fy2025Revenue: "£666.5M",
+
+    // Company-you-keep history (#37), derived by `historyFacts` from
+    // history.json alone: the stage, the window, United's line today and
+    // the clubs that shared it in the completed seasons.
+    ...(historyData ? historyFacts(historyData) : {}),
   };
 }

@@ -117,6 +117,8 @@
     "lead": "{{played}} matches have turned an era of restoration into a survival document.",
     "simulations": "Poisson // Sims: 10,000",
     "probability": "Relegation probability",
+    "roundDecomposition": "Matchday {{roundGameweek}}: own result {{roundOwn}} · bottom six {{roundBottom}} · rest of the league {{roundRest}} = {{roundDelta}}",
+    "roundDecompositionNoBottom": "Matchday {{roundGameweek}}: own result {{roundOwn}} · rest of the league {{roundRest}} = {{roundDelta}}",
     "position": "League position",
     "positionValue": "{{ordinalPosition}}",
     "points": "Projected season total",

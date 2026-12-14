@@ -117,6 +117,8 @@
     "lead": "{{played}} kampe har forvandlet en genopbygning til et dokument om overlevelse.",
     "simulations": "Opta // Simuleringer: 10.000",
     "probability": "Risiko for nedrykning",
+    "roundDecomposition": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · bund seks {{roundBottom}} · resten af ligaen {{roundRest}} = {{roundDelta}}",
+    "roundDecompositionNoBottom": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · resten af ligaen {{roundRest}} = {{roundDelta}}",
     "position": "Mest sandsynlige slutplacering",
     "positionValue": "{{position}}. plads",
     "points": "Projekteret sætotal",

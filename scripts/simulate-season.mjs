@@ -414,20 +414,26 @@ function normalise(payload) {
   return { fixtures, teams: [...teams.values()] };
 }
 
-/** League table and per-team ratios from the matches played up to a gameweek. */
-function buildState(fixtures, teams, throughGameweek, prior) {
-  const played = fixtures.filter((f) => f.played && f.gameweek <= throughGameweek);
-  // Every fixture still to be played is simulated — including the rest of the
-  // current round. On a Saturday evening United's match is done while five
-  // others in the same gameweek are not, and dropping those would leave the
-  // table short of six results and the relegation odds wrong.
-  // Two groups belong here: rounds after the cut-off (unknown at the time,
+/**
+ * League table and per-team ratios from the matches played up to a gameweek.
+ * `playedFilter` is an optional third filter on counted-as-played fixtures,
+ * for the counterfactual round runs: a played fixture it rejects is
+ * simulated as remaining instead of counting.
+ */
+function buildState(fixtures, teams, throughGameweek, prior, playedFilter) {
+  const countsAsPlayed = (fixture) =>
+    fixture.played &&
+    fixture.gameweek <= throughGameweek &&
+    (!playedFilter || playedFilter(fixture));
+  const played = fixtures.filter(countsAsPlayed);
+  // Every fixture still to be played is simulated. Two groups belong here:
+  // rounds after the cut-off (unknown at the time,
   // whether or not they have since been played) and fixtures still to come
   // inside the cut-off round. On a Saturday evening United's match is done
   // while five others in the same gameweek are not; dropping either group
   // would leave the table short of results.
   const remaining = fixtures
-    .filter((fixture) => !fixture.played || fixture.gameweek > throughGameweek)
+    .filter((fixture) => !countsAsPlayed(fixture))
     .sort((a, b) => a.gameweek - b.gameweek);
 
   const table = new Map(
@@ -891,6 +897,42 @@ function summarise(result, unitedId) {
 }
 
 /**
+ * The round decomposition in one-decimal percentage points, in the fixed
+ * attribution order own → bottom → rest. `own` and `bottom` are rounded to
+ * one decimal and `rest` absorbs the residue, so the components always sum
+ * exactly to the displayed delta. `bottom` is null when no other
+ * bottom-club fixture was played that round. Mirrors
+ * `decomposeRoundProbabilities` in src/lib/round-decomposition.ts (this
+ * script cannot import TypeScript).
+ */
+function decomposeRound(input) {
+  if (input.previousGameweek < 1 || !input.unitedFixturePlayed) return null;
+
+  const tenths = (value) => Math.round(value * 10);
+  const fromTenths = (value) => (value === 0 ? 0 : value / 10);
+  const previousTenths = tenths(input.previousProbability);
+  const currentTenths = tenths(input.currentProbability);
+  const ownTenths = tenths(input.ownProbability) - previousTenths;
+  const deltaTenths = currentTenths - previousTenths;
+
+  const bottomTenths = input.bottomFixturesPlayed
+    ? tenths(input.ownAndBottomProbability) - tenths(input.ownProbability)
+    : null;
+  const restTenths = deltaTenths - ownTenths - (bottomTenths ?? 0);
+
+  return {
+    previousGameweek: input.previousGameweek,
+    currentGameweek: input.currentGameweek,
+    previousProbability: fromTenths(previousTenths),
+    currentProbability: fromTenths(currentTenths),
+    own: fromTenths(ownTenths),
+    bottom: bottomTenths === null ? null : fromTenths(bottomTenths),
+    rest: fromTenths(restTenths),
+    bottomClubs: input.bottomClubs,
+  };
+}
+
+/**
  * Out-of-sample check: for each gameweek from 6 onwards, fit the ratings on
  * everything before it and score the outcome of the matches in it. Log-loss
  * punishes confident wrong forecasts, so it picks the decay on evidence
@@ -1023,6 +1065,78 @@ async function main() {
     snapshots.current.relegationProbability -
     snapshots.previous.relegationProbability;
 
+  // What moved the number this round, in a fixed attribution order: United's
+  // own result first, then the other bottom-six clubs' fixtures (positions
+  // 15–20 of the current table, United excluded), then the rest of the
+  // league. The full-round run is the current snapshot above; the two
+  // counterfactual runs reuse the same seed and run count, so the steps are
+  // paired measurements of one move, not three independent ones. No round
+  // block at season opening or when United's fixture that round was not
+  // played — there is nothing honest to attribute.
+  let round = null;
+  if (cutoffs.previous >= 1) {
+    const rankedCurrent = rankedTable(currentState);
+    const bottomRows = rankedCurrent
+      .slice(14, 20)
+      .filter((row) => row.id !== united.id);
+    const bottomIds = new Set(bottomRows.map((row) => row.id));
+    const bottomClubs = bottomRows.map((row) => ({
+      club: currentState.table.get(row.id).name,
+      position: rankedCurrent.findIndex((entry) => entry.id === row.id) + 1,
+      points: currentState.table.get(row.id).points,
+    }));
+    const involvesUnited = (fixture) =>
+      fixture.home.id === united.id || fixture.away.id === united.id;
+    const involvesBottomClub = (fixture) =>
+      bottomIds.has(fixture.home.id) || bottomIds.has(fixture.away.id);
+    const playedThisRound = (fixture) =>
+      fixture.played && fixture.gameweek === cutoffs.current;
+    const unitedFixturePlayed = fixtures.some(
+      (fixture) => playedThisRound(fixture) && involvesUnited(fixture),
+    );
+    const bottomFixturesPlayed = fixtures.some(
+      (fixture) =>
+        playedThisRound(fixture) &&
+        !involvesUnited(fixture) &&
+        involvesBottomClub(fixture),
+    );
+
+    if (unitedFixturePlayed) {
+      const counterfactualProbability = (includeBottom) => {
+        const state = buildState(
+          fixtures,
+          teams,
+          cutoffs.current,
+          prior,
+          (fixture) =>
+            fixture.gameweek <= cutoffs.previous ||
+            (fixture.gameweek === cutoffs.current &&
+              (involvesUnited(fixture) ||
+                (includeBottom && involvesBottomClub(fixture)))),
+        );
+        return summarise(simulate(state, united.id, RUNS, SEED), united.id)
+          .relegationProbability;
+      };
+      const ownProbability = counterfactualProbability(false);
+      // With no other bottom fixture played the bottom step's state is the
+      // own step's state, so the paired run would only repeat it.
+      const ownAndBottomProbability = bottomFixturesPlayed
+        ? counterfactualProbability(true)
+        : ownProbability;
+      round = decomposeRound({
+        previousGameweek: cutoffs.previous,
+        currentGameweek: cutoffs.current,
+        previousProbability: snapshots.previous.relegationProbability,
+        ownProbability,
+        ownAndBottomProbability,
+        currentProbability: snapshots.current.relegationProbability,
+        bottomClubs,
+        unitedFixturePlayed,
+        bottomFixturesPlayed,
+      });
+    }
+  }
+
   // Live facts the page renders: everything here is read from the feed, so a
   // finished match changes the header, the scoreline and the position without
   // anyone touching a component.
@@ -1119,6 +1233,7 @@ async function main() {
     },
     snapshots,
     delta: Number(delta.toFixed(1)),
+    ...(round ? { round } : {}),
   };
 
   mkdirSync(dirname(OUTPUT), { recursive: true });
@@ -1161,6 +1276,11 @@ async function main() {
     );
   }
   console.log(`  delta ${delta.toFixed(1)} points of probability`);
+  if (round) {
+    console.log(
+      `  round own=${round.own} bottom=${round.bottom} rest=${round.rest} pp`,
+    );
+  }
   console.log(`  squad ${squadSize} players`);
 
   if (args.has("table")) {

@@ -365,6 +365,11 @@ export function HeroBarometer() {
                   status.previousGameweek,
                 )}
               </p>
+              {isPresentDay && simulation.round ? (
+                <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+                  {fillTemplate(simulation.round.bottom === null ? copy.hero.roundDecompositionNoBottom : copy.hero.roundDecomposition, COPY_FACTS)}
+                </p>
+              ) : null}
             </div>
           ) : (
             <p className="mt-2 border-t border-hairline pt-4 text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">

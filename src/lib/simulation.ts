@@ -25,6 +25,30 @@ export interface SimulationModelReference {
   relegationProbability: number;
 }
 
+export interface SimulationRoundClub {
+  club: string;
+  position: number;
+  points: number;
+}
+
+/**
+ * The decomposition of the latest round's move, in percentage points, in
+ * the fixed attribution order own → bottom six → rest. `bottom` is null
+ * when no other bottom-club fixture was played that round. Absent entirely
+ * when there is no previous played round or United's fixture that round
+ * was not played.
+ */
+export interface SimulationRound {
+  previousGameweek: number;
+  currentGameweek: number;
+  previousProbability: number;
+  currentProbability: number;
+  own: number;
+  bottom: number | null;
+  rest: number;
+  bottomClubs: SimulationRoundClub[];
+}
+
 export interface Simulation {
   model: {
     name: string;
@@ -62,6 +86,8 @@ export interface Simulation {
     current: SimulationSnapshot;
   };
   delta: number;
+  /** Present once a previous played round exists to decompose against. */
+  round?: SimulationRound;
 }
 
 export const simulation = raw as Simulation;

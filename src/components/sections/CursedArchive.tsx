@@ -91,9 +91,9 @@ export function CursedArchive() {
             Accountability Gets Personal
           </h2>
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
-            The players whose 2026/27 output has defined the collapse. Every
-            figure — appearances, minutes, goals, assists and cards —
-            comes from the official Premier League player statistics feed.
+            The latest match, player by player. Every figure on this card —
+            goals, assists, cards and minutes — comes from the events of
+            that match in the official Premier League feed.
           </p>
         </header>
 

@@ -82,5 +82,10 @@
     "contingent": "{{contingentLiabilities}}",
     "contingentLabel": "Betingede transferforpligtelser",
     "sourceNote": "Kilder: Manchester United plc Form 20-F, FY2025 (indsendt 18. september 2025); Premier League-kampe og -stillinger via API."
+  },
+  "flopIndex": {
+    "heading": "Spillerunde {{matchGameweek}} · {{matchHomeTeam}} {{matchHomeScore}}–{{matchAwayScore}} {{matchAwayTeam}}",
+    "footnote": "Bygget på kampens hændelser — spilletid uden målbidrag tælles kun for offensive roller (angribere, kanter og offensive midtbanespillere), mens kort, selvmål og straffespark gælder alle spillere; minutterne følger udskiftningerne. Uafklarede hændelser: {{matchUnmatchedEvents}}. Feedet publicerer ingen vurderinger pr. kamp, så intet tal her er en kampvurdering.",
+    "empty": "Denne kamp gav ingen flop-score — ingen spiller har positiv blame."
   }
 }

@@ -58,7 +58,7 @@ The default values reproduce the brief exactly. The comparison exists to satisfy
 | Merit & prizes | −£56M | −£48M |
 | Matchday & hospitality | −£50M | −£46M |
 | Commercial fallout | −£52M | −£44M |
-| **Total** | **−£350M** | **−£250M** |
+| **Total** | **−£350M** | **−£306M** |
 
 ## 04 — Drop Zone
 

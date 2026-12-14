@@ -3,14 +3,21 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
-import { copyFacts, fillTemplate } from "./copy-facts.ts";
-import { principalLossesFor } from "./principal-losses.ts";
+import { copyFacts, fillTemplate, scenarioFacts } from "./copy-facts.ts";
+import {
+  MITIGATION_RELIEF,
+  PRINCIPAL_LOSS_VALUES,
+  SCENARIO_TOTALS,
+  principalLossesFor,
+  scenarioTotal,
+} from "./principal-losses.ts";
 import {
   decomposeRoundProbabilities,
   formatPercentagePoints,
   roundSumsToDelta,
 } from "./round-decomposition.ts";
 import {
+  grossExposure,
   probabilityTrend,
   probabilityTrendNote,
 } from "./season-facts.ts";
@@ -445,6 +452,108 @@ const md14Simulation = () => simulationFixture(13, 14, 46.4, 37.8, -8.6);
 const md16Simulation = () => simulationFixture(15, 16, 37.7, 29.6, -8.1);
 
 const facts = copyFacts(md15Status(), md15Simulation());
+
+test("scenario totals equal the sum of the five lines for both scenarios (#23)", () => {
+  const categories = principalLossesFor(facts);
+
+  // The values table is bound to exactly the five displayed categories:
+  // a sixth line, or a renamed id, must fail here rather than slip into
+  // the totals unnoticed.
+  const expectedIds = ["kit", "broadcast", "merit", "matchday", "commercial"];
+  assert.deepEqual(
+    PRINCIPAL_LOSS_VALUES.map((value) => value.id),
+    expectedIds,
+  );
+  assert.equal(PRINCIPAL_LOSS_VALUES.length, 5);
+  assert.deepEqual(
+    categories.map((category) => category.id),
+    expectedIds,
+  );
+
+  // Pinned from the audited lines (42+150+56+50+52 and 36+132+48+46+44):
+  // moving any one line by 1 in principal-losses.ts must fail here.
+  assert.equal(scenarioTotal(categories, "relegation"), 350);
+  assert.equal(scenarioTotal(categories, "mitigation"), 306);
+  for (const scenario of ["relegation", "mitigation"] as const) {
+    const sum = categories.reduce(
+      (total, category) => total + category.values[scenario],
+      0,
+    );
+    assert.equal(scenarioTotal(categories, scenario), sum, scenario);
+    assert.equal(SCENARIO_TOTALS[scenario], sum, scenario);
+  }
+  assert.equal(SCENARIO_TOTALS.relegation, 350);
+  assert.equal(SCENARIO_TOTALS.mitigation, 306);
+  // The gross exposure the copy templates quote is the relegation sum.
+  assert.equal(grossExposure(), "£350M");
+  assert.equal(facts.relegationTotal, "£350M");
+  assert.equal(facts.mitigationTotal, "£306M");
+  assert.equal(
+    fillTemplate("{{relegationTotal}} / {{mitigationTotal}}", facts),
+    "£350M / £306M",
+  );
+});
+
+test("the exposure footnote sums to the five lines shown for the selected scenario (#23)", () => {
+  const en = copyFile("copy.en.json") as {
+    finance: { exposureNote: string };
+  };
+  const categories = principalLossesFor(facts);
+
+  // Pinned: relegation £350M, mitigation £306M (36+132+48+46+44).
+  const pinnedNote = (scenario: "relegation" | "mitigation") =>
+    fillTemplate(
+      en.finance.exposureNote,
+      scenarioFacts(facts, scenario),
+    );
+  assert.ok(
+    pinnedNote("relegation").includes("sum to £350M"),
+    pinnedNote("relegation"),
+  );
+  assert.ok(
+    pinnedNote("mitigation").includes("sum to £306M"),
+    pinnedNote("mitigation"),
+  );
+
+  for (const scenario of ["relegation", "mitigation"] as const) {
+    const shownSum = categories.reduce(
+      (total, category) => total + category.values[scenario],
+      0,
+    );
+    const note = pinnedNote(scenario);
+    const match = note.match(/sum to £(\d+)M/);
+    assert.ok(match, `${scenario}: footnote names its sum: ${note}`);
+    assert.equal(Number(match[1]), shownSum, scenario);
+    assert.equal(match[1], String(SCENARIO_TOTALS[scenario]), scenario);
+  }
+
+  // The component itself must fill the footnote with the displayed
+  // scenario's facts, never the static COPY_FACTS (#23 round 2).
+  const abyss = readFileSync(
+    ROOT.pathname + "src/components/sections/FinancialAbyss.tsx",
+    "utf8",
+  );
+  assert.ok(
+    abyss.includes(
+      "fillTemplate(copy.finance.exposureNote, scenarioFacts(viewedFacts, effectiveScenario))",
+    ),
+    "FinancialAbyss must fill exposureNote with the displayed scenario",
+  );
+  assert.ok(
+    !abyss.includes(
+      "fillTemplate(copy.finance.exposureNote, COPY_FACTS)",
+    ),
+    "FinancialAbyss must not fill exposureNote with static COPY_FACTS",
+  );
+});
+
+test("mitigation relief is relegation minus mitigation (#23)", () => {
+  assert.equal(
+    SCENARIO_TOTALS.relegation - SCENARIO_TOTALS.mitigation,
+    44,
+  );
+  assert.equal(MITIGATION_RELIEF, 44);
+});
 
 const ALL_FIXTURE_FACTS = [
   facts,

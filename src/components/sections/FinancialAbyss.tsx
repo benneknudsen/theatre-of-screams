@@ -14,7 +14,7 @@ import {
 } from "@/components/abyss/LossWaterfall";
 import { principalLossesFor } from "@/lib/principal-losses";
 import { reliefFor } from "@/lib/season-facts";
-import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import { copyFacts, fillTemplate, scenarioFacts } from "@/lib/copy-facts";
 import { simulation } from "@/lib/simulation";
 import { status } from "@/lib/status";
 
@@ -242,7 +242,7 @@ export function FinancialAbyss() {
           </div>
 
           <p className="mt-6 text-xs leading-relaxed text-[var(--audit-tertiary)]">
-            {fillTemplate(copy.finance.exposureNote, COPY_FACTS)}
+            {fillTemplate(copy.finance.exposureNote, scenarioFacts(viewedFacts, effectiveScenario))}
           </p>
           <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {copy.finance.sourceNote}

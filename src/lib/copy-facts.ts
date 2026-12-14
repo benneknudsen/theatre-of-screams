@@ -5,11 +5,14 @@ import {
 import {
   exposureFor,
   fixtureCountLabel,
-  grossExposure,
   previousNextMatch,
   reliefFor,
   reliefLabelFor,
 } from "./season-facts.ts";
+import {
+  SCENARIO_TOTALS,
+  type AbyssScenario,
+} from "./principal-losses.ts";
 import { ordinal, type FormEntry, type Status } from "./status.ts";
 import { formatProbabilityValue } from "./probability-format.ts";
 import {
@@ -184,27 +187,27 @@ function droughtDaysOf(entry: FormEntry, reference: string): number {
   return elapsed > 0 ? Math.floor(elapsed / MS_PER_DAY) : 0;
 }
 
+export { fillTemplate } from "./fill-template.ts";
+
 /**
- * Replace every `{{key}}` in a template with its fact value. Throws on an
- * unknown key, and on a placeholder that is left unfilled (malformed or
- * empty), so a template can never reach the page half-resolved.
+ * The facts for one displayed Abyss scenario (#23): `modelledExposureTotal`
+ * is the selected scenario's own total — the sum of the five lines shown
+ * for that scenario — never the static relegation/gross total. Any copy
+ * quoting the modelled total must be filled with this, not the
+ * scenario-free facts, so the footnote cannot contradict the cards above
+ * it when mitigation is selected.
  */
-export function fillTemplate(
-  template: string,
+export function scenarioFacts(
   facts: Record<string, string>,
-): string {
-  const result = template.replace(/\{\{(\w+)\}\}/g, (_match, key: string) => {
-    if (!(key in facts) || facts[key] === undefined) {
-      throw new Error(`Unknown template placeholder: {{${key}}}`);
-    }
-    return facts[key];
-  });
-
-  if (result.includes("{{") || result.includes("}}")) {
-    throw new Error(`Unfilled template placeholder in: ${template}`);
-  }
-
-  return result;
+  scenario: AbyssScenario,
+): Record<string, string> {
+  return {
+    ...facts,
+    modelledExposureTotal:
+      scenario === "mitigation"
+        ? facts.mitigationTotal
+        : facts.relegationTotal,
+  };
 }
 
 export function copyFacts(
@@ -287,6 +290,8 @@ export function copyFacts(
       : previousLatest.outcome === "D"
         ? "draw"
         : "defeat";
+
+  const relegationTotal = `£${SCENARIO_TOTALS.relegation}M`;
 
   return {
     gameweek: String(status.gameweek),
@@ -481,7 +486,13 @@ export function copyFacts(
     contingentDecimal: "£135.8M",
     facilityDrawn: "£265M",
     facilityTotal: "£350M",
-    modelledExposureTotal: grossExposure(),
+    // Scenario totals derived from the five modelled lines (#23), so a
+    // template naming them can never drift from the waterfall headline.
+    // `scenarioFacts` picks the displayed scenario's total for any copy
+    // that quotes it; the static value here is the relegation default.
+    relegationTotal,
+    mitigationTotal: `£${SCENARIO_TOTALS.mitigation}M`,
+    modelledExposureTotal: relegationTotal,
     fy2025Revenue: "£666.5M",
   };
 }

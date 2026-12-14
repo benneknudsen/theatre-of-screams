@@ -111,7 +111,7 @@ Copy is inserted using `textContent`, never interpreted as HTML. Failed loads le
 
 The source-backed **Relegation scenario** totals −£350M. Selecting **Mitigation scenario** updates the total, five metric cards, five bar values and five proportional tracks from one state object.
 
-The mitigation values (−£250M total) are an **illustrative interactive comparison**, not supplied reporting, club guidance or audited data. This is disclosed beside the control, in the component matrix and in this README. The £1.1B debt and £417M transfer installments do not change because no alternative debt scenario was supplied.
+The mitigation values (−£306M total, the sum of the five mitigation lines) are an **illustrative interactive comparison**, not supplied reporting, club guidance or audited data. This is disclosed beside the control, in the component matrix and in this README. The £1.1B debt and £417M transfer installments do not change because no alternative debt scenario was supplied.
 
 ### Victory drought clock
 

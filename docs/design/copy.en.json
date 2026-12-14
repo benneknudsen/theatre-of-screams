@@ -1,87 +1,26 @@
 {
-  "meta": {
-    "title": "Manchester United Crisis Archive — 2026/27",
-    "description": "An editorial crisis dossier mapping Manchester United's 2026/27 relegation battle, simulated survival odds, downside exposure and historical records."
-  },
-  "header": {
-    "monogram": "MUN",
-    "archive": "The Theatre of Screams // 2026–27 Archive",
-    "status": "Matchday {{previousGameweek}} · {{previousPoints}} points · {{previousOrdinalPosition}} place",
-    "themeLight": "Switch to Defcon 1 theme",
-    "themeDark": "Switch to Matchday Programme theme",
-    "language": "Switch to Danish",
-    "menu": "Open section index",
-    "close": "Close section index"
-  },
   "snapshot": {
-    "label": "Matchday snapshot / time machine",
     "previous": "Matchday {{previousGameweek}} (baseline)",
-    "current": "Matchday {{gameweek}} (present day)",
-    "preShort": "MD {{previousGameweek}}",
-    "postShort": "MD {{gameweek}}",
-    "preAria": "Show the matchday {{previousGameweek}} baseline, before the latest match",
-    "postAria": "Show the present-day standings after the latest match"
+    "current": "Matchday {{gameweek}} (present day)"
   },
   "snapshots": {
     "previous": {
       "announcement": "Matchday {{previousGameweek}} pre-match crisis baseline displayed.",
       "headerStatus": "Matchday {{previousGameweek}} · {{previousPoints}} points · {{previousOrdinalPosition}} place",
-      "heroLead": "The {{previousLastScore}} {{previousLastResultPhrase}} leaves United {{previousOrdinalPosition}} on {{previousPoints}} points.",
-      "positionLabel": "League position",
-      "positionValue": "{{previousOrdinalPosition}}",
-      "pointsLabel": "Projected season total",
-      "pointsValue": "{{previousProjectedPoints}} pts",
-      "gaugeLabel": "Circular gauge showing the simulated probability of relegation",
-      "clockTitle": "Clock of Despair",
-      "clockBody": "Time since the last league victory",
-      "clockAria": "Elapsed time since the last league victory",
-      "clockDate": "{{previousLastWinDate}} · {{previousLastWinLine}}",
-      "mountainBody": "{{previousMountainBody}}",
-      "paceProjection": "Current trajectory: {{previousProjectedPoints}} pts",
-      "lastResult": "{{previousLastResultLine}}",
       "lastVenue": "{{previousLastVenue}}",
       "lastTag": "{{previousLastTag}}",
       "nextResult": "{{previousNextResultLine}}",
       "nextVenue": "{{previousNextVenue}}",
-      "nextTag": "{{previousNextTag}}",
-      "financeNote": "Modelled exposure {{previousExposure}} · result relief {{previousRelief}}; category breakdown pending.",
-      "financePendingTitle": "",
-      "financePendingBody": "",
-      "tableIntro": "Matchday {{previousGameweek}} standings · the bottom six",
-      "unitedRecord": "{{previousRecord}}",
-      "positionTrend": "",
-      "financeTrend": "{{previousReliefLabel}}"
+      "nextTag": "{{previousNextTag}}"
     },
     "current": {
       "announcement": "Present-day scenario displayed. Manchester United are {{ordinalPosition}} with {{points}} points after the {{lastScore}} {{lastResultPhrase}}.",
       "headerStatus": "Present Day · {{points}} points · {{ordinalPosition}} place",
-      "heroLead": "The {{lastScore}} {{lastResultPhrase}} leaves United {{ordinalPosition}} on {{points}} points — {{safetyPhrase}}.",
-      "positionLabel": "Current league position",
-      "positionValue": "{{ordinalPosition}}",
-      "pointsLabel": "Current points",
-      "pointsValue": "{{points}} pts",
-      "gaugeLabel": "Circular gauge showing the simulated probability of relegation",
-      "clockTitle": "{{droughtTag}}",
-      "clockBody": "Status · {{droughtTag}}",
-      "clockAria": "Clock status: {{droughtTag}}.",
-      "clockDate": "Last match: {{lastMatchDate}} · {{lastResultLine}}",
-      "mountainBody": "{{currentMountainBody}}",
-      "paceProjection": "Current return: {{points}} pts from {{played}} matches",
-      "lastResult": "{{lastResultLine}}",
       "lastVenue": "{{lastVenue}}",
       "lastTag": "{{lastTag}}",
       "nextResult": "{{nextResultLine}}",
       "nextVenue": "{{nextVenue}}",
-      "nextTag": "{{nextTag}}",
-      "financeNote": "Modelled exposure {{exposure}} · result relief {{relief}}; category breakdown pending.",
-      "financePendingTitle": "Category breakdown pending",
-      "financePendingBody": "The modelled total is {{exposure}} and the result relief is {{relief}}, but no revised category split is supplied. The baseline comparison returns when you switch back to the previous matchday.",
-      "tableIntro": "Matchday {{gameweek}} standings · the bottom six",
-      "unitedRecord": "{{record}}",
-      "positionTrend": "",
-      "oddsTrend": "{{oddsTrend}}",
-      "paceTrend": "{{paceTrend}}",
-      "financeTrend": "{{reliefLabel}}"
+      "nextTag": "{{nextTag}}"
     }
   },
   "ribbonPost": [
@@ -101,66 +40,15 @@
     "Bottom club: {{previousBottomPhrase}}",
     "{{previousReliefLabel}}"
   ],
-  "nav": {
-    "label": "Archive sections",
-    "progress": "Scroll progress",
-    "barometer": "The Barometer",
-    "radar": "Crisis Radar",
-    "finance": "The Financial Abyss",
-    "table": "The Drop Zone",
-    "squad": "Squad Flop Index",
-    "cursed": "Cursed Archive"
-  },
   "hero": {
     "eyebrow": "01 // The Screams model forecast",
     "title": "The Unthinkable Collapse",
-    "lead": "{{played}} matches have turned an era of restoration into a survival document.",
     "simulations": "Poisson // Sims: 10,000",
     "probability": "Relegation probability",
     "roundDecomposition": "Matchday {{roundGameweek}}: own result {{roundOwn}} · bottom six {{roundBottom}} · rest of the league {{roundRest}} = {{roundDelta}}",
     "roundDecompositionNoBottom": "Matchday {{roundGameweek}}: own result {{roundOwn}} · rest of the league {{roundRest}} = {{roundDelta}}",
-    "position": "League position",
-    "positionValue": "{{ordinalPosition}}",
     "points": "Projected season total",
-    "pointsValue": "{{projectedPoints}} pts",
-    "odds": "Pre-season odds",
-    "oddsValue": "2.8%",
-    "scroll": "Scroll to read the evidence",
-    "gaugeLabel": "Circular gauge showing the simulated probability of relegation"
-  },
-  "crisis": {
-    "eyebrow": "02 // Crisis radar",
-    "title": "A Season In Freefall",
-    "intro": "Four readings from the wreckage: time, trajectory, precedent and what comes next.",
-    "clockTitle": "Clock of Despair",
-    "clockBody": "Time since the last league victory",
-    "clockDate": "{{previousLastWinDate}} · {{previousLastWinLine}}",
-    "days": "Days",
-    "hours": "Hours",
-    "minutes": "Minutes",
-    "seconds": "Seconds",
-    "mountainTitle": "The 40-Point Mountain",
-    "mountainBody": "{{previousMountainBody}}",
-    "currentPace": "Current pace",
-    "requiredPace": "Required pace",
-    "currentValue": "{{previousCurrentPpg}} PPG",
-    "requiredValue": "{{previousRequiredPpg}} PPG",
-    "projection": "Current trajectory: {{previousProjectedPoints}} pts",
-    "target": "Survival target: {{survivalTarget}} pts",
-    "paceLabel": "Points per game",
-    "recordTitle": "Pochettino's Historic Record",
-    "recordValue": "{{firstThreeConceded}}",
-    "recordBody": "goals conceded in his first three league matches.",
-    "fixtureTitle": "Fixture Polarity",
-    "last": "Last",
-    "next": "Next",
-    "lastResult": "{{previousLastResultLine}}",
-    "lastVenue": "{{previousLastVenue}}",
-    "nextResult": "{{previousNextResultLine}}",
-    "nextVenue": "{{previousNextVenue}}",
-    "lastTag": "{{previousLastTag}}",
-    "nextTag": "{{previousNextKickoff}}",
-    "recordNote": "Goals conceded in Pochettino's first three league matches — {{firstThreeConceded}} in total."
+    "scroll": "Scroll to read the evidence"
   },
   "finance": {
     "eyebrow": "03 // Forensic financial audit",
@@ -181,7 +69,6 @@
     "matchdayBody": "Ticketing deflation and reduced hospitality income.",
     "commercial": "Commercial & sponsorship fallout",
     "commercialBody": "Repricing across partners, inventory and regional activations.",
-    "impact": "Modelled impact",
     "debtTitle": "The balance sheet does not blink",
     "debt": "{{grossBorrowings}}",
     "debtLabel": "Gross borrowings · FY2025 accounts",
@@ -195,50 +82,5 @@
     "contingent": "{{contingentLiabilities}}",
     "contingentLabel": "Contingent transfer liabilities",
     "sourceNote": "Sources: Manchester United plc Form 20-F, FY2025 (filed 18 September 2025); Premier League fixtures and standings API."
-  },
-  "table": {
-    "eyebrow": "04 // The drop zone",
-    "title": "Six Places. No Hiding.",
-    "intro": "Matchday {{previousGameweek}} standings · the bottom six",
-    "position": "Pos",
-    "club": "Club",
-    "played": "GP",
-    "difference": "GD",
-    "points": "Pts",
-    "relegationLine": "Relegation line",
-    "destination": "Destination: EFL Championship",
-    "unitedRecord": "{{previousRecord}}",
-    "standingLabel": "Manchester United highlighted in {{previousOrdinalPosition}} place with {{previousPoints}} points"
-  },
-  "squad": {
-    "eyebrow": "05 // Squad flop index",
-    "title": "Accountability Gets Personal",
-    "intro": "Six players whose 2026/27 output has defined the collapse. Every figure comes from the official Premier League player statistics feed.",
-    "player": "Player",
-    "position": "Position",
-    "minutes": "Minutes",
-    "duels": "Duels won",
-    "errors": "Defensive errors",
-    "pendingTitle": "Player-level evidence pending",
-    "pendingBody": "The editorial source packet contains no verified player ratings. This index stays empty rather than assigning invented judgments to real players.",
-    "pendingAction": "Supply a verified ratings extract to populate the index"
-  },
-  "footer": {
-    "quote": "Football. Bloody hell.",
-    "quoteBy": "Sir Alex Ferguson · 26 May 1999",
-    "signoff": "An archive of a season balanced between disbelief and arithmetic.",
-    "sources": "Editorial source names supplied with the brief: Premier League PulseLive / Opta Analyst / The Times.",
-    "disclaimer": "This is a designed editorial scenario. Figures are reproduced from the supplied brief and are not independently verified live data.",
-    "back": "Back to the barometer"
-  },
-  "status": {
-    "themeChanged": "Theme changed",
-    "languageChanged": "Language changed to English",
-    "languageError": "Language files require the local preview server described in README.md"
-  },
-  "cursed": {
-    "eyebrow": "06 // The Cursed Archive",
-    "title": "Anatomy of Absurdity",
-    "intro": "Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
   }
 }

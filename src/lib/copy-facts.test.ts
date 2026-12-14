@@ -597,22 +597,8 @@ test("copyFacts gives the MD15 fixture values", () => {
     ordinalPosition: "19th",
     points: "11",
     played: "15",
-    gap: "2",
-    safetyTeam: "Sunderland",
-    safetyPosition: "17th",
-    lastOpponent: "Crystal Palace",
     lastScore: "2–1",
-    lastOutcome: "defeat",
-    nextOpponent: "Arsenal",
-    remainingFixtures: "23",
-    requiredPpg: "1.26",
     safetyPhrase: "2 points behind 17th-placed Sunderland",
-    exposure: "£350M",
-    previousExposure: "£210M",
-    managerMatches: "5",
-    managerPoints: "3",
-    managerConceded: "13",
-    firstThreeConceded: "10",
   };
 
   for (const [key, value] of Object.entries(expected)) {
@@ -691,19 +677,12 @@ test("copyFacts follows the MD16 win fixture", () => {
 
   assert.equal(md16Facts.played, "16");
   assert.equal(md16Facts.points, "14");
-  assert.equal(md16Facts.lastOpponent, "Arsenal");
   assert.equal(md16Facts.lastScore, "0–2");
-  assert.equal(md16Facts.lastOutcome, "win");
-  assert.equal(md16Facts.nextOpponent, "Liverpool");
-  assert.equal(md16Facts.remainingFixtures, "22");
-  assert.equal(md16Facts.requiredPpg, "1.18");
-  assert.equal(md16Facts.gap, "1");
-  assert.equal(md16Facts.managerMatches, "6");
-  assert.equal(md16Facts.managerPoints, "6");
-  assert.equal(md16Facts.managerConceded, "13");
 });
 
 test("copyFacts provides every required placeholder key on every fixture", () => {
+  // Exactly the keys with a live receiver (#25): a fact listed here must
+  // reach a template production fills with the facts, or be read there.
   const required = [
     "gameweek",
     "previousGameweek",
@@ -711,53 +690,60 @@ test("copyFacts provides every required placeholder key on every fixture", () =>
     "ordinalPosition",
     "points",
     "played",
-    "record",
-    "goalsFor",
-    "goalsAgainst",
-    "gap",
-    "gapLabel",
-    "safetyTeam",
-    "safetyPosition",
     "safetyPhrase",
     "previousSafetyPhrase",
     "positionMove",
-    "lastOpponent",
     "lastScore",
     "lastVenue",
-    "lastOutcome",
     "lastTag",
-    "nextOpponent",
+    "lastResultPhrase",
+    "lastResultLine",
     "nextVenue",
-    "nextKickoff",
     "nextTag",
-    "remainingFixtures",
-    "requiredPpg",
+    "nextResultLine",
     "requiredPaceLine",
-    "currentMountainBody",
-    "previousMountainBody",
-    "currentPpg",
     "probability",
     "previousProbability",
-    "oddsTrend",
-    "paceTrend",
-    "relief",
+    "roundGameweek",
+    "roundOwn",
+    "roundBottom",
+    "roundRest",
+    "roundDelta",
     "reliefLabel",
-    "exposure",
-    "bottomTeam",
-    "bottomPosition",
-    "bottomGap",
-    "winlessRun",
-    "lastWinDate",
-    "lastWinOpponent",
-    "lastWinScore",
-    "concededLastThree",
-    "managerMatches",
-    "managerPoints",
-    "managerConceded",
-    "firstThreePoints",
-    "firstThreeConceded",
-    "droughtDays",
-    "droughtTag",
+    "previousPosition",
+    "previousOrdinalPosition",
+    "previousPoints",
+    "previousLastScore",
+    "previousLastVenue",
+    "previousLastTag",
+    "previousLastResultPhrase",
+    "previousLastResultLine",
+    "previousNextVenue",
+    "previousNextTag",
+    "previousNextResultLine",
+    "previousReliefLabel",
+    "previousBottomPhrase",
+    "previousWinlessRun",
+    "previousLastWinDate",
+    "previousLastWinLine",
+    "previousFirstThreeConceded",
+    "kitPenalty",
+    "broadcastRevenue",
+    "europeRevenue",
+    "grossBorrowings",
+    "grossBorrowingsDecimal",
+    "netDebtAmount",
+    "netDebtDecimal",
+    "transferInstallments",
+    "transferInstallmentsDecimal",
+    "contingentLiabilities",
+    "contingentDecimal",
+    "facilityDrawn",
+    "facilityTotal",
+    "relegationTotal",
+    "mitigationTotal",
+    "modelledExposureTotal",
+    "fy2025Revenue",
   ];
 
   for (const fixtureFactsItem of ALL_FIXTURE_FACTS) {
@@ -777,9 +763,20 @@ test("copyFacts provides every required placeholder key on every fixture", () =>
 });
 
 test("every copy string resolves completely in both languages on every fixture", () => {
+  // `finance.modeNoteActive` is the one template production fills with a
+  // hand-built `{ scenario }` object, not with copyFacts (#25), so it has
+  // no facts receiver to resolve against here.
+  const handFilled = new Set(
+    ["copy.en.json", "copy.da.json"].map(
+      (name) =>
+        (copyFile(name) as { finance: { modeNoteActive: string } }).finance
+          .modeNoteActive,
+    ),
+  );
   for (const resolvedFacts of ALL_FIXTURE_FACTS) {
     for (const name of ["copy.en.json", "copy.da.json"]) {
       for (const template of collectStrings(copyFile(name))) {
+        if (handFilled.has(template)) continue;
         const resolved = fillTemplate(template, resolvedFacts);
         assert.ok(
           !resolved.includes("{{"),
@@ -834,9 +831,6 @@ test("the current snapshot and ribbonPost describe the Palace defeat", () => {
   assert.ok(!("destination" in current), "no destination sentence is resolved");
   assert.ok(current.headerStatus.includes("19th"), current.headerStatus);
   assert.ok(current.headerStatus.includes("11"), current.headerStatus);
-  assert.ok(current.heroLead.includes("19th"), current.heroLead);
-  assert.ok(current.heroLead.includes("11"), current.heroLead);
-  assert.ok(current.lastResult.includes("Crystal Palace"), current.lastResult);
 });
 
 test("the same strings follow the data back to the Coventry win", () => {
@@ -853,11 +847,10 @@ test("the same strings follow the data back to the Coventry win", () => {
 
   assert.ok(joined.includes("Coventry"), joined);
   assert.ok(joined.includes("win over"), joined);
-  assert.equal(winFacts.managerPoints, "3");
-  assert.equal(winFacts.managerMatches, "4");
-  assert.equal(winFacts.lastOutcome, "win");
-  assert.equal(winFacts.safetyTeam, "Ipswich Town");
-  assert.equal(winFacts.gap, "1");
+  assert.equal(
+    winFacts.safetyPhrase,
+    "one point behind 17th-placed Ipswich Town",
+  );
 });
 
 test("a level gap reads as level on points with the safety club (AC21c)", () => {
@@ -877,12 +870,14 @@ test("a level gap reads as level on points with the safety club (AC21c)", () => 
   );
   assert.ok(!levelFacts.safetyPhrase.includes("level behind"));
 
-  const en = copyFile("copy.en.json") as {
-    snapshots: { current: Record<string, string> };
-  };
-  const current = resolveAll(en.snapshots.current, levelFacts);
-  assert.ok(current.heroLead.includes("level on points with"), current.heroLead);
-  assert.ok(!current.heroLead.includes("level behind"), current.heroLead);
+  const en = copyFile("copy.en.json") as { ribbonPost: string[] };
+  const safetyLine = en.ribbonPost.find((line) =>
+    line.includes("{{safetyPhrase}}"),
+  );
+  assert.ok(safetyLine, "ribbonPost carries the safety line");
+  const resolved = fillTemplate(safetyLine, levelFacts);
+  assert.ok(resolved.includes("level on points with"), resolved);
+  assert.ok(!resolved.includes("level behind"), resolved);
 });
 
 test("above the line the safety phrase reads clear, never level (AC21b)", () => {
@@ -1094,8 +1089,9 @@ test("kick-offs render in British local time, BST and GMT alike (AC43)", () => {
     );
 
   // 15:00 local in August is 14:00Z; in winter 15:00 local is 15:00Z.
-  const august = withKickoff(Date.parse("2025-08-16T14:00:00Z")).nextKickoff;
-  const winter = withKickoff(Date.parse("2025-12-13T15:00:00Z")).nextKickoff;
+  // The kick-off reaches the page as the next fixture's tag (#25).
+  const august = withKickoff(Date.parse("2025-08-16T14:00:00Z")).nextTag;
+  const winter = withKickoff(Date.parse("2025-12-13T15:00:00Z")).nextTag;
   assert.ok(august.includes("15:00"), august);
   assert.ok(winter.includes("15:00"), winter);
 });
@@ -1180,32 +1176,16 @@ test("at season end no pace sentence reads 0.00 PPG from 0 fixtures (AC54)", () 
   };
   const endFacts = copyFacts(seasonEnd, md15Simulation());
 
-  assert.equal(endFacts.remainingFixtures, "0");
-  assert.notEqual(endFacts.requiredPpg, "0.00");
   assert.equal(
     endFacts.requiredPaceLine,
     "The season is complete · 38 fixtures played",
   );
-  assert.equal(
-    endFacts.currentMountainBody,
-    "The season is complete · 38 fixtures played.",
-  );
 
   for (const name of ["copy.en.json", "copy.da.json"] as const) {
-    const copy = copyFile(name) as {
-      ribbonPost: string[];
-      snapshots: {
-        current: Record<string, string>;
-        previous: Record<string, string>;
-      };
-      crisis: Record<string, string>;
-    };
-    const resolved = [
-      ...copy.ribbonPost.map((item) => fillTemplate(item, endFacts)),
-      fillTemplate(copy.snapshots.current.mountainBody, endFacts),
-      fillTemplate(copy.snapshots.previous.mountainBody, endFacts),
-      fillTemplate(copy.crisis.mountainBody, endFacts),
-    ].join("\n");
+    const copy = copyFile(name) as { ribbonPost: string[] };
+    const resolved = copy.ribbonPost
+      .map((item) => fillTemplate(item, endFacts))
+      .join("\n");
 
     assert.ok(!resolved.includes("0 fixtures"), `${name}: ${resolved}`);
     assert.ok(!resolved.includes("0.00 PPG"), `${name}: ${resolved}`);
@@ -1217,10 +1197,6 @@ test("at season end no pace sentence reads 0.00 PPG from 0 fixtures (AC54)", () 
   assert.equal(
     facts.requiredPaceLine,
     "Required survival pace: 1.26 PPG from 23 fixtures",
-  );
-  assert.equal(
-    facts.currentMountainBody,
-    "Current output against the pace needed from the remaining 23 fixtures.",
   );
 });
 
@@ -1286,7 +1262,6 @@ test("with no next match the announcement stays grammatical (AC50)", () => {
     md15Simulation(),
   );
 
-  assert.equal(seasonEndFacts.nextOpponent, "");
   assert.equal(
     fillTemplate(en.snapshots.current.announcement, seasonEndFacts),
     "Present-day scenario displayed. Manchester United are 19th with 11 points after the 2–1 defeat at Crystal Palace.",
@@ -1309,14 +1284,6 @@ test("each mode's relief line describes the match it views (AC62)", () => {
 
   assert.equal(previousRibbon.at(-1), "↑ +£140M Exposure Relief");
   assert.equal(currentRibbon.at(-1), "No result relief from the latest match");
-  assert.equal(
-    fillTemplate(en.snapshots.previous.financeTrend, facts),
-    "↑ +£140M Exposure Relief",
-  );
-  assert.equal(
-    fillTemplate(en.snapshots.current.financeTrend, facts),
-    "No result relief from the latest match",
-  );
   assert.equal(facts.previousReliefLabel, "↑ +£140M Exposure Relief");
   assert.equal(facts.reliefLabel, "No result relief from the latest match");
   assert.ok(!en.ribbon.join("\n").includes("{{reliefLabel}}"), "previous ribbon must not use the current relief fact");
@@ -1353,7 +1320,6 @@ test("the previous Next follows the postponed fixture, hidden when underivable (
     },
     md15Simulation(),
   );
-  assert.equal(postponedFacts.previousNextOpponent, "Crystal Palace");
   assert.equal(
     postponedFacts.previousNextResultLine,
     "Crystal Palace v Manchester United",
@@ -1387,7 +1353,6 @@ test("the previous Next follows the postponed fixture, hidden when underivable (
     },
     md15Simulation(),
   );
-  assert.equal(hiddenFacts.previousNextOpponent, "");
   assert.equal(hiddenFacts.previousNextResultLine, "");
   assert.equal(hiddenFacts.previousNextVenue, "");
 });
@@ -1401,12 +1366,10 @@ test("a blank round names one matchday in facts, header, table and archive (AC64
   assert.equal(blankFacts.played, "15");
 
   const en = copyFile("copy.en.json") as {
-    snapshots: { current: Record<string, string> };
+    snapshot: { current: string };
   };
   assert.ok(
-    fillTemplate(en.snapshots.current.tableIntro, blankFacts).startsWith(
-      "Matchday 16 standings",
-    ),
+    fillTemplate(en.snapshot.current, blankFacts).startsWith("Matchday 16"),
   );
 });
 
@@ -1423,17 +1386,11 @@ test("one fixture remaining is singular in every pace sentence (AC71)", () => {
   };
   const oneFacts = copyFacts(oneLeft, md15Simulation());
 
-  assert.equal(oneFacts.remainingFixtures, "1");
   assert.equal(
     oneFacts.requiredPaceLine,
     "Required survival pace: 3.00 PPG from 1 fixture",
   );
-  assert.equal(
-    oneFacts.currentMountainBody,
-    "Current output against the pace needed from the remaining 1 fixture.",
-  );
   assert.ok(!oneFacts.requiredPaceLine.includes("1 fixtures"));
-  assert.ok(!oneFacts.currentMountainBody.includes("1 fixtures"));
 });
 
 test("the baseline ribbon reads the previous first-three conceded (AC75)", () => {
@@ -1460,7 +1417,6 @@ test("the baseline ribbon reads the previous first-three conceded (AC75)", () =>
   const splitFacts = copyFacts(split, md15Simulation());
 
   assert.equal(splitFacts.previousFirstThreeConceded, "4");
-  assert.equal(splitFacts.firstThreeConceded, "8");
 
   for (const name of ["copy.en.json", "copy.da.json"] as const) {
     const copy = copyFile(name) as { ribbon: string[] };
@@ -1516,7 +1472,6 @@ test("the baseline at the first match has no outcome word (AC76)", () => {
     md15Simulation(),
   );
 
-  assert.equal(md1Facts.previousLastOutcome, "none");
   assert.equal(md1Facts.previousLastTag, "No previous matchday yet");
   assert.equal(
     md1Facts.previousLastResultPhrase,
@@ -1552,66 +1507,6 @@ test("the baseline at the first match has no outcome word (AC76)", () => {
   }
 });
 
-test("the baseline drought counts to the following fixture at a blank round (AC77)", () => {
-  // Previous latest match is gameweek 14; the fixture after it is the
-  // postponed gameweek 15 match (still the next match), whose kick-off
-  // freezes the baseline clock. The current last match (gameweek 17)
-  // kicked off two weeks later and must not be the freeze point.
-  const base = md15Status();
-  const lastWinKickoff = 1788103800000;
-  const followingKickoff = lastWinKickoff + 20 * 86_400_000;
-  const blank: Status = {
-    ...base,
-    gameweek: 17,
-    previousGameweek: 16,
-    lastMatch: {
-      gameweek: 17,
-      opponent: "Arsenal",
-      atHome: false,
-      score: "2-0",
-      goalsFor: 2,
-      goalsAgainst: 0,
-      kickoff: followingKickoff + 14 * 86_400_000,
-    },
-    nextMatch: {
-      gameweek: 15,
-      opponent: "Crystal Palace",
-      atHome: false,
-      score: null,
-      goalsFor: null,
-      goalsAgainst: null,
-      kickoff: followingKickoff,
-    },
-    form: {
-      previous: {
-        ...base.form.previous,
-        played: 14,
-        lastFive: [
-          {
-            gameweek: 14,
-            opponent: "Newcastle United",
-            atHome: false,
-            score: "1-2",
-            goalsFor: 1,
-            goalsAgainst: 2,
-            outcome: "L",
-          },
-        ],
-        lastWin: {
-          gameweek: 2,
-          opponent: "Ipswich Town",
-          atHome: true,
-          score: "5-2",
-          kickoff: lastWinKickoff,
-        },
-      },
-      current: base.form.current,
-    },
-  };
-
-  const blankFacts = copyFacts(blank, md15Simulation());
-  assert.equal(blankFacts.previousDroughtDays, "20");
-});
 
 /**
  * The round-decomposition fixtures below are explicit probabilities, never

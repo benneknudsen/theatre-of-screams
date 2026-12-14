@@ -7,7 +7,6 @@ import {
   type MatchResult,
   type StandingsResponse,
 } from "@/lib/types/premier-league";
-import copyEn from "../../../docs/design/copy.en.json";
 import { PREMIER_LEAGUE_COMPETITION } from "../../../scripts/lib/competition.mjs";
 import { resultLine, status } from "@/lib/status";
 
@@ -19,9 +18,6 @@ export const REQUEST_TIMEOUT_MS = 2500;
 const DEFAULT_COMP_SEASON = 777;
 
 export type DataSource = "live" | "snapshot";
-export type SnapshotCopy =
-  | (typeof copyEn.snapshots)["current"]
-  | (typeof copyEn.snapshots)["previous"];
 
 export interface ApiResult<T> {
   data: T;
@@ -107,14 +103,6 @@ const FALLBACK_FIXTURES: FixturesResponse = ((): FixturesResponse => {
     pageInfo: { numEntries: 1 },
   };
 })();
-
-export function getFallbackSnapshotCopy(
-  mode: "previous" | "current",
-): SnapshotCopy {
-  return mode === "current"
-    ? copyEn.snapshots.current
-    : copyEn.snapshots.previous;
-}
 
 async function requestPulseLive(path: string): Promise<unknown> {
   const controller = new AbortController();
@@ -207,7 +195,6 @@ export interface LiveSnapshotInput {
   standings: StandingsResponse;
   results: MatchResult[];
   source: DataSource;
-  copy: SnapshotCopy;
 }
 
 export async function getLiveSnapshotInput(): Promise<LiveSnapshotInput> {
@@ -223,6 +210,5 @@ export async function getLiveSnapshotInput(): Promise<LiveSnapshotInput> {
       standings.source === "live" && fixtures.source === "live"
         ? "live"
         : "snapshot",
-    copy: getFallbackSnapshotCopy("current"),
   };
 }

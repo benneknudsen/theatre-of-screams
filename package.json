@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "check": "next typegen && tsc --noEmit && eslint && npm run test:absurd && npm run test:tokens && npm run test:facts && npm run test:finance && npm run test:rollover && npm run test:invariants && npm run test:naming && npm run test:notes && npm run test:table && npm run test:squad && npm run test:model && npm run test:colophon && npm run test:copyfacts && npm run test:manager && npm run test:editorial && npm run test:livepins && npm run test:schedule && npm run test:competition && next build",
+    "check": "next typegen && tsc --noEmit && eslint && npm run test:absurd && npm run test:tokens && npm run test:facts && npm run test:finance && npm run test:rollover && npm run test:invariants && npm run test:naming && npm run test:notes && npm run test:table && npm run test:squad && npm run test:model && npm run test:colophon && npm run test:copyfacts && npm run test:copyorphans && npm run test:manager && npm run test:editorial && npm run test:livepins && npm run test:schedule && npm run test:competition && next build",
     "lint": "eslint",
     "simulate": "node scripts/simulate-season.mjs",
     "test:schedule": "node --test scripts/lib/refresh-schedule.test.mjs",
@@ -25,6 +25,7 @@
     "test:model": "node --test --experimental-strip-types src/lib/model-facts.test.ts",
     "test:colophon": "node --test --experimental-strip-types src/lib/colophon.test.ts",
     "test:copyfacts": "node --test --experimental-strip-types src/lib/copy-facts.test.ts",
+    "test:copyorphans": "node --test --experimental-strip-types src/lib/copy-orphans.test.ts",
     "test:manager": "node --test --experimental-strip-types src/lib/manager-record.test.ts",
     "test:editorial": "node --test --experimental-strip-types src/lib/no-editorial-facts.test.ts",
     "test:livepins": "node --test --experimental-strip-types src/lib/live-data-pins.test.ts"

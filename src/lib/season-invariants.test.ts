@@ -244,14 +244,29 @@ function collectStrings(value: unknown, out: string[] = []): string[] {
 }
 
 function copyStrings(name: string): string[] {
-  return collectStrings(
-    JSON.parse(readFileSync(ROOT.pathname + `docs/design/${name}`, "utf8")),
+  const parsed = JSON.parse(
+    readFileSync(ROOT.pathname + `docs/design/${name}`, "utf8"),
   );
+  // `finance.modeNoteActive` is filled in the component with a hand-built
+  // scenario object, not with copyFacts (#25), so it is resolved against
+  // that receiver there rather than against the facts here.
+  const handFilled: unknown = parsed?.finance?.modeNoteActive;
+  return collectStrings(parsed).filter((template) => template !== handFilled);
 }
 
 test("copyFacts on the committed data resolves every copy string in both languages", () => {
   const facts = copyFacts(status, simulation);
   const factKeys = new Set(Object.keys(facts));
+
+  // The one hand-filled template keeps an inline receiver in production.
+  const abyss = readFileSync(
+    ROOT.pathname + "src/components/sections/FinancialAbyss.tsx",
+    "utf8",
+  );
+  assert.ok(
+    abyss.includes("fillTemplate(copy.finance.modeNoteActive, { scenario:"),
+    "modeNoteActive is filled with the displayed scenario name",
+  );
 
   for (const name of ["copy.en.json", "copy.da.json"]) {
     const strings = copyStrings(name);

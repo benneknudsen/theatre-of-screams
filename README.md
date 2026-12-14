@@ -42,12 +42,12 @@ The dashboard includes an interactive snapshot state engine (`SnapshotContext`),
 ## Tech Stack & Architecture
 
 - **Framework:** Next.js 16.5.0 (App Router, Turbopack, Partial Prerendering, Cache Components)
-- **Language:** TypeScript 5.8 (Strict Mode)
+- **Language:** TypeScript 5.9 (Strict Mode)
 - **Styling:** Tailwind CSS v4 + Design Tokens via `@theme` & CSS custom properties
 - **Typography:** Barlow Condensed (Display), Instrument Serif (Editorial quotes), Space Mono (Financial & stat figures), DM Sans (Body copy)
-- **Smooth Scrolling:** Lenis 1.1 (`SmoothScroll.tsx`) with automatic `prefers-reduced-motion` detection
+- **Smooth Scrolling:** Lenis 1.3 (`SmoothScroll.tsx`) with automatic `prefers-reduced-motion` detection
 - **Icons:** Lucide React
-- **Validation:** Zod 3.24
+- **Validation:** Zod 4
 - **SEO & Social:** Dynamic edge-compatible OpenGraph (`/opengraph-image`), Twitter Card, dynamic app icon (`/icon`), `robots.ts`, and `sitemap.ts`.
 
 ---
@@ -85,8 +85,8 @@ src/
 ## Getting Started
 
 ### Prerequisites
-- Node.js 20+ (tested on Node 26)
-- npm or pnpm
+- Node.js 20+ (tested on Node 22)
+- npm (the lockfile is `package-lock.json`; there is no pnpm/yarn lock)
 
 ### Installation
 
@@ -106,11 +106,13 @@ Open [http://localhost:3000](http://localhost:3000) to view the live dashboard.
 
 ### Verification Gate
 
-Run the complete production validation suite (TypeScript check, ESLint, and Turbopack build):
+Run the complete production validation suite — `npm run check` runs the whole chain: `next typegen`, `tsc --noEmit`, ESLint, every `test:*` suite in `package.json` (each a `node --test` run; the list in `package.json` is the source of truth) and the production build:
 
 ```bash
 npm run check
 ```
+
+All tests are `node --test` over pure modules — no network, no browser, no secrets.
 
 ---
 

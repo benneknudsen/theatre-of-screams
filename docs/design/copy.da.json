@@ -85,5 +85,14 @@
   },
   "absurdity": {
     "bigChancesMissed": "{{bigChancesTotal}} store chancer misbrugt — {{bigChancesPerMatch}} pr. kamp, og det fortsætter."
+  },
+  "history": {
+    "title": "Det selskab, du holder",
+    "currentLine": "{{historyCurrentSeason}} indtil videre: {{historyCurrentClub}} har {{historyCurrentPoints}} point efter {{historyStage}} kampe og ligger på {{historyCurrentPosition}}. pladsen — målt mod de seneste {{historySeasonCount}} afsluttede sæsoner, {{historyWindowStart}} til {{historyWindowEnd}}.",
+    "baseRate": "I de seneste {{historySeasonCount}} sæsoner ({{historyWindowStart}} til {{historyWindowEnd}}) nåede {{historyClubsAtOrBelow}} klubber {{historyStage}} kampe med {{historyPointsLine}} point eller færre — {{historyRelegated}} af dem rykkede ned, og {{historySurvived}} blev oppe.",
+    "lastSeasonUnited": "Et år tidligere, i {{historyPreviousSeason}}, havde {{historyCurrentClub}} {{historyPreviousPoints}} point efter {{historyStage}} kampe og sluttede på {{historyPreviousFinalPosition}}. pladsen — samme klub, samme stikprøve, en anden sæson.",
+    "lastSeasonBottom": "I {{historyPreviousSeason}} rykkede {{historyLastBottomRelegated}} af de {{historyLastBottomCount}} klubber, der lå lavest efter {{historyStage}} kampe, ned: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} point, sluttede på {{historyLastBottomFinalPositionA}}. pladsen), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} point, sluttede på {{historyLastBottomFinalPositionB}}. pladsen), og {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} point, sluttede på {{historyLastBottomFinalPositionC}}. pladsen).",
+    "exception": "Linjen er ikke en dom: på tværs af de {{historySeasonCount}} sæsoner blev {{historySurvived}} af de {{historyClubsAtOrBelow}} klubber ved eller under den oppe. Alene i {{historyExceptionSeason}} ({{historyExceptionSeasonCount}} klubber) havde {{historyExceptionClubA}} {{historyExceptionPointsA}} point efter {{historyStage}} kampe og sluttede på {{historyExceptionFinalPositionA}}. pladsen, mens {{historyExceptionClubB}} havde {{historyExceptionPointsB}} point og sluttede på {{historyExceptionFinalPositionB}}. pladsen.",
+    "exceptionOne": "Linjen er ikke en dom: på tværs af de {{historySeasonCount}} sæsoner blev {{historySurvived}} af de {{historyClubsAtOrBelow}} klubber ved eller under den oppe. Alene i {{historyExceptionSeason}} ({{historyExceptionSeasonCount}} klub) havde {{historyExceptionClubA}} {{historyExceptionPointsA}} point efter {{historyStage}} kampe og sluttede på {{historyExceptionFinalPositionA}}. pladsen."
   }
 }

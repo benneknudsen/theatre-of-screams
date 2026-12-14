@@ -53,6 +53,18 @@ const ALLOWLIST = new Set([
   // Reads the page source through readFileSync(new URL(...)) to check the
   // colophon mounts; it reads no committed data file.
   "colophon.test.ts",
+  // Invariants on the committed history by design (#37): it imports the
+  // live status and simulation bindings and the history file, but asserts
+  // only stage-invariant relationships — the history stage equals the
+  // status gameweek, the current line equals the status line, every
+  // aggregate recomputes from the season tables — plus synthetic
+  // fixtures for the selection logic, and a single documented REFERENCE
+  // PIN on stage-invariant committed facts (the window labels and one
+  // completed season's final table) that a finished matchday cannot
+  // move and that fails only when the window itself rolls. No assertion
+  // pins the stage, a points total at the stage, or a club's position
+  // at the stage (F2).
+  "history.test.ts",
 ]);
 
 const ROOT = new URL("../../", import.meta.url);

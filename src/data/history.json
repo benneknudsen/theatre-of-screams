@@ -1,0 +1,1160 @@
+{
+  "stageGameweek": 15,
+  "currentSeason": "2026/27",
+  "window": [
+    "2019/20",
+    "2020/21",
+    "2021/22",
+    "2022/23",
+    "2023/24",
+    "2024/25",
+    "2025/26"
+  ],
+  "seasons": [
+    {
+      "season": "2019/20",
+      "compSeasonId": 274,
+      "table": [
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 43,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 32,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 21,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 29,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Leicester City",
+          "pointsAtStage": 35,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 20,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 23,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 19,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Sheffield United",
+          "pointsAtStage": 19,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Burnley",
+          "pointsAtStage": 18,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Southampton",
+          "pointsAtStage": 15,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 14,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 18
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 19,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 21,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 18,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 16,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 15,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Bournemouth",
+          "pointsAtStage": 16,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 14
+        },
+        {
+          "club": "Watford",
+          "pointsAtStage": 8,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 20
+        },
+        {
+          "club": "Norwich City",
+          "pointsAtStage": 11,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 19
+        }
+      ]
+    },
+    {
+      "season": "2020/21",
+      "compSeasonId": 363,
+      "table": [
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 26,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 27,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 32,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 25,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Leicester City",
+          "pointsAtStage": 28,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 22,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 26,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 17,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Leeds United",
+          "pointsAtStage": 20,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 29,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 25,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 18,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 21,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 18,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 14
+        },
+        {
+          "club": "Southampton",
+          "pointsAtStage": 25,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 13,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Burnley",
+          "pointsAtStage": 13,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Fulham",
+          "pointsAtStage": 11,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 18
+        },
+        {
+          "club": "West Bromwich Albion",
+          "pointsAtStage": 8,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 19
+        },
+        {
+          "club": "Sheffield United",
+          "pointsAtStage": 2,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 20
+        }
+      ]
+    },
+    {
+      "season": "2021/22",
+      "compSeasonId": 418,
+      "table": [
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 35,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 34,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 33,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 25,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 23,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 24,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 27,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Leicester City",
+          "pointsAtStage": 19,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 20,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 21,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 10,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 19
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 16,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 14
+        },
+        {
+          "club": "Brentford",
+          "pointsAtStage": 17,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 19,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Southampton",
+          "pointsAtStage": 16,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 18,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Leeds United",
+          "pointsAtStage": 16,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Burnley",
+          "pointsAtStage": 10,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 18
+        },
+        {
+          "club": "Watford",
+          "pointsAtStage": 13,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 17
+        },
+        {
+          "club": "Norwich City",
+          "pointsAtStage": 10,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 20
+        }
+      ]
+    },
+    {
+      "season": "2022/23",
+      "compSeasonId": 489,
+      "table": [
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 32,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 34,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 23,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 27,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 19,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 21,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 15,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 26,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Brentford",
+          "pointsAtStage": 16,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Fulham",
+          "pointsAtStage": 19,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 19,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 21,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 10,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 19
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 14,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Bournemouth",
+          "pointsAtStage": 13,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Nottingham Forest",
+          "pointsAtStage": 10,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 20
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 14,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Leicester City",
+          "pointsAtStage": 14,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 14
+        },
+        {
+          "club": "Leeds United",
+          "pointsAtStage": 15,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 12
+        },
+        {
+          "club": "Southampton",
+          "pointsAtStage": 12,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 18
+        }
+      ]
+    },
+    {
+      "season": "2023/24",
+      "compSeasonId": 578,
+      "table": [
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 30,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 36,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 34,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 32,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 27,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 19,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 26,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 27,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 24,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 16,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 25,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 20,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Bournemouth",
+          "pointsAtStage": 16,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Fulham",
+          "pointsAtStage": 18,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 18,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 14
+        },
+        {
+          "club": "Brentford",
+          "pointsAtStage": 19,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Nottingham Forest",
+          "pointsAtStage": 13,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Luton Town",
+          "pointsAtStage": 9,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 18
+        },
+        {
+          "club": "Burnley",
+          "pointsAtStage": 7,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 19
+        },
+        {
+          "club": "Sheffield United",
+          "pointsAtStage": 5,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 20
+        }
+      ]
+    },
+    {
+      "season": "2024/25",
+      "compSeasonId": 719,
+      "table": [
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 35,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 29,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 27,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 31,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 20,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 25,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "Nottingham Forest",
+          "pointsAtStage": 25,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 24,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Bournemouth",
+          "pointsAtStage": 24,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Brentford",
+          "pointsAtStage": 23,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Fulham",
+          "pointsAtStage": 23,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 13,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 14,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 18,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 14
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 19,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 9,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 19
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 20,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "Leicester City",
+          "pointsAtStage": 14,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 16
+        },
+        {
+          "club": "Ipswich Town",
+          "pointsAtStage": 9,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 18
+        },
+        {
+          "club": "Southampton",
+          "pointsAtStage": 5,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 20
+        }
+      ]
+    },
+    {
+      "season": "2025/26",
+      "compSeasonId": 777,
+      "table": [
+        {
+          "club": "Arsenal",
+          "pointsAtStage": 33,
+          "finalPosition": 1,
+          "relegated": false,
+          "stagePosition": 1
+        },
+        {
+          "club": "Manchester City",
+          "pointsAtStage": 31,
+          "finalPosition": 2,
+          "relegated": false,
+          "stagePosition": 2
+        },
+        {
+          "club": "Manchester United",
+          "pointsAtStage": 25,
+          "finalPosition": 3,
+          "relegated": false,
+          "stagePosition": 6
+        },
+        {
+          "club": "Aston Villa",
+          "pointsAtStage": 30,
+          "finalPosition": 4,
+          "relegated": false,
+          "stagePosition": 3
+        },
+        {
+          "club": "Liverpool",
+          "pointsAtStage": 23,
+          "finalPosition": 5,
+          "relegated": false,
+          "stagePosition": 10
+        },
+        {
+          "club": "Bournemouth",
+          "pointsAtStage": 20,
+          "finalPosition": 6,
+          "relegated": false,
+          "stagePosition": 13
+        },
+        {
+          "club": "Sunderland",
+          "pointsAtStage": 23,
+          "finalPosition": 7,
+          "relegated": false,
+          "stagePosition": 9
+        },
+        {
+          "club": "Brighton & Hove Albion",
+          "pointsAtStage": 23,
+          "finalPosition": 8,
+          "relegated": false,
+          "stagePosition": 8
+        },
+        {
+          "club": "Brentford",
+          "pointsAtStage": 19,
+          "finalPosition": 9,
+          "relegated": false,
+          "stagePosition": 14
+        },
+        {
+          "club": "Chelsea",
+          "pointsAtStage": 25,
+          "finalPosition": 10,
+          "relegated": false,
+          "stagePosition": 5
+        },
+        {
+          "club": "Fulham",
+          "pointsAtStage": 17,
+          "finalPosition": 11,
+          "relegated": false,
+          "stagePosition": 15
+        },
+        {
+          "club": "Newcastle United",
+          "pointsAtStage": 22,
+          "finalPosition": 12,
+          "relegated": false,
+          "stagePosition": 12
+        },
+        {
+          "club": "Everton",
+          "pointsAtStage": 24,
+          "finalPosition": 13,
+          "relegated": false,
+          "stagePosition": 7
+        },
+        {
+          "club": "Leeds United",
+          "pointsAtStage": 15,
+          "finalPosition": 14,
+          "relegated": false,
+          "stagePosition": 16
+        },
+        {
+          "club": "Crystal Palace",
+          "pointsAtStage": 26,
+          "finalPosition": 15,
+          "relegated": false,
+          "stagePosition": 4
+        },
+        {
+          "club": "Nottingham Forest",
+          "pointsAtStage": 15,
+          "finalPosition": 16,
+          "relegated": false,
+          "stagePosition": 17
+        },
+        {
+          "club": "Tottenham Hotspur",
+          "pointsAtStage": 22,
+          "finalPosition": 17,
+          "relegated": false,
+          "stagePosition": 11
+        },
+        {
+          "club": "West Ham United",
+          "pointsAtStage": 13,
+          "finalPosition": 18,
+          "relegated": true,
+          "stagePosition": 18
+        },
+        {
+          "club": "Burnley",
+          "pointsAtStage": 10,
+          "finalPosition": 19,
+          "relegated": true,
+          "stagePosition": 19
+        },
+        {
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 2,
+          "finalPosition": 20,
+          "relegated": true,
+          "stagePosition": 20
+        }
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "pointsLine": 11,
+      "clubsAtOrBelow": 18,
+      "relegated": 14,
+      "survived": 4,
+      "clubs": [
+        {
+          "season": "2019/20",
+          "club": "Watford",
+          "pointsAtStage": 8,
+          "finalPosition": 19
+        },
+        {
+          "season": "2019/20",
+          "club": "Norwich City",
+          "pointsAtStage": 11,
+          "finalPosition": 20
+        },
+        {
+          "season": "2020/21",
+          "club": "Fulham",
+          "pointsAtStage": 11,
+          "finalPosition": 18
+        },
+        {
+          "season": "2020/21",
+          "club": "West Bromwich Albion",
+          "pointsAtStage": 8,
+          "finalPosition": 19
+        },
+        {
+          "season": "2020/21",
+          "club": "Sheffield United",
+          "pointsAtStage": 2,
+          "finalPosition": 20
+        },
+        {
+          "season": "2021/22",
+          "club": "Newcastle United",
+          "pointsAtStage": 10,
+          "finalPosition": 11
+        },
+        {
+          "season": "2021/22",
+          "club": "Burnley",
+          "pointsAtStage": 10,
+          "finalPosition": 18
+        },
+        {
+          "season": "2021/22",
+          "club": "Norwich City",
+          "pointsAtStage": 10,
+          "finalPosition": 20
+        },
+        {
+          "season": "2022/23",
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 10,
+          "finalPosition": 13
+        },
+        {
+          "season": "2022/23",
+          "club": "Nottingham Forest",
+          "pointsAtStage": 10,
+          "finalPosition": 16
+        },
+        {
+          "season": "2023/24",
+          "club": "Luton Town",
+          "pointsAtStage": 9,
+          "finalPosition": 18
+        },
+        {
+          "season": "2023/24",
+          "club": "Burnley",
+          "pointsAtStage": 7,
+          "finalPosition": 19
+        },
+        {
+          "season": "2023/24",
+          "club": "Sheffield United",
+          "pointsAtStage": 5,
+          "finalPosition": 20
+        },
+        {
+          "season": "2024/25",
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 9,
+          "finalPosition": 16
+        },
+        {
+          "season": "2024/25",
+          "club": "Ipswich Town",
+          "pointsAtStage": 9,
+          "finalPosition": 19
+        },
+        {
+          "season": "2024/25",
+          "club": "Southampton",
+          "pointsAtStage": 5,
+          "finalPosition": 20
+        },
+        {
+          "season": "2025/26",
+          "club": "Burnley",
+          "pointsAtStage": 10,
+          "finalPosition": 19
+        },
+        {
+          "season": "2025/26",
+          "club": "Wolverhampton Wanderers",
+          "pointsAtStage": 2,
+          "finalPosition": 20
+        }
+      ]
+    }
+  ],
+  "current": {
+    "club": "Manchester United",
+    "pointsAtStage": 11,
+    "position": 19
+  }
+}

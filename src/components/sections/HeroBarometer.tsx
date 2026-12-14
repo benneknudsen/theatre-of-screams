@@ -317,7 +317,7 @@ export function HeroBarometer() {
         <div>
           <div className="flex flex-wrap items-center justify-between gap-3 border-y border-hairline py-3 type-eyebrow">
             <span>{copy.hero.eyebrow}</span>
-            <span>{copy.hero.simulations}</span>
+            <span>{fillTemplate(copy.hero.simulations, COPY_FACTS)}</span>
           </div>
 
           <h1

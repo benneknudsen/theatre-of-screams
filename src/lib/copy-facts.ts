@@ -11,6 +11,7 @@ import {
   reliefLabelFor,
 } from "./season-facts.ts";
 import { ordinal, type FormEntry, type Status } from "./status.ts";
+import { formatProbabilityValue } from "./probability-format.ts";
 import type { Simulation } from "./simulation.ts";
 
 /**
@@ -332,9 +333,11 @@ export function copyFacts(
     currentPpg: currentPpgValue.toFixed(2),
     projectedPoints: String(Math.round(currentPpgValue * TOTAL_FIXTURES)),
 
-    probability: String(Math.round(simulation.snapshots.current.relegationProbability)),
-    previousProbability: String(
-      Math.round(simulation.snapshots.previous.relegationProbability),
+    probability: formatProbabilityValue(
+      simulation.snapshots.current.relegationProbability,
+    ),
+    previousProbability: formatProbabilityValue(
+      simulation.snapshots.previous.relegationProbability,
     ),
     oddsTrend: `${delta < 0 ? "↓" : delta > 0 ? "↑" : "—"} ${delta > 0 ? "+" : ""}${delta.toFixed(1)}% Relegation Odds`,
     paceTrend: `${paceDiff < 0 ? "↓" : paceDiff > 0 ? "↑" : "—"} ${paceDiff > 0 ? "+" : ""}${paceDiff.toFixed(2)} PPG required pace`,

@@ -5,6 +5,10 @@ import test from "node:test";
 
 import { copyFacts, fillTemplate } from "./copy-facts.ts";
 import { principalLossesFor } from "./principal-losses.ts";
+import {
+  probabilityTrend,
+  probabilityTrendNote,
+} from "./season-facts.ts";
 import type { FormEntry, Status, StatusTableRow } from "./status.ts";
 import type { Simulation } from "./simulation.ts";
 
@@ -498,6 +502,72 @@ test("copyFacts gives the MD15 fixture values", () => {
   for (const [key, value] of Object.entries(expected)) {
     assert.equal(facts[key], value, `facts.${key}`);
   }
+});
+
+test("gauge, badge, note, aria and probability prose share one decimal (AC4, issue #26)", () => {
+  // The MD15 fixture: previous 37.8, current 37.7, delta -0.1. Every
+  // surface must show that same tenth: no surface may render 38% for it.
+  assert.equal(facts.probability, "37.7");
+  assert.equal(facts.previousProbability, "37.8");
+
+  const en = copyFile("copy.en.json") as {
+    ribbonPost: string[];
+    ribbon: string[];
+  };
+  const postLine = en.ribbonPost.find((line) =>
+    line.includes("{{probability}}"),
+  );
+  const ribbonLine = en.ribbon.find((line) =>
+    line.includes("{{previousProbability}}"),
+  );
+  assert.ok(postLine, "ribbonPost carries the probability line");
+  assert.ok(ribbonLine, "ribbon carries the previous probability line");
+  assert.equal(fillTemplate(postLine, facts), "Model relegation probability: 37.7%");
+  assert.equal(fillTemplate(ribbonLine, facts), "37.8% chance of relegation");
+
+  // Badge and note from the same displayed pair, through the shared
+  // formatters: round1(37.7) − round1(37.8) = −0.1, as in production.
+  const trend = probabilityTrend(-0.1, "vs. matchday 14", 37.7, 37.8);
+  assert.equal(trend.direction, "down");
+  assert.equal(trend.value, "0.1 pp");
+  assert.equal(
+    probabilityTrendNote(trend, 37.8, 14),
+    "Down from 37.8% at matchday 14",
+  );
+
+  // The gauge text, its animation frames and its aria-label in the
+  // component all go through the same formatter; the reference
+  // supercomputers in the dl list use the shared published formatter
+  // (one decimal, trailing ".0" dropped), as the footnote does.
+  const hero = readFileSync(
+    ROOT.pathname + "src/components/sections/HeroBarometer.tsx",
+    "utf8",
+  );
+  assert.ok(hero.includes("formatProbability(probability)"), "gauge settle text");
+  assert.ok(hero.includes("formatProbability(value)"), "gauge animated frame");
+  assert.ok(
+    hero.includes("formatProbability(initialProbability)"),
+    "gauge initial text",
+  );
+  assert.ok(
+    hero.includes("formatProbabilityValue(probability)} percent"),
+    "gauge aria-label",
+  );
+  for (const whole of [
+    "Math.round(probability)",
+    "Math.round(initialProbability)",
+    "Math.round(value)",
+  ]) {
+    assert.ok(!hero.includes(whole), `gauge must not render ${whole}`);
+  }
+  assert.ok(
+    hero.includes("formatPublishedProbability(reference.relegationProbability)"),
+    "reference supercomputers use the published formatter",
+  );
+  assert.ok(
+    !hero.includes("Math.round(reference.relegationProbability)"),
+    "reference supercomputers must not round separately",
+  );
 });
 
 test("copyFacts follows the MD16 win fixture", () => {

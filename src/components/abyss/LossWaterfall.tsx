@@ -3,12 +3,13 @@ import type { AbyssScenario, LossCategory } from "@/lib/principal-losses";
 
 export type { AbyssScenario, LossCategory };
 
-export const ABSOLUTE_SCALE_MILLIONS = 150;
+export {
+  MITIGATION_RELIEF,
+  SCENARIO_TOTALS,
+  scenarioTotal,
+} from "@/lib/principal-losses";
 
-export const SCENARIO_TOTALS: Record<AbyssScenario, number> = {
-  relegation: 350,
-  mitigation: 250,
-};
+export const ABSOLUTE_SCALE_MILLIONS = 150;
 
 export function scenarioValue(category: LossCategory, scenario: AbyssScenario) {
   return category.values[scenario];

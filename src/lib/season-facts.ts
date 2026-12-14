@@ -12,15 +12,20 @@ import {
   roundProbability,
 } from "./probability-format.ts";
 import type { TrendIndicator } from "../types/snapshot.ts";
+import { SCENARIO_TOTALS } from "./principal-losses.ts";
 
 /**
  * Editorial downside case, not a feed fact. The exposure is modelled from the
  * club's audited FY2025 accounts, so it belongs in code rather than the
- * generated status file. This gross total is the single source for the
- * modelled £M figure; `exposureFor` nets off any relief that still applies
- * to the snapshot it is given.
+ * generated status file. The gross total is derived from the relegation
+ * scenario total in `principal-losses.ts` (the sum of its five modelled
+ * lines, #23), so there is one source for £350M; `exposureFor` nets off
+ * any relief that still applies to the snapshot it is given.
+ * `principal-losses.ts` is a leaf module (its only import is the
+ * dependency-free `fill-template.ts`), so importing it here creates no
+ * cycle.
  */
-export const MODELLED_EXPOSURE_GROSS_MILLIONS = 350;
+export const MODELLED_EXPOSURE_GROSS_MILLIONS = SCENARIO_TOTALS.relegation;
 
 /** The gross modelled total, before any result relief. */
 export function grossExposure(): string {

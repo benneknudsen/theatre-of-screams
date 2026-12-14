@@ -28,6 +28,10 @@ import {
   assertLeagueSeason,
   PREMIER_LEAGUE_COMPETITION,
 } from "./lib/competition.mjs";
+import {
+  buildMatchBlock,
+  latestCompletedFixture,
+} from "./lib/match-events.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
@@ -263,14 +267,44 @@ async function fetchSquadEntity(entity) {
   return payload.stats?.content ?? [];
 }
 
+async function fetchFixtureDetail(fixtureId) {
+  const response = await fetch(
+    `https://footballapi.pulselive.com/football/fixtures/${fixtureId}`,
+    {
+      headers: {
+        Origin: "https://www.premierleague.com",
+        Referer: "https://www.premierleague.com/",
+        Accept: "application/json",
+        "User-Agent":
+          "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
+      },
+      signal: AbortSignal.timeout(15_000),
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Premier League fixture ${fixtureId} request failed: ${response.status}`,
+    );
+  }
+
+  return response.json();
+}
+
 /**
  * Pull the squad's player stats and write src/data/squad.json. Every fetched
  * entity is recorded as `ok` or `missing` so a failed call is visible in the
  * file instead of silently becoming a team of zeroes. Without appearances
  * there is no roster, so the file is written with no players and the missing
  * marker — the gate refuses to commit it.
+ *
+ * Alongside the season rows it writes the `match` block for the latest
+ * completed United fixture (`latestFixture`, normalised): that match's own
+ * events joined to the squad rows. A failed or partial fixture reading
+ * writes `match: null` — the page then shows its unavailable sentence
+ * instead of a list built on a half-read match.
  */
-async function loadSquad() {
+async function loadSquad(latestFixture = null, unitedId = SQUAD_TEAM_ID) {
   const results = await Promise.all(
     SQUAD_ENTITIES.map(async ({ key, entity, status }) => {
       try {
@@ -339,11 +373,24 @@ async function loadSquad() {
         left.name.localeCompare(right.name, "en"),
     );
 
+  let match = null;
+  if (latestFixture) {
+    try {
+      const detail = await fetchFixtureDetail(latestFixture.id);
+      // buildMatchBlock only reads id/gameweek/kickoff from `meta`, all of
+      // which the normalised fixture already carries.
+      match = buildMatchBlock(detail, players, unitedId, latestFixture);
+    } catch (error) {
+      console.error(`squad: latest match unavailable (${error.message})`);
+    }
+  }
+
   const output = {
     updatedAt: new Date().toISOString(),
     compSeason: SQUAD_COMP_SEASON,
     teamId: SQUAD_TEAM_ID,
     entities,
+    match,
     players,
   };
 
@@ -355,6 +402,7 @@ async function loadSquad() {
       previous.compSeason === output.compSeason &&
       previous.teamId === output.teamId &&
       JSON.stringify(previous.entities) === JSON.stringify(output.entities) &&
+      JSON.stringify(previous.match ?? null) === JSON.stringify(output.match) &&
       JSON.stringify(previous.players) === JSON.stringify(output.players);
     if (unchanged) output.updatedAt = previous.updatedAt;
   }
@@ -1029,7 +1077,10 @@ async function main() {
     return;
   }
 
-  const squadSize = await loadSquad();
+  const squadSize = await loadSquad(
+    latestCompletedFixture(fixtures, united.id),
+    united.id,
+  );
 
   if (args.has("debug")) {
     const state = buildState(fixtures, teams, cutoffs.current, prior);

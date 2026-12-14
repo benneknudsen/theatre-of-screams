@@ -82,5 +82,10 @@
     "contingent": "{{contingentLiabilities}}",
     "contingentLabel": "Contingent transfer liabilities",
     "sourceNote": "Sources: Manchester United plc Form 20-F, FY2025 (filed 18 September 2025); Premier League fixtures and standings API."
+  },
+  "flopIndex": {
+    "heading": "Matchday {{matchGameweek}} · {{matchHomeTeam}} {{matchHomeScore}}–{{matchAwayScore}} {{matchAwayTeam}}",
+    "footnote": "Built from this match's events — time on the pitch without a goal contribution counts only for attacking roles (forwards, wingers and attacking midfielders), while cards, own goals and penalties count for every player; minutes follow the substitutions. Unresolved events: {{matchUnmatchedEvents}}. The feed publishes no per-match ratings, so no figure here is a match rating.",
+    "empty": "This match gave no flop score — no player carries positive blame."
   }
 }

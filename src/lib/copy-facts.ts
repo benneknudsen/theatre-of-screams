@@ -177,10 +177,65 @@ export function scenarioFacts(
   };
 }
 
+/**
+ * The latest-match facts the flop-index copy templates name, taken from the
+ * match block `npm run simulate` writes into squad.json (or, when a caller
+ * passes none, derived from `status.lastMatch`, which describes the same
+ * fixture). `unmatchedEvents` only exists on the match block, so the
+ * status-derived form leaves it empty.
+ */
+export interface MatchCopySource {
+  gameweek: number;
+  homeTeam: string;
+  awayTeam: string;
+  homeScore: number;
+  awayScore: number;
+  unmatchedEvents: number;
+}
+
+function matchCopyFacts(
+  status: Status,
+  match?: MatchCopySource | null,
+): Record<string, string> {
+  if (match) {
+    return {
+      matchGameweek: String(match.gameweek),
+      matchHomeTeam: match.homeTeam,
+      matchAwayTeam: match.awayTeam,
+      matchHomeScore: String(match.homeScore),
+      matchAwayScore: String(match.awayScore),
+      matchUnmatchedEvents: String(match.unmatchedEvents),
+    };
+  }
+
+  const last = status.lastMatch;
+
+  if (!last || last.goalsFor === null || last.goalsAgainst === null) {
+    return {
+      matchGameweek: String(status.gameweek),
+      matchHomeTeam: "",
+      matchAwayTeam: "",
+      matchHomeScore: "",
+      matchAwayScore: "",
+      matchUnmatchedEvents: "",
+    };
+  }
+
+  return {
+    matchGameweek: String(last.gameweek),
+    matchHomeTeam: last.atHome ? "Manchester United" : last.opponent,
+    matchAwayTeam: last.atHome ? last.opponent : "Manchester United",
+    matchHomeScore: String(last.atHome ? last.goalsFor : last.goalsAgainst),
+    matchAwayScore: String(last.atHome ? last.goalsAgainst : last.goalsFor),
+    matchUnmatchedEvents: "",
+  };
+}
+
 export function copyFacts(
   status: Status,
   simulation: Simulation,
   locale: "da-DK" | "en-GB" = "en-GB",
+  match?: MatchCopySource | null,
 ): Record<string, string> {
   const current = status.form.current;
   const previous = status.form.previous;
@@ -228,6 +283,8 @@ export function copyFacts(
   const relegationTotal = `£${SCENARIO_TOTALS.relegation}M`;
 
   return {
+    ...matchCopyFacts(status, match),
+
     gameweek: String(status.gameweek),
     previousGameweek: String(status.previousGameweek),
 

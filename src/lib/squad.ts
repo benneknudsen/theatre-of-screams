@@ -1,4 +1,5 @@
 import raw from "../data/squad.json" with { type: "json" };
+import { isOffensivePlayer } from "./player-role.ts";
 
 /**
  * One player's row from the Premier League player-stats feed. Every field is a
@@ -55,20 +56,73 @@ export const CORE_SQUAD_ENTITIES: readonly SquadEntity[] = [
   "assists",
 ];
 
+/**
+ * One player's record in the latest completed match, derived by
+ * `npm run simulate` from that fixture's own event feed and joined to the
+ * season squad row by exact display name (the two feeds use different ids:
+ * `personId` is the fixture feed's, `id` the player-stats feed's).
+ *
+ * `penaltyConceded` and `errorsLeadingToGoal` are `null`, not zero: no event
+ * in the feed identifies who conceded a penalty, and no per-match error is
+ * published, so the match cannot illuminate either figure.
+ *
+ * `position` is the joined squad row's position label. `positionInfo` and
+ * `matchPosition` are the same player's labels from this match's own
+ * lineup entry in the fixture feed (`info.positionInfo` and
+ * `matchPosition`), carried so the flop score can judge the role he
+ * actually played in this match without reading season figures. Older
+ * records without them fall back to `position` (see `player-role.ts`, the
+ * one module that classifies a role).
+ */
+export interface MatchPlayerRecord {
+  id: number;
+  personId: number;
+  name: string;
+  position: string;
+  /** This match's lineup `info.positionInfo`, when the feed carried one. */
+  positionInfo?: string;
+  /** This match's lineup `matchPosition`, when the feed carried one. */
+  matchPosition?: string;
+  goals: number;
+  assists: number;
+  ownGoals: number;
+  yellowCards: number;
+  redCards: number;
+  penaltyConceded: number | null;
+  penaltyMissed: number;
+  errorsLeadingToGoal: number | null;
+  minutesOnPitch: number;
+}
+
+/**
+ * The latest completed Manchester United match as the fixture feed states
+ * it. `unmatchedEvents` counts this team's events whose player could not be
+ * resolved to a squad row; they are dropped, never attached to a namesake.
+ */
+export interface MatchBlock {
+  fixtureId: number;
+  opponent: string;
+  atHome: boolean;
+  homeTeam: string;
+  awayTeam: string;
+  homeScore: number;
+  awayScore: number;
+  kickoff: number | null;
+  gameweek: number;
+  unmatchedEvents: number;
+  source: string;
+  players: MatchPlayerRecord[];
+}
+
 export interface SquadData {
   updatedAt: string;
   compSeason: number;
   teamId: number;
   players: SquadPlayer[];
   entities?: SquadEntities;
+  /** Latest completed match, or null when its fixture reading failed. */
+  match?: MatchBlock | null;
 }
-
-const ALL_ENTITIES_OK = Object.fromEntries(
-  SQUAD_ENTITY_KEYS.map((key) => [key, "ok"]),
-) as SquadEntities;
-
-/** U+2013, not a hyphen: a missing figure must not read as a real zero. */
-const DASH = "–";
 
 export const SQUAD_UNAVAILABLE_MESSAGE =
   "Player figures are unavailable until the next refresh.";
@@ -84,7 +138,33 @@ const EMPTY_SQUAD: SquadData = {
   compSeason: 0,
   teamId: 0,
   players: [],
+  match: null,
 };
+
+/**
+ * A match block is only trusted whole: the fixture-events source tag, a
+ * numeric fixture id and scoreline, an unmatched count, and a players
+ * array. Anything less is a partial reading and reads as no match at all,
+ * so the card shows its unavailable sentence rather than a partial list.
+ */
+function validMatch(value: unknown): MatchBlock | null {
+  if (value === null || typeof value !== "object") return null;
+  const match = value as Partial<MatchBlock>;
+  if (
+    match.source !== "fixture-events" ||
+    typeof match.fixtureId !== "number" ||
+    typeof match.homeScore !== "number" ||
+    typeof match.awayScore !== "number" ||
+    typeof match.unmatchedEvents !== "number" ||
+    !Array.isArray(match.players)
+  ) {
+    return null;
+  }
+  if (match.players.some((player) => typeof player?.position !== "string")) {
+    return null;
+  }
+  return match as MatchBlock;
+}
 
 /**
  * Parse squad.json without trusting it. A half-written file is a refresh that
@@ -104,6 +184,7 @@ export function loadSquad(source: string): SquadData {
       teamId: typeof parsed.teamId === "number" ? parsed.teamId : 0,
       players: parsed.players,
       entities: parsed.entities,
+      match: validMatch(parsed.match),
     };
   } catch {
     return EMPTY_SQUAD;
@@ -117,169 +198,142 @@ export function hasCoreEntities(
   return CORE_SQUAD_ENTITIES.every((key) => entities?.[key] === "ok");
 }
 
-function hasEntity(entities: SquadEntities, key: SquadEntity): boolean {
-  return entities[key] === "ok";
-}
-
 export type FlopIndexView =
   | { status: "unavailable"; message: string }
-  | { status: "available"; flops: SquadPlayer[] };
+  | { status: "empty"; match: MatchBlock; flops: MatchPlayerRecord[] }
+  | { status: "available"; match: MatchBlock; flops: MatchPlayerRecord[] };
 
 /**
- * The single decision behind the card: either there is a ranking to render, or
- * there is one honest sentence. Keeping it out of the component lets the test
- * exercise the real branch instead of a hand-written copy of the condition.
+ * The single decision behind the card: a match that could not be read whole
+ * renders one honest sentence, a read match in which nobody carries
+ * positive blame renders its empty state, and anything else renders the
+ * worst-of-the-match ranking of the players who do. Keeping it out of the
+ * component lets the test exercise the real branches instead of a
+ * hand-written copy of the condition.
  */
 export function flopIndexView(
-  data: Pick<SquadData, "players" | "entities">,
+  data: Pick<SquadData, "match">,
 ): FlopIndexView {
-  if (!hasCoreEntities(data.entities)) {
+  const match = data.match;
+
+  if (!match || match.source !== "fixture-events" || !Array.isArray(match.players)) {
     return { status: "unavailable", message: SQUAD_UNAVAILABLE_MESSAGE };
   }
 
-  return {
-    status: "available",
-    flops: flopRanking(data.players, data.entities),
-  };
+  const flops = matchFlopRanking(match.players);
+
+  if (flops.length === 0) {
+    return { status: "empty", match, flops };
+  }
+
+  return { status: "available", match, flops };
 }
 
 /**
- * The flop index is an editorial ranking, not a feed statistic. A flop is a
- * player whose waste outweighs his production, so the score is a net deficit
- * rather than a count of mistakes:
+ * The one weight table behind the match flop score, an editorial net-deficit
+ * judgement over a single match's events:
  *
- *   red card              × 12
- *   error leading to goal ×  6
- *   big chance missed     ×  2
- *   goal                  × -6
- *   assist                × -4
+ *   red card               ×  12
+ *   own goal               ×  10
+ *   penalty missed         ×   6
+ *   error leading to goal  ×   6
+ *   penalty conceded       ×   5
+ *   yellow card            ×   2
+ *   goal                   ×  -6
+ *   assist                 ×  -4
+ *   minutes without a goal contribution, per 90 on the pitch  ×  2
  *
- * A red card is the most costly single event; an error leading to a goal is
- * next because it directly creates a goal against; a missed big chance is a
- * wasted goal-scoring opportunity. Goals and assists are subtracted because
- * output offsets waste: calling the team's top scorer a flop is not a line a
- * reader would accept. The weights are an editorial decision, not feed data —
- * adjust them here and the ranking, the cutoff and the cards follow without
- * touching the rest of the code.
+ * The last term is the worst-of-the-match term: an attacking player
+ * (forward, winger or attacking midfielder, by this match's lineup label —
+ * see `player-role.ts`) who made neither a goal nor an assist is charged
+ * pro-rata for the minutes he was on the pitch, so a full shift without
+ * producing counts on its own. A player who did contribute is not charged
+ * for those minutes, and no other role ever is: defensive midfielders,
+ * full backs, centre backs, goalkeepers and unknown positions get 0 from
+ * this term, however long they played. Every other term — cards, own
+ * goals, penalties, goals, assists — counts for every player alike.
  *
- * A missing secondary entity drops its term instead of pretending the players
- * scored zero there. `errorsLeadingToGoal` is currently missing from the feed
- * for team 12, so that weight is dormant until the feed starts reporting it.
- *
- * Only players with a positive score make the list. Ties go to the player with
- * more minutes (more exposure), then to name ascending so the order is
- * deterministic.
+ * A `null` figure — the feed names no penalty conceder and publishes no
+ * per-match error — contributes nothing rather than a pretended zero count
+ * of events that may well have happened.
  */
-export function flopRanking(
-  players: readonly SquadPlayer[],
-  entities: SquadEntities = ALL_ENTITIES_OK,
-): SquadPlayer[] {
-  if (!hasCoreEntities(entities)) return [];
+export const MATCH_FLOP_WEIGHTS = {
+  redCards: 12,
+  ownGoals: 10,
+  penaltyMissed: 6,
+  errorsLeadingToGoal: 6,
+  penaltyConceded: 5,
+  yellowCards: 2,
+  goals: -6,
+  assists: -4,
+  minutesWithoutGoalContributionPer90: 2,
+} as const;
 
+/** The editorial net-deficit score behind `matchFlopRanking`. */
+export function matchFlopScore(player: MatchPlayerRecord): number {
+  const weights = MATCH_FLOP_WEIGHTS;
+
+  const events =
+    weights.redCards * player.redCards +
+    weights.ownGoals * player.ownGoals +
+    weights.penaltyMissed * player.penaltyMissed +
+    weights.errorsLeadingToGoal * (player.errorsLeadingToGoal ?? 0) +
+    weights.penaltyConceded * (player.penaltyConceded ?? 0) +
+    weights.yellowCards * player.yellowCards +
+    weights.goals * player.goals +
+    weights.assists * player.assists;
+
+  const withoutContribution =
+    isOffensivePlayer(player) && player.goals === 0 && player.assists === 0
+      ? (weights.minutesWithoutGoalContributionPer90 *
+          player.minutesOnPitch) /
+        90
+      : 0;
+
+  return events + withoutContribution;
+}
+
+/**
+ * Worst of this one match, sorted blame first, then minutes on the pitch
+ * (more exposure), then name ascending so the order is deterministic.
+ * Positive blame is the entry requirement for every role alike: a player
+ * on zero or below — an attacker who scored or assisted, a goalless
+ * defender, a clean keeper — is never ranked, however many rows the card
+ * is short of its maximum. The minutes term inside the score is still
+ * charged only to attacking roles, so a goalless shift on its own can put
+ * an attacker above zero while a defender needs his events — a booking,
+ * an own goal — to get there. Nobody who never came on is ranked. Season
+ * figures never enter: the score reads the match record only.
+ */
+export function matchFlopRanking(
+  players: readonly MatchPlayerRecord[],
+): MatchPlayerRecord[] {
   return players
-    .filter((player) => flopScore(player, entities) > 0)
+    .filter((player) => player.minutesOnPitch > 0)
+    .filter((player) => matchFlopScore(player) > 0)
     .sort(
       (left, right) =>
-        flopScore(right, entities) - flopScore(left, entities) ||
-        right.minutes - left.minutes ||
+        matchFlopScore(right) - matchFlopScore(left) ||
+        right.minutesOnPitch - left.minutesOnPitch ||
         left.name.localeCompare(right.name, "en"),
     );
 }
 
-/** The editorial net-deficit score behind `flopRanking`. */
-export function flopScore(
-  player: SquadPlayer,
-  entities: SquadEntities = ALL_ENTITIES_OK,
-): number {
-  const scored = (key: SquadEntity, value: number, weight: number) =>
-    hasEntity(entities, key) ? value * weight : 0;
-
-  return (
-    scored("red_card", player.redCards, 12) +
-    scored("errors_leading_to_goal", player.errorsLeadingToGoal, 6) +
-    scored("big_chances_missed", player.bigChancesMissed, 2) -
-    (scored("goals", player.goals, 6) + scored("assists", player.assists, 4))
-  );
-}
-
-/** "3 G · 2 A" from the feed's goals and assists. */
+/** "3 G · 2 A" from this match's goals and assists. */
 export function formatContributions(
-  player: Pick<SquadPlayer, "goals" | "assists">,
+  player: Pick<MatchPlayerRecord, "goals" | "assists">,
 ): string {
   return `${player.goals} G · ${player.assists} A`;
 }
 
-/** "1,089'" — thousands separated with a comma, minute mark at the end. */
+/** "97'" — minute mark at the end; a match cannot reach four figures. */
 export function formatMinutes(minutes: number): string {
   return `${minutes.toLocaleString("en-US")}'`;
 }
 
-/** "2 Y · 1 R", with an en dash for a card entity that did not answer. */
+/** "2 Y · 1 R" from this match's cards. */
 export function formatCards(
-  player: Pick<SquadPlayer, "yellowCards" | "redCards">,
-  entities: SquadEntities = ALL_ENTITIES_OK,
+  player: Pick<MatchPlayerRecord, "yellowCards" | "redCards">,
 ): string {
-  const yellow = hasEntity(entities, "yellow_card")
-    ? String(player.yellowCards)
-    : DASH;
-  const red = hasEntity(entities, "red_card") ? String(player.redCards) : DASH;
-
-  return `${yellow} Y · ${red} R`;
-}
-
-const DISCIPLINE_ENTITIES: readonly SquadEntity[] = [
-  "red_card",
-  "errors_leading_to_goal",
-  "big_chances_missed",
-];
-
-/**
- * "2 red cards · 3 errors leading to a goal · 1 big chance missed". Each figure
- * is only included when its entity answered: a missing entity is dropped from
- * the sentence rather than rendered as an en dash or a zero, so the numbers
- * the feed did return stay on the page. The whole cell is an en dash only when
- * none of the three answered.
- */
-export function formatDiscipline(
-  player: Pick<
-    SquadPlayer,
-    "redCards" | "errorsLeadingToGoal" | "bigChancesMissed"
-  >,
-  entities: SquadEntities = ALL_ENTITIES_OK,
-): string {
-  const parts: string[] = [];
-
-  if (hasEntity(entities, "red_card") && player.redCards > 0) {
-    parts.push(
-      `${player.redCards} red card${player.redCards === 1 ? "" : "s"}`,
-    );
-  }
-  if (
-    hasEntity(entities, "errors_leading_to_goal") &&
-    player.errorsLeadingToGoal > 0
-  ) {
-    parts.push(
-      `${player.errorsLeadingToGoal} error${
-        player.errorsLeadingToGoal === 1 ? "" : "s"
-      } leading to a goal`,
-    );
-  }
-  if (
-    hasEntity(entities, "big_chances_missed") &&
-    player.bigChancesMissed > 0
-  ) {
-    parts.push(
-      `${player.bigChancesMissed} big chance${
-        player.bigChancesMissed === 1 ? "" : "s"
-      } missed`,
-    );
-  }
-
-  if (parts.length > 0) return parts.join(" · ");
-
-  // If any entity answered, its zeroes are real and the cell gets a sentence;
-  // only a completely absent trio is blanked.
-  return DISCIPLINE_ENTITIES.some((key) => hasEntity(entities, key))
-    ? "No dismissals or missed big chances"
-    : DASH;
+  return `${player.yellowCards} Y · ${player.redCards} R`;
 }

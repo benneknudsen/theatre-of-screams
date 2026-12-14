@@ -180,6 +180,7 @@ export function scenarioFacts(
 export function copyFacts(
   status: Status,
   simulation: Simulation,
+  locale: "da-DK" | "en-GB" = "en-GB",
 ): Record<string, string> {
   const current = status.form.current;
   const previous = status.form.previous;
@@ -258,6 +259,10 @@ export function copyFacts(
         ? `Required survival pace: ${requiredPpgValue.toFixed(2)} PPG from ${fixtureCountLabel(remainingFixturesValue)}`
         : SEASON_COMPLETE,
 
+    // Simulated-season count from the run itself (`model.runs` in
+    // simulation.json, written by simulate-season.mjs), formatted for the
+    // copy language instead of written down in either copy file.
+    simulationRuns: simulation.model.runs.toLocaleString(locale),
     probability: formatProbabilityValue(
       simulation.snapshots.current.relegationProbability,
     ),

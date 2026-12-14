@@ -43,7 +43,7 @@
   "hero": {
     "eyebrow": "01 // Opta-supercomputerens prognose",
     "title": "Det Utænkelige Kollaps",
-    "simulations": "Opta // Simuleringer: 10.000",
+    "simulations": "Opta // Simuleringer: {{simulationRuns}}",
     "probability": "Risiko for nedrykning",
     "roundDecomposition": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · bund seks {{roundBottom}} · resten af ligaen {{roundRest}} = {{roundDelta}}",
     "roundDecompositionNoBottom": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · resten af ligaen {{roundRest}} = {{roundDelta}}",

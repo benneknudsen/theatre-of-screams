@@ -1207,7 +1207,7 @@ async function main() {
   const output = {
     model: {
       name: "The Screams Model",
-      method: `Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — ${cutoffs.current} games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.`,
+      method: `Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — ${cutoffs.current} games carry very little signal). ${RUNS.toLocaleString("en-GB")} seasons from a fixed seed, so the number is reproducible.`,
       runs: RUNS,
       seed: SEED,
       generatedAt: new Date().toISOString(),

@@ -606,6 +606,29 @@ test("copyFacts gives the MD15 fixture values", () => {
   }
 });
 
+test("simulationRuns is the run count, formatted per language (#22 round 2)", () => {
+  // The count comes from the simulation fixture's model.runs (10000), the
+  // same value simulate-season.mjs writes to simulation.json — neither
+  // copy file writes it down.
+  const enFacts = copyFacts(md15Status(), md15Simulation());
+  assert.equal(enFacts.simulationRuns, "10,000");
+
+  const daFacts = copyFacts(md15Status(), md15Simulation(), "da-DK");
+  assert.equal(daFacts.simulationRuns, "10.000");
+
+  const en = copyFile("copy.en.json") as { hero: Record<string, string> };
+  assert.equal(
+    fillTemplate(en.hero.simulations, enFacts),
+    "Poisson // Sims: 10,000",
+  );
+
+  const da = copyFile("copy.da.json") as { hero: Record<string, string> };
+  assert.equal(
+    fillTemplate(da.hero.simulations, daFacts),
+    "Opta // Simuleringer: 10.000",
+  );
+});
+
 test("gauge, badge, note, aria and probability prose share one decimal (AC4, issue #26)", () => {
   // The MD15 fixture: previous 37.8, current 37.7, delta -0.1. Every
   // surface must show that same tenth: no surface may render 38% for it.
@@ -702,6 +725,7 @@ test("copyFacts provides every required placeholder key on every fixture", () =>
     "nextTag",
     "nextResultLine",
     "requiredPaceLine",
+    "simulationRuns",
     "probability",
     "previousProbability",
     "roundGameweek",

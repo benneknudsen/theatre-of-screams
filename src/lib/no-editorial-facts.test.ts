@@ -11,8 +11,9 @@ import test from "node:test";
  *
  * Only plain string literals are matched — quoted strings and backtick
  * templates without `${…}` — so a sentence assembled from derived values
- * never trips the guard. Comments are not literals and are skipped. Copy
- * file values containing `{{…}}` are templates, not plain literals.
+ * never trips the guard. Comments are not literals and are skipped. In copy
+ * files the `{{…}}` placeholders themselves are stripped before scanning, so
+ * a placeholder is always allowed but handwritten text around it is not.
  *
  * Two files hold single-source constants by design and are exempt from the
  * one pattern that would flag their own source: `copy-facts.ts` carries the
@@ -44,6 +45,39 @@ const DECIMAL_POINTS = /\d+[.,]\d+\s*(pts|points?|point)\b/i;
 const POUND_DIGIT = /£\d/;
 /** Danish money amounts ("84 mio. £", "1,1 mia. £"). */
 const DANISH_MONEY = /\d+\s*mio\.\s*£|\d+(?:,\d+)?\s*mia\.\s*£/;
+/**
+ * Danish decimal comma in the Danish copy file ("39,28", "0,62"). Scoped to
+ * copy.da.json: the English copy writes thousands as "10,000", which this
+ * pattern would otherwise flag.
+ */
+const DANISH_DECIMAL_COMMA = /\d+,\d+/;
+/**
+ * Danish money amount with either currency ("210 mio. £", "1,1 mia. kr").
+ * Widens DANISH_MONEY, which requires £ and an integer before "mio.".
+ */
+const DANISH_MONEY_UNIT = /\d+(?:[.,]\d+)?\s*(?:mio\.|mia\.)\s*(?:£|kr)/;
+/** A number carrying a PPK, point or percent unit ("0,62 PPK", "50 %"). */
+const DANISH_NUMBER_UNIT = /\d+(?:[.,]\d+)?\s*(?:PPK|point|%)/i;
+/**
+ * English decimal point in the English copy file ("38.5", "1.1B"). Scoped to
+ * copy.en.json: source literals carry CSS and version decimals
+ * ("0.6875rem", "theatre-of-screams/1.0") that are not editorial facts.
+ * "£1.1B" was already caught by POUND_DIGIT; a bare decimal was not.
+ */
+const ENGLISH_DECIMAL = /\d+\.\d+/;
+/**
+ * Danish thousands separator ("3.928", "10.000", "1.084"). Scoped to
+ * copy.da.json: `\d+\.\d+` (English decimal) needs only two digits after the
+ * point, so it would also catch "38.5"; this pattern needs exactly three,
+ * and Danish decimal comma ("39,28") is already covered above.
+ */
+const DANISH_THOUSANDS = /\d{1,3}(?:\.\d{3})+/;
+/**
+ * English thousands separator ("10,000"). Scoped to copy.en.json: Danish
+ * decimal comma needs only one digit after the comma, so it would also
+ * catch "39,28"; this pattern needs exactly three.
+ */
+const ENGLISH_THOUSANDS = /\d{1,3}(?:,\d{3})+/;
 /** A literal Danish matchday/placement ("efter 13. spillerunde", "18. pladsen"), never a placeholder. */
 const DANISH_MATCHDAY = /\b\d+\.\s*(spillerunde|runde|pladsen)\b|\befter\s+\d+/i;
 /** A literal English matchday ("Matchday 15"), never a placeholder. */
@@ -54,8 +88,15 @@ const OUTCOME_TAGS = /(Another defeat|Endnu et nederlag)/;
 const POUND_EXEMPT_FILES = new Set(["copy-facts.ts"]);
 const OUTCOME_EXEMPT_FILES = new Set(["copy-facts.ts"]);
 const TEAM_EXEMPT_FILES = new Set(["season-facts.ts"]);
+const DANISH_COPY_FILES = new Set(["copy.da.json"]);
+const ENGLISH_COPY_FILES = new Set(["copy.en.json"]);
 
-const PATTERNS: { name: string; pattern: RegExp; exempt?: Set<string> }[] = [
+const PATTERNS: {
+  name: string;
+  pattern: RegExp;
+  exempt?: Set<string>;
+  onlyFiles?: Set<string>;
+}[] = [
   { name: "team name", pattern: TEAM_NAMES, exempt: TEAM_EXEMPT_FILES },
   { name: "match fact", pattern: MATCH_FACTS, exempt: POUND_EXEMPT_FILES },
   { name: "number word", pattern: NUMBER_WORDS },
@@ -68,6 +109,36 @@ const PATTERNS: { name: string; pattern: RegExp; exempt?: Set<string> }[] = [
   { name: "Danish matchday", pattern: DANISH_MATCHDAY },
   { name: "matchday number", pattern: MATCHDAY_DIGIT },
   { name: "outcome tag", pattern: OUTCOME_TAGS, exempt: OUTCOME_EXEMPT_FILES },
+  {
+    name: "Danish decimal comma",
+    pattern: DANISH_DECIMAL_COMMA,
+    onlyFiles: DANISH_COPY_FILES,
+  },
+  {
+    name: "Danish money amount with currency",
+    pattern: DANISH_MONEY_UNIT,
+    onlyFiles: DANISH_COPY_FILES,
+  },
+  {
+    name: "Danish number with unit",
+    pattern: DANISH_NUMBER_UNIT,
+    onlyFiles: DANISH_COPY_FILES,
+  },
+  {
+    name: "English decimal",
+    pattern: ENGLISH_DECIMAL,
+    onlyFiles: ENGLISH_COPY_FILES,
+  },
+  {
+    name: "Danish thousands separator",
+    pattern: DANISH_THOUSANDS,
+    onlyFiles: DANISH_COPY_FILES,
+  },
+  {
+    name: "English thousands separator",
+    pattern: ENGLISH_THOUSANDS,
+    onlyFiles: ENGLISH_COPY_FILES,
+  },
 ];
 
 const ROOT = new URL("../../", import.meta.url);
@@ -256,18 +327,22 @@ function plainLiterals(source: string): string[] {
   return literals;
 }
 
-function copyLiterals(file: string): string[] {
-  const values: string[] = [];
-  (function collect(value: unknown): void {
+function copyEntries(file: string): { key: string; value: string }[] {
+  const entries: { key: string; value: string }[] = [];
+  function collect(value: unknown, path: string): void {
     if (typeof value === "string") {
-      if (!value.includes("{{")) values.push(value);
+      const stripped = value.replace(/\{\{[^}]*\}\}/g, "");
+      if (stripped) entries.push({ key: path, value: stripped });
     } else if (Array.isArray(value)) {
-      value.forEach(collect);
+      value.forEach((item, index) => collect(item, `${path}[${index}]`));
     } else if (value !== null && typeof value === "object") {
-      Object.values(value).forEach(collect);
+      Object.entries(value).forEach(([key, item]) =>
+        collect(item, path ? `${path}.${key}` : key),
+      );
     }
-  })(JSON.parse(readFileSync(file, "utf8")));
-  return values;
+  }
+  collect(JSON.parse(readFileSync(file, "utf8")), "");
+  return entries;
 }
 
 test("no editorial match facts remain in code or copy files", () => {
@@ -282,15 +357,19 @@ test("no editorial match facts remain in code or copy files", () => {
   for (const file of [...sourceFiles, ...copyFiles]) {
     const fileName = file.split("/").at(-1) ?? file;
     const literals = copyFiles.includes(file)
-      ? copyLiterals(file)
-      : plainLiterals(readFileSync(file, "utf8"));
+      ? copyEntries(file).map(({ key, value }) => ({ label: key, value }))
+      : plainLiterals(readFileSync(file, "utf8")).map((value) => ({
+          label: "",
+          value,
+        }));
 
-    for (const literal of literals) {
-      for (const { name, pattern, exempt } of PATTERNS) {
+    for (const { label, value: literal } of literals) {
+      for (const { name, pattern, exempt, onlyFiles } of PATTERNS) {
         if (exempt?.has(fileName)) continue;
+        if (onlyFiles && !onlyFiles.has(fileName)) continue;
         if (pattern.test(literal)) {
           hits.push(
-            `${file}: "${literal.slice(0, 120)}" matches ${name} ${pattern}`,
+            `${file}${label ? ` (${label})` : ""}: "${literal.slice(0, 120)}" matches ${name} ${pattern}`,
           );
         }
       }
@@ -302,6 +381,81 @@ test("no editorial match facts remain in code or copy files", () => {
     [],
     `${hits.length} editorial fact(s) found:\n${hits.join("\n")}`,
   );
+});
+
+/**
+ * Self-tests for every scoped pattern added since round 1: each must fire
+ * on a fixture string holding a literal fact and spare a templated one, and
+ * must stay scoped to its own copy file. Without these, a later cleanup
+ * could weaken a regex or drop its scope and the scan above would silently
+ * stop catching the literals it exists to catch.
+ */
+test("scoped copy patterns fire on literals and spare placeholders", () => {
+  const cases: {
+    name: string;
+    onlyFile: string;
+    bad: string[];
+    good: string[];
+  }[] = [
+    {
+      name: "Danish decimal comma",
+      onlyFile: "copy.da.json",
+      bad: ["39,28", "0,62"],
+      good: ["{{points}} point", "Indtægtseksponering, mio. £"],
+    },
+    {
+      name: "Danish money amount with currency",
+      onlyFile: "copy.da.json",
+      bad: ["210 mio. £", "1,1 mia. kr"],
+      good: ["Indtægtseksponering, mio. £", "{{points}} point"],
+    },
+    {
+      name: "Danish number with unit",
+      onlyFile: "copy.da.json",
+      bad: ["0,62 PPK", "50 %"],
+      good: ["{{points}} point", "Indtægtseksponering, mio. £"],
+    },
+    {
+      name: "English decimal",
+      onlyFile: "copy.en.json",
+      bad: ["38.5", "£1.1B"],
+      good: ["{{points}} points", "Sims: {{simulationRuns}}"],
+    },
+    {
+      name: "Danish thousands separator",
+      onlyFile: "copy.da.json",
+      bad: ["3.928 tilskuere", "3.928 kr", "10.000", "1.084"],
+      good: ["{{points}} point", "39,28", "Indtægtseksponering, mio. £"],
+    },
+    {
+      name: "English thousands separator",
+      onlyFile: "copy.en.json",
+      bad: ["10,000", "3,928 seats"],
+      good: ["{{points}} points", "38.5", "Revenue exposure, £ million"],
+    },
+  ];
+
+  for (const { name, onlyFile, bad, good } of cases) {
+    const entry = PATTERNS.find((pattern) => pattern.name === name);
+    assert.ok(entry, `pattern missing: ${name}`);
+    assert.deepEqual(
+      [...(entry.onlyFiles ?? [])],
+      [onlyFile],
+      `${name} must stay scoped to ${onlyFile}`,
+    );
+    for (const fixture of bad) {
+      assert.ok(
+        entry.pattern.test(fixture),
+        `${name} must fire on "${fixture}"`,
+      );
+    }
+    for (const fixture of good) {
+      assert.ok(
+        !entry.pattern.test(fixture),
+        `${name} must spare "${fixture}"`,
+      );
+    }
+  }
 });
 
 /**

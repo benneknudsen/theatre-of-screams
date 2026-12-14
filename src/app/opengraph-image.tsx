@@ -1,9 +1,17 @@
 import { ImageResponse } from "next/og";
+import {
+  AUDITED_FY2025_FIGURES_MILLIONS,
+  formatGrossDebtBurden,
+} from "@/lib/finance-audit";
 import { exposureFor } from "@/lib/season-facts";
 import { currentSimulation } from "@/lib/simulation";
 import { status } from "@/lib/status";
 
 const SIMULATED_PROBABILITY = `${currentSimulation.relegationProbability.toFixed(1)}%`;
+const GROSS_DEBT_BURDEN = formatGrossDebtBurden(
+  AUDITED_FY2025_FIGURES_MILLIONS.grossBorrowings,
+  AUDITED_FY2025_FIGURES_MILLIONS.transferInstalments,
+);
 
 export const alt = "The Theatre of Screams — Manchester United Crisis Archive";
 export const size = {
@@ -186,7 +194,7 @@ export default async function Image() {
                 color: "#E5A93C",
               }}
             >
-              £1.1B
+              {GROSS_DEBT_BURDEN}
             </span>
           </div>
         </div>

@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useEffect, useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
+import copy from "../../../docs/design/copy.en.json";
 import { useSnapshot } from "@/context/SnapshotContext";
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import { simulation } from "@/lib/simulation";
 import { status } from "@/lib/status";
 import type { SnapshotMode } from "@/types/snapshot";
 
@@ -48,6 +51,8 @@ function applyTheme(theme: Theme) {
   window.dispatchEvent(new Event(THEME_EVENT));
 }
 
+const COPY_FACTS = copyFacts(status, simulation);
+
 const SNAPSHOT_OPTIONS: {
   mode: SnapshotMode;
   fullLabel: string;
@@ -55,14 +60,14 @@ const SNAPSHOT_OPTIONS: {
   ariaLabel: string;
 }[] = [
   {
-    mode: "post_coventry",
-    fullLabel: `Present Day (Matchday ${status.gameweek})`,
+    mode: "current",
+    fullLabel: fillTemplate(copy.snapshot.current, COPY_FACTS),
     shortLabel: "Present",
     ariaLabel: `Show the current standings after matchday ${status.gameweek}`,
   },
   {
-    mode: "pre_match",
-    fullLabel: `Matchday ${status.previousGameweek}`,
+    mode: "previous",
+    fullLabel: fillTemplate(copy.snapshot.previous, COPY_FACTS),
     shortLabel: `MD ${status.previousGameweek}`,
     ariaLabel: `Show the matchday ${status.previousGameweek} baseline, before the latest match`,
   },
@@ -118,7 +123,7 @@ export function Header() {
         <span
           aria-hidden="true"
           className={`h-1.5 w-1.5 rounded-full ${
-            mode === "pre_match"
+            mode === "previous"
               ? "bg-alarm"
               : "bg-positive shadow-[0_0_0_3px_var(--trend-positive-bg)]"
           }`}
@@ -151,7 +156,7 @@ export function Header() {
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 flex-none rounded-full transition-colors duration-[var(--duration-fast)] ${
                   isActive
-                    ? option.mode === "pre_match"
+                    ? option.mode === "previous"
                       ? "bg-alarm shadow-[0_0_0_3px_var(--accent-soft)]"
                       : "bg-positive shadow-[0_0_0_3px_var(--trend-positive-bg)]"
                     : "bg-ink-tertiary"

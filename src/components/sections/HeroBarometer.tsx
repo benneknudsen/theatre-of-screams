@@ -4,16 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import copy from "../../../docs/design/copy.en.json";
 import {
   modelReferences,
-  preMatchSimulation,
-  presentDaySimulation,
+  previousSimulation,
+  currentSimulation,
+  simulation,
 } from "@/lib/simulation";
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
 import { useSnapshot } from "@/context/SnapshotContext";
-import { status } from "@/lib/status";
+import {
+  pointsNote,
+  positionNote,
+  simulationCitation,
+  simulationNote,
+  viewedStatus,
+} from "@/lib/match-notes";
+import { probabilityTrendNote } from "@/lib/season-facts";
+import { ordinal, status } from "@/lib/status";
 import { TrendBadge } from "@/components/ui/TrendBadge";
 import type { TrendIndicator } from "@/types/snapshot";
 
-const BASELINE_PROBABILITY = preMatchSimulation.relegationProbability;
-const PRESENT_PROBABILITY = presentDaySimulation.relegationProbability;
+const BASELINE_PROBABILITY = previousSimulation.relegationProbability;
 
 const GAUGE_CENTER = 170;
 const GAUGE_RADIUS = 143;
@@ -34,25 +43,14 @@ function polarPoint(radius: number, fraction: number) {
   };
 }
 
-function ordinal(value: number) {
-  const tens = value % 100;
-  const units = value % 10;
-
-  if (units === 1 && tens !== 11) return `${value}st`;
-  if (units === 2 && tens !== 12) return `${value}nd`;
-  if (units === 3 && tens !== 13) return `${value}rd`;
-
-  return `${value}th`;
-}
-
 const TICKER_REPEATS = 6;
+
+const COPY_FACTS = copyFacts(status, simulation);
 
 function BreakingRibbon() {
   const { mode } = useSnapshot();
-  const probability =
-    mode === "post_coventry" ? PRESENT_PROBABILITY : BASELINE_PROBABILITY;
-  const items = (mode === "post_coventry" ? copy.ribbonPost : copy.ribbon).map(
-    (item) => item.replace("{{probability}}", String(Math.round(probability))),
+  const items = (mode === "current" ? copy.ribbonPost : copy.ribbon).map(
+    (item) => fillTemplate(item, COPY_FACTS),
   );
 
   return (
@@ -277,6 +275,25 @@ export function HeroBarometer() {
 
   const position = ordinal(data.position);
   const points = String(data.points);
+  const base = viewedStatus(status, isPresentDay);
+  const safeRow = status.table.previous.find((row) => row.position === 17);
+  const gap = safeRow
+    ? safeRow.points - status.form.previous.points
+    : status.safety.gap;
+  const viewed = isPresentDay
+    ? base
+    : {
+        ...base,
+        pointsFromSafety: gap,
+        safety: safeRow
+          ? {
+              position: safeRow.position,
+              team: safeRow.club,
+              points: safeRow.points,
+              gap,
+            }
+          : status.safety,
+      };
 
   return (
     <section
@@ -339,7 +356,11 @@ export function HeroBarometer() {
             <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
               <TrendBadge trend={relegationTrend} />
               <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
-                Down from {Math.round(BASELINE_PROBABILITY)}% at matchday {status.previousGameweek}
+                {probabilityTrendNote(
+                  relegationTrend,
+                  BASELINE_PROBABILITY,
+                  status.previousGameweek,
+                )}
               </p>
             </div>
           ) : (
@@ -365,8 +386,7 @@ export function HeroBarometer() {
               ))}
             </dl>
             <p className="mt-2 text-[0.625rem] leading-relaxed text-ink-tertiary">
-              Published before kick-off on 4 December. Neither source has
-              published a post-match figure.
+              {simulationCitation(status)}
             </p>
           </div>
         </figure>
@@ -378,31 +398,21 @@ export function HeroBarometer() {
           value={position}
           tone={isPresentDay ? "default" : "alarm"}
           trend={positionMetric?.trend}
-          note={
-            isPresentDay
-              ? "Nineteenth. The win over Coventry closed the gap to 17th to a single point."
-              : "Nineteenth in the table after thirteen matches."
-          }
+          note={positionNote(viewed)}
         />
         <StatBento
           eyebrow="Points"
           value={points}
           tone="gold"
-          note={
-            isPresentDay
-              ? "Three points gained against Coventry City."
-              : "Eight points from thirteen matches."
-          }
+          note={pointsNote(viewed)}
         />
         <StatBento
           eyebrow={copy.hero.points}
-          value={projectedMetric?.value ?? `${presentDaySimulation.expectedPoints.toFixed(1)} pts`}
+          value={projectedMetric?.value ?? `${currentSimulation.expectedPoints.toFixed(1)} pts`}
           tone="default"
-          note={
-            isPresentDay
-              ? "Mean total across 10,000 simulated seasons from the Matchday 14 table."
-              : "Mean total across 10,000 simulated seasons from the Matchday 13 table."
-          }
+          note={simulationNote(
+            isPresentDay ? currentSimulation : previousSimulation,
+          )}
         />
       </div>
     </section>

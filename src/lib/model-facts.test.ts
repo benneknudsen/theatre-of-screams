@@ -1,14 +1,237 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import raw from "../data/simulation.json" with { type: "json" };
-import statusRaw from "../data/status.json" with { type: "json" };
 import { formatProbability, modelProse } from "./model-facts.ts";
+import { shortClubName } from "./season-facts.ts";
 import type { Simulation } from "./simulation.ts";
 import type { Status } from "./status.ts";
 
-const simulation = raw as Simulation;
-const statusData = statusRaw as Status;
+/**
+ * Explicit MD15 fixture: lost the latest match away, still 19th on 11.
+ * Every status below derives from this fixture object, never from the
+ * committed status file, so the next matchday cannot break these tests.
+ */
+function md15Status(): Status {
+  return {
+    updatedAt: "2026-12-13T21:19:36.863Z",
+    gameweek: 15,
+    previousGameweek: 14,
+    played: 15,
+    won: 2,
+    drawn: 5,
+    lost: 8,
+    points: 11,
+    goalsFor: 19,
+    goalsAgainst: 32,
+    goalDifference: -13,
+    position: 19,
+    pointsFromSafety: 2,
+    safety: { position: 17, team: "Sunderland", points: 13, gap: 2 },
+    table: { previous: [], current: [] },
+    form: {
+      previous: {
+        position: 19,
+        played: 14,
+        points: 11,
+        won: 2,
+        drawn: 5,
+        lost: 7,
+        goalsFor: 18,
+        goalsAgainst: 30,
+        lastFive: [],
+        lastWin: {
+          gameweek: 14,
+          opponent: "Coventry City",
+          atHome: true,
+          score: "3-1",
+          kickoff: 1796488500000,
+        },
+        winlessRun: 0,
+        concededLastThree: 7,
+        concededSeasonFirstThree: 6,
+        manager: {
+          firstGameweek: 11,
+          matches: 4,
+          points: 3,
+          conceded: 11,
+          firstThree: { points: 0, conceded: 10 },
+        },
+      },
+      current: {
+        position: 19,
+        played: 15,
+        points: 11,
+        won: 2,
+        drawn: 5,
+        lost: 8,
+        goalsFor: 19,
+        goalsAgainst: 32,
+        lastFive: [],
+        lastWin: {
+          gameweek: 14,
+          opponent: "Coventry City",
+          atHome: true,
+          score: "3-1",
+          kickoff: 1796488500000,
+        },
+        winlessRun: 1,
+        concededLastThree: 5,
+        concededSeasonFirstThree: 6,
+        manager: {
+          firstGameweek: 11,
+          matches: 5,
+          points: 3,
+          conceded: 13,
+          firstThree: { points: 0, conceded: 10 },
+        },
+      },
+    },
+    manager: {
+      firstGameweek: 11,
+      matches: 5,
+      points: 3,
+      conceded: 13,
+      firstThree: { points: 0, conceded: 10 },
+    },
+    lastMatch: {
+      gameweek: 15,
+      opponent: "Crystal Palace",
+      atHome: false,
+      score: "1-2",
+      goalsFor: 1,
+      goalsAgainst: 2,
+      kickoff: 1797188400000,
+    },
+    nextMatch: {
+      gameweek: 16,
+      opponent: "Arsenal",
+      atHome: false,
+      score: null,
+      goalsFor: null,
+      goalsAgainst: null,
+      kickoff: 1797784200000,
+    },
+  };
+}
+
+/** Explicit MD14 fixture: the latest match is the home win in this object. */
+function coventryStatus(): Status {
+  return {
+    ...md15Status(),
+    gameweek: 14,
+    previousGameweek: 13,
+    played: 14,
+    lost: 7,
+    goalsFor: 18,
+    goalsAgainst: 30,
+    lastMatch: {
+      gameweek: 14,
+      opponent: "Coventry City",
+      atHome: true,
+      score: "3-1",
+      goalsFor: 3,
+      goalsAgainst: 1,
+      kickoff: 1796488500000,
+    },
+  };
+}
+
+/** Explicit MD16 fixture: won 2–0 away in gameweek 16, 16 played, 14 points. */
+function md16Status(): Status {
+  return {
+    ...md15Status(),
+    gameweek: 16,
+    previousGameweek: 15,
+    played: 16,
+    won: 3,
+    points: 14,
+    goalsFor: 21,
+    goalDifference: -11,
+    safety: { position: 17, team: "Sunderland", points: 15, gap: 1 },
+    pointsFromSafety: 1,
+    manager: {
+      firstGameweek: 11,
+      matches: 6,
+      points: 6,
+      conceded: 13,
+      firstThree: { points: 0, conceded: 10 },
+    },
+    lastMatch: {
+      gameweek: 16,
+      opponent: "Arsenal",
+      atHome: false,
+      score: "2-0",
+      goalsFor: 2,
+      goalsAgainst: 0,
+      kickoff: 1797784200000,
+    },
+    nextMatch: {
+      gameweek: 17,
+      opponent: "Liverpool",
+      atHome: false,
+      score: null,
+      goalsFor: null,
+      goalsAgainst: null,
+      kickoff: 1798390200000,
+    },
+  };
+}
+
+/** Explicit simulation fixture at the MD15 values the prose test asserts. */
+function simulationFixture(overrides: Partial<Simulation> = {}): Simulation {
+  const snapshot = (
+    throughGameweek: number,
+    relegationProbability: number,
+  ) => ({
+    throughGameweek,
+    matchesPlayed: throughGameweek * 10,
+    remainingFixtures: 380 - throughGameweek * 10,
+    pointsAtCutoff: 11,
+    positionAtCutoff: 19,
+    relegationProbability,
+    expectedPoints: 41.7,
+    meanPosition: 16.04,
+  });
+
+  return {
+    model: {
+      name: "The Screams Model",
+      method: "Poisson goal model",
+      runs: 10000,
+      seed: 1,
+      generatedAt: "2026-12-13T21:19:36.863Z",
+      source: "fixture",
+      homeAverageGoals: 1.5,
+      horizon: {
+        halfLifeMatchdays: 20,
+        flatten: 0.3,
+        priorSeason: 0.5,
+        priorMatches: 100,
+      },
+    },
+    variants: {
+      ratingsAtFaceValue: 14.8,
+      equalTeams: 47.9,
+      formOnly: 59.9,
+    },
+    references: {
+      asOf: "2026-12-13",
+      note: "fixture",
+      source: "fixture",
+      url: "https://example.invalid",
+      models: [
+        { name: "Opta supercomputer", relegationProbability: 39.4 },
+        { name: "Sky Sports supercomputer", relegationProbability: 48 },
+      ],
+    },
+    snapshots: {
+      previous: snapshot(14, 37.8),
+      current: snapshot(15, 37.7),
+    },
+    delta: -0.1,
+    ...overrides,
+  };
+}
 
 test("formatProbability keeps whole numbers bare and rounds others to one decimal", () => {
   assert.equal(formatProbability(48), "48%");
@@ -17,30 +240,28 @@ test("formatProbability keeps whole numbers bare and rounds others to one decima
   assert.equal(formatProbability(20.1), "20.1%");
 });
 
-test("modelProse renders the committed simulation word for word", () => {
+test("modelProse renders the fixture simulation word for word", () => {
+  const fixtureStatus = md15Status();
+  const opponent = fixtureStatus.lastMatch?.opponent;
+
   assert.equal(
-    modelProse(),
-    "Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 13 games carry little signal, so it keeps 30% of the raw edge. It gives 46% before Coventry and 38% after. Take this season's goals at face value and the same method says 20.1%; treat every club as equal and it says 44.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.",
+    modelProse(simulationFixture(), fixtureStatus),
+    `Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 38% before ${opponent} and 38% after. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
   );
 });
 
 test("modelProse reads the before and after figures from their own snapshots", () => {
+  const base = simulationFixture();
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     snapshots: {
-      ...simulation.snapshots,
-      current: {
-        ...simulation.snapshots.current,
-        relegationProbability: 51.2,
-      },
+      previous: { ...base.snapshots.previous, relegationProbability: 46.4 },
+      current: { ...base.snapshots.current, relegationProbability: 51.2 },
     },
-    variants: {
-      ...simulation.variants,
-      equalTeams: 44,
-    },
+    variants: { ...base.variants, equalTeams: 44 },
   };
 
-  const prose = modelProse(fixture);
+  const prose = modelProse(fixture, coventryStatus());
 
   assert.ok(prose.includes("It gives 46% before Coventry and 51% after."));
   assert.ok(prose.includes("treat every club as equal and it says 44%."));
@@ -48,114 +269,186 @@ test("modelProse reads the before and after figures from their own snapshots", (
 });
 
 test("modelProse reads the previous snapshot's relegation probability", () => {
+  const base = simulationFixture();
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     snapshots: {
-      ...simulation.snapshots,
-      previous: {
-        ...simulation.snapshots.previous,
-        relegationProbability: 51.2,
-      },
+      previous: { ...base.snapshots.previous, relegationProbability: 51.2 },
+      current: { ...base.snapshots.current, relegationProbability: 37.6 },
     },
   };
 
   assert.ok(
-    modelProse(fixture).includes(
+    modelProse(fixture, coventryStatus()).includes(
       "It gives 51% before Coventry and 38% after.",
     ),
   );
 });
 
 test("modelProse reads the ratings-at-face-value variant", () => {
+  const base = simulationFixture();
   const fixture: Simulation = {
-    ...simulation,
-    variants: {
-      ...simulation.variants,
-      ratingsAtFaceValue: 27.5,
-    },
+    ...base,
+    variants: { ...base.variants, ratingsAtFaceValue: 27.5 },
   };
 
   assert.ok(
-    modelProse(fixture).includes(
+    modelProse(fixture, md15Status()).includes(
       "Take this season's goals at face value and the same method says 27.5%;",
     ),
   );
 });
 
 test("modelProse reads the first reference's relegation probability", () => {
-  const [first, second] = simulation.references.models;
+  const base = simulationFixture();
+  const [first, second] = base.references.models;
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     references: {
-      ...simulation.references,
+      ...base.references,
       models: [{ ...first, relegationProbability: 35.2 }, second],
     },
   };
 
-  assert.ok(modelProse(fixture).includes("Opta publishes 35.2%"));
+  assert.ok(
+    modelProse(fixture, md15Status()).includes("Opta publishes 35.2%"),
+  );
 });
 
 test("modelProse reads the second reference's name", () => {
-  const [first, second] = simulation.references.models;
+  const base = simulationFixture();
+  const [first, second] = base.references.models;
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     references: {
-      ...simulation.references,
+      ...base.references,
       models: [first, { ...second, name: "Opta supercomputer" }],
     },
   };
 
-  const prose = modelProse(fixture);
+  const prose = modelProse(fixture, md15Status());
 
   assert.ok(prose.includes("and Opta 48%, both before kick-off."));
   assert.ok(!prose.includes("supercomputer"));
 });
 
 test("modelProse reads the horizon flattening as a percentage", () => {
+  const base = simulationFixture();
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     model: {
-      ...simulation.model,
-      horizon: {
-        ...simulation.model.horizon,
-        flatten: 0.25,
-      },
+      ...base.model,
+      horizon: { ...base.model.horizon, flatten: 0.25 },
     },
   };
 
-  const prose = modelProse(fixture);
+  const prose = modelProse(fixture, md15Status());
 
   assert.ok(prose.includes("it keeps 25% of the raw edge"));
   assert.ok(!prose.includes("30%"));
 });
 
-test("modelProse reads the previous snapshot's gameweek", () => {
+test("modelProse reads the current snapshot's gameweek", () => {
+  const base = simulationFixture();
   const fixture: Simulation = {
-    ...simulation,
+    ...base,
     snapshots: {
-      ...simulation.snapshots,
+      previous: { ...base.snapshots.previous, throughGameweek: 99 },
+      current: { ...base.snapshots.current, throughGameweek: 12 },
+    },
+  };
+
+  const prose = modelProse(fixture, md15Status());
+
+  assert.ok(prose.includes("12 games carry little signal"), prose);
+  assert.ok(!prose.includes("99 games carry little signal"), prose);
+});
+
+test("modelProse reads the last opponent and shortens it for prose", () => {
+  const fixtureStatus = md16Status();
+  const opponent = fixtureStatus.lastMatch?.opponent;
+  const base = simulationFixture();
+  const simFixture: Simulation = {
+    ...base,
+    snapshots: {
+      previous: { ...base.snapshots.previous, relegationProbability: 46.4 },
+      current: { ...base.snapshots.current, relegationProbability: 37.6 },
+    },
+  };
+
+  assert.ok(
+    modelProse(simFixture, fixtureStatus).includes(
+      `It gives 46% before ${opponent} and 38% after.`,
+    ),
+  );
+});
+
+test("Manchester City is Man City in the prose short name too (AC78)", () => {
+  // Both short-name helpers share the one explicit map in season-facts:
+  // the model prose must never collapse either Manchester club to a
+  // bare, ambiguous "Manchester".
+  assert.equal(shortClubName("Manchester City"), "Man City");
+  assert.equal(shortClubName("Manchester United"), "Manchester United");
+
+  const cityStatus: Status = {
+    ...md15Status(),
+    lastMatch: {
+      gameweek: 15,
+      opponent: "Manchester City",
+      atHome: true,
+      score: "1-1",
+      goalsFor: 1,
+      goalsAgainst: 1,
+      kickoff: 1797188400000,
+    },
+  };
+  const cityProse = modelProse(simulationFixture(), cityStatus);
+  assert.ok(cityProse.includes("before Man City and"), cityProse);
+  assert.ok(!cityProse.includes("before Manchester and"), cityProse);
+
+  const unitedStatus: Status = {
+    ...md15Status(),
+    lastMatch: {
+      gameweek: 15,
+      opponent: "Manchester United",
+      atHome: true,
+      score: "0-0",
+      goalsFor: 0,
+      goalsAgainst: 0,
+      kickoff: 1797188400000,
+    },
+  };
+  const unitedProse = modelProse(simulationFixture(), unitedStatus);
+  assert.ok(
+    unitedProse.includes("before Manchester United and"),
+    unitedProse,
+  );
+});
+
+test("modelProse follows an MD16 win instead of the MD15 defeat", () => {
+  const fixtureStatus = md16Status();
+  const opponent = fixtureStatus.lastMatch?.opponent;
+  const previousOpponent = md15Status().lastMatch?.opponent;
+  const base = simulationFixture();
+  const simFixture: Simulation = {
+    ...base,
+    snapshots: {
       previous: {
-        ...simulation.snapshots.previous,
-        throughGameweek: 12,
+        ...base.snapshots.previous,
+        throughGameweek: 15,
+        relegationProbability: 37.7,
+      },
+      current: {
+        ...base.snapshots.current,
+        throughGameweek: 16,
+        relegationProbability: 29.6,
       },
     },
   };
 
-  assert.ok(modelProse(fixture).includes("12 games carry little signal"));
-});
+  const prose = modelProse(simFixture, fixtureStatus);
 
-test("modelProse reads the last opponent and shortens it for prose", () => {
-  const lastMatch = statusData.lastMatch;
-  assert.ok(lastMatch, "the committed status has a last match");
-
-  const fixture: Status = {
-    ...statusData,
-    lastMatch: { ...lastMatch, opponent: "Arsenal" },
-  };
-
-  assert.ok(
-    modelProse(simulation, fixture).includes(
-      "It gives 46% before Arsenal and 38% after.",
-    ),
-  );
+  assert.ok(prose.includes(`It gives 38% before ${opponent} and 30% after.`));
+  assert.ok(prose.includes("16 games carry little signal"));
+  assert.ok(!prose.includes(String(previousOpponent)));
 });

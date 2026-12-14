@@ -1,6 +1,6 @@
 import { formatGoalDifference } from "./league-table.ts";
 import { formatProbability } from "./model-facts.ts";
-import { MODELLED_EXPOSURE, shortClubName } from "./season-facts.ts";
+import { exposureFor, homeFirstScore, shortClubName } from "./season-facts.ts";
 import type { SnapshotMode } from "../types/snapshot.ts";
 import type { FormEntry, Status } from "./status.ts";
 import type { Simulation, SimulationSnapshot } from "./simulation.ts";
@@ -29,18 +29,18 @@ function leagueGames(count: number): string {
  * last week's points or next week's result.
  */
 function formFor(status: Status, mode: SnapshotMode): FormEntry {
-  return mode === "pre_match" ? status.form.previous : status.form.current;
+  return mode === "previous" ? status.form.previous : status.form.current;
 }
 
 function tableFor(status: Status, mode: SnapshotMode) {
-  return mode === "pre_match" ? status.table.previous : status.table.current;
+  return mode === "previous" ? status.table.previous : status.table.current;
 }
 
 function snapshotFor(
   simulation: Simulation,
   mode: SnapshotMode,
 ): SimulationSnapshot {
-  return mode === "pre_match"
+  return mode === "previous"
     ? simulation.snapshots.previous
     : simulation.snapshots.current;
 }
@@ -58,7 +58,7 @@ function bigChancesFact(
   squad: SquadData,
   mode: SnapshotMode,
 ): string | null {
-  if (mode !== "post_coventry") return null;
+  if (mode !== "current") return null;
   if (squad.entities?.big_chances_missed !== "ok") return null;
 
   const missed = squad.players.reduce(
@@ -80,7 +80,7 @@ function bigChancesFact(
 function modelFact(simulation: Simulation, mode: SnapshotMode): string {
   const snapshot = snapshotFor(simulation, mode);
 
-  if (mode === "pre_match") {
+  if (mode === "previous") {
     return `${formatProbability(snapshot.relegationProbability)} to go down from ${snapshot.pointsAtCutoff} points at matchday ${snapshot.throughGameweek}.`;
   }
 
@@ -123,8 +123,10 @@ function neighbourFact(status: Status, mode: SnapshotMode): string | null {
   return `${standing}; goal difference ${formatGoalDifference(united.goalDifference)} to ${formatGoalDifference(above.goalDifference)}.`;
 }
 
-function exposureFact(mode: SnapshotMode): string {
-  return `${MODELLED_EXPOSURE[mode]} is the modelled cost of relegation. The archive keeps the receipt.`;
+function exposureFact(status: Status, mode: SnapshotMode): string {
+  const exposure = exposureFor(formFor(status, mode));
+
+  return `${exposure} is the modelled cost of relegation. The archive keeps the receipt.`;
 }
 
 /**
@@ -138,7 +140,7 @@ function winlessFact(status: Status, mode: SnapshotMode): string | null {
   const latest = form.lastFive[0];
   if (!latest) return null;
 
-  const score = latest.score.replace("-", "–");
+  const score = homeFirstScore(latest);
   const venue = latest.atHome ? "at home to" : "away at";
   const opponent = shortClubName(latest.opponent);
   const result = `${score} ${venue} ${opponent}`;
@@ -150,7 +152,7 @@ function winlessFact(status: Status, mode: SnapshotMode): string | null {
   // Only the present-day snapshot has a form entry behind it to attribute the
   // broken run to; the matchday-13 snapshot is the oldest one the feed keeps.
   const brokenRun =
-    mode === "post_coventry" ? status.form.previous.winlessRun : 0;
+    mode === "current" ? status.form.previous.winlessRun : 0;
   if (brokenRun > 0) {
     return `${leagueGames(brokenRun)} without a win, then a ${result}.`;
   }
@@ -179,7 +181,7 @@ export function absurdFacts(
     pointsFact(form, simulation, mode),
     concededFact(form),
     neighbourFact(status, mode),
-    exposureFact(mode),
+    exposureFact(status, mode),
     winlessFact(status, mode),
   ].filter((fact): fact is string => fact !== null);
 }

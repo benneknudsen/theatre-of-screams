@@ -38,6 +38,20 @@ export interface FormLastWin {
   kickoff: number | null;
 }
 
+/**
+ * The manager's record in charge, derived from every United match in the
+ * season at or after `firstGameweek`. That gameweek is the one fixed fact
+ * about the appointment; matches, points and conceded always move with the
+ * feed, so a finished match updates this block without an edit.
+ */
+export interface ManagerRecord {
+  firstGameweek: number;
+  matches: number;
+  points: number;
+  conceded: number;
+  firstThree: { points: number; conceded: number };
+}
+
 export interface FormEntry {
   position: number;
   played: number;
@@ -55,6 +69,8 @@ export interface FormEntry {
   concededLastThree: number;
   /** Conceded in the season's opening three matches, not the manager's. */
   concededSeasonFirstThree: number;
+  /** The manager's record in charge at this snapshot. */
+  manager: ManagerRecord;
 }
 
 export interface StatusForm {
@@ -106,6 +122,8 @@ export interface Status {
   safety: StatusSafety;
   table: StatusTable;
   form: StatusForm;
+  /** The manager's record in charge in the current snapshot. */
+  manager: ManagerRecord;
   lastMatch: MatchSummary | null;
   nextMatch: MatchSummary | null;
 }
@@ -120,7 +138,11 @@ export function ordinal(value: number): string {
   return `${value}${suffix}`;
 }
 
-/** "Beat Coventry City 3–1" / "Lost 2–1 at Newcastle United". */
+/**
+ * "Beat Coventry City 3–1 at home" / "Lost to Crystal Palace 2–1 away":
+ * the scoreline is home team first, matching the rest of the page, so an
+ * away score is flipped from United's perspective in the feed.
+ */
 export function resultLine(match: MatchSummary | null): string | null {
   if (!match || !match.score || match.goalsFor == null || match.goalsAgainst == null) {
     return null;
@@ -129,7 +151,9 @@ export function resultLine(match: MatchSummary | null): string | null {
   const won = match.goalsFor > match.goalsAgainst;
   const drew = match.goalsFor === match.goalsAgainst;
   const verb = won ? "Beat" : drew ? "Drew with" : "Lost to";
-  const score = match.score.replace("-", "–");
+  const score = match.atHome
+    ? `${match.goalsFor}–${match.goalsAgainst}`
+    : `${match.goalsAgainst}–${match.goalsFor}`;
   const venue = match.atHome ? "at home" : "away";
 
   return `${verb} ${match.opponent} ${score} ${venue}`;

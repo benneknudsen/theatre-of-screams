@@ -1,4 +1,5 @@
 import raw from "../data/simulation.json" with { type: "json" };
+import { shortClubName } from "./season-facts.ts";
 import { status, type Status } from "./status.ts";
 import type {
   Simulation,
@@ -29,30 +30,11 @@ function sourceName(name: string): string {
 }
 
 /**
- * Club suffixes the prose may drop. Prose only — tables and result lines keep
- * the full name from the feed.
+ * The prose short name comes from the one shared source in
+ * `season-facts.ts` (`shortClubName`), so both Manchester clubs keep
+ * their unambiguous forms here too: "Manchester City" → "Man City",
+ * never a bare "Manchester" colliding with United.
  */
-const CLUB_SUFFIXES = [
-  "City",
-  "United",
-  "Town",
-  "Rovers",
-  "Albion",
-  "Wanderers",
-  "Forest",
-] as const;
-
-/**
- * "Coventry City" → "Coventry", "Nottingham Forest" → "Nottingham", but
- * "Arsenal" stays "Arsenal". Prose only; never use this for a result line.
- */
-function shortOpponent(name: string): string {
-  const suffix = CLUB_SUFFIXES.find((candidate) =>
-    name.endsWith(` ${candidate}`),
-  );
-
-  return suffix ? name.slice(0, name.length - suffix.length - 1) : name;
-}
 
 /** "Opta publishes 39.4% and Sky Sports 48%", in reference order. */
 function publishedForecasts(models: SimulationModelReference[]): string {
@@ -74,9 +56,9 @@ export function modelProse(
   const before = Math.round(sim.snapshots.previous.relegationProbability);
   const after = Math.round(sim.snapshots.current.relegationProbability);
   const { flatten, halfLifeMatchdays } = sim.model.horizon;
-  const throughGameweek = sim.snapshots.previous.throughGameweek;
+  const throughGameweek = sim.snapshots.current.throughGameweek;
   const opponent = statusData.lastMatch
-    ? shortOpponent(statusData.lastMatch.opponent)
+    ? shortClubName(statusData.lastMatch.opponent)
     : "kick-off";
 
   return [

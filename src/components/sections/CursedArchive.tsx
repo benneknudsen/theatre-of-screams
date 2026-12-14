@@ -4,23 +4,13 @@ import { useSnapshot } from "@/context/SnapshotContext";
 import { AbsurdityIndex } from "@/components/archive/AbsurdityIndex";
 import { DropZoneTable } from "@/components/archive/DropZoneTable";
 import { SquadFlopIndex } from "@/components/archive/SquadFlopIndex";
-import { archiveSummary } from "@/lib/season-facts";
-import { status } from "@/lib/status";
+import { dropZoneCaption } from "@/lib/league-table";
+import { archiveSummary, snapshotGameweek } from "@/lib/season-facts";
+import { ordinal, status } from "@/lib/status";
 
 const HISTORIC_PPG = 32 / 42;
 const SECTION_CLASS =
   "relative scroll-mt-[var(--chrome-offset)] overflow-clip border-t border-hairline py-16 sm:py-24";
-
-function ordinal(value: number) {
-  const tens = value % 100;
-  const units = value % 10;
-
-  if (units === 1 && tens !== 11) return `${value}st`;
-  if (units === 2 && tens !== 12) return `${value}nd`;
-  if (units === 3 && tens !== 13) return `${value}rd`;
-
-  return `${value}th`;
-}
 
 export function CursedArchive() {
   const { data, isPresentDay } = useSnapshot();
@@ -50,7 +40,7 @@ export function CursedArchive() {
           <p className="mt-5 max-w-[58ch] text-base leading-relaxed text-ink-secondary sm:text-lg">
             {isPresentDay
               ? archiveSummary(status)
-              : `Matchday ${status.previousGameweek} standings · the bottom six. United's full record sits inside the club cell so the table survives every screen.`}
+              : `${dropZoneCaption(status.previousGameweek)}. United's full record sits inside the club cell so the table survives every screen.`}
           </p>
         </header>
 
@@ -72,7 +62,7 @@ export function CursedArchive() {
 
             <article className="bento-card p-6 sm:p-8">
               <p className="type-eyebrow">
-                2026–27 · Matchday {data.played}
+                2026–27 · Matchday {snapshotGameweek(status, isPresentDay)}
               </p>
               <p className="mt-4 type-stat text-5xl text-ink sm:text-6xl">
                 {ordinal(data.position)}

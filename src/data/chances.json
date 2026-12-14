@@ -1,0 +1,48 @@
+{
+  "sourceEntity": "big_chance_missed",
+  "compSeasonId": 841,
+  "teamId": 12,
+  "total": 25,
+  "players": [
+    {
+      "name": "Bryan Mbeumo",
+      "missed": 9
+    },
+    {
+      "name": "Amad Diallo",
+      "missed": 4
+    },
+    {
+      "name": "Bruno Fernandes",
+      "missed": 3
+    },
+    {
+      "name": "Patrick Dorgu",
+      "missed": 3
+    },
+    {
+      "name": "Marcus Rashford",
+      "missed": 2
+    },
+    {
+      "name": "Mason Mount",
+      "missed": 1
+    },
+    {
+      "name": "Matheus Cunha",
+      "missed": 1
+    },
+    {
+      "name": "Youri Tielemans",
+      "missed": 1
+    },
+    {
+      "name": "Joshua Zirkzee",
+      "missed": 1
+    },
+    {
+      "name": "Harry Maguire",
+      "missed": 0
+    }
+  ]
+}

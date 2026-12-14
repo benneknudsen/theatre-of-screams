@@ -2,13 +2,9 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { absurdFacts } from "./absurd-facts.ts";
+import type { ChancesData } from "./chances.ts";
 import { splitFactNumbers } from "./fact-tokens.ts";
 import type { Simulation } from "./simulation.ts";
-import {
-  SQUAD_ENTITY_KEYS,
-  type SquadData,
-  type SquadEntities,
-} from "./squad.ts";
 import type { FormEntry, Status } from "./status.ts";
 import type { SnapshotMode } from "../types/snapshot.ts";
 
@@ -21,14 +17,34 @@ function numericTexts(fact: string): string[] {
 }
 
 test("splits a fact into at least two numeric tokens and leaves the prose alone", () => {
-  const fact = "24 big chances missed — 1.7 a match, and counting.";
+  // The input is the sentence the app actually produces for this fixture:
+  // the chances total over the matches the current snapshot has played,
+  // read back out of `absurdFacts` instead of written down here.
+  const chancesData: ChancesData = {
+    sourceEntity: "big_chance_missed",
+    compSeasonId: 841,
+    teamId: 12,
+    total: 25,
+    players: [{ name: "Alpha", missed: 25 }],
+  };
+  const played = MD15_STATUS.form.current.played;
+  const fact = absurdFacts(
+    MD15_STATUS,
+    MD15_SIMULATION,
+    "current",
+    chancesData,
+  ).find((candidate) => candidate.includes("big chances missed"));
+  if (!fact) assert.fail("absurdFacts produced no big-chances sentence");
   const tokens = splitFactNumbers(fact);
 
   assert.ok(
     numericTexts(fact).length >= 2,
     `expected at least two numbers in: ${fact}`,
   );
-  assert.deepEqual(numericTexts(fact), ["24", "1.7"]);
+  assert.deepEqual(numericTexts(fact), [
+    String(chancesData.total),
+    (chancesData.total / played).toFixed(1),
+  ]);
   assert.equal(
     tokens.map((token) => token.text).join(""),
     fact,
@@ -196,34 +212,6 @@ function simulationFixture(
   };
 }
 
-const SQUAD: SquadData = {
-  updatedAt: "2026-12-13T21:19:36.863Z",
-  compSeason: 841,
-  teamId: 12,
-  entities: Object.fromEntries(
-    SQUAD_ENTITY_KEYS.map((key) => [key, "ok"]),
-  ) as SquadEntities,
-  players: [
-    {
-      id: 1,
-      name: "Alpha",
-      shirt: 1,
-      position: "Midfielder",
-      nation: "England",
-      ageYears: 25,
-      appearances: 15,
-      minutes: 1200,
-      goals: 0,
-      assists: 0,
-      yellowCards: 0,
-      redCards: 0,
-      errorsLeadingToGoal: 0,
-      bigChancesMissed: 4,
-      duelsWon: 0,
-    },
-  ],
-};
-
 /** Explicit MD15 fixture: lost 1–2 away at Crystal Palace, 15 played, 11 points. */
 const MD15_STATUS = statusFixture(
   formEntry({
@@ -314,7 +302,7 @@ const MD16_SIMULATION = simulationFixture(15, 16, 37.7, 29.6);
 
 test("MD16-variant facts reassemble exactly and carry the new numbers", () => {
   for (const mode of MODES) {
-    for (const fact of absurdFacts(MD16_STATUS, MD16_SIMULATION, SQUAD, mode)) {
+    for (const fact of absurdFacts(MD16_STATUS, MD16_SIMULATION, mode)) {
       const tokens = splitFactNumbers(fact);
 
       assert.equal(
@@ -329,7 +317,7 @@ test("MD16-variant facts reassemble exactly and carry the new numbers", () => {
     }
   }
 
-  const post = absurdFacts(MD16_STATUS, MD16_SIMULATION, SQUAD, "current");
+  const post = absurdFacts(MD16_STATUS, MD16_SIMULATION, "current");
   assert.ok(post.some((fact) => fact.startsWith("14 points banked")), post.join("\n"));
   assert.ok(
     post.some((fact) => fact.startsWith("1 league game without a win, then a")),
@@ -339,7 +327,7 @@ test("MD16-variant facts reassemble exactly and carry the new numbers", () => {
 
 test("every MD15-fixture fact reassembles exactly and carries a number", () => {
   for (const mode of MODES) {
-    for (const fact of absurdFacts(MD15_STATUS, MD15_SIMULATION, SQUAD, mode)) {
+    for (const fact of absurdFacts(MD15_STATUS, MD15_SIMULATION, mode)) {
       const tokens = splitFactNumbers(fact);
 
       assert.equal(

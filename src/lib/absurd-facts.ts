@@ -1,10 +1,12 @@
+import copy from "../../docs/design/copy.en.json" with { type: "json" };
+import { chances, type ChancesData } from "./chances.ts";
+import { copyFacts, fillTemplate } from "./copy-facts.ts";
 import { formatGoalDifference } from "./league-table.ts";
 import { formatProbability } from "./model-facts.ts";
 import { exposureFor, homeFirstScore, shortClubName } from "./season-facts.ts";
 import type { SnapshotMode } from "../types/snapshot.ts";
 import type { FormEntry, Status } from "./status.ts";
 import type { Simulation, SimulationSnapshot } from "./simulation.ts";
-import type { SquadData } from "./squad.ts";
 
 const UNITED = "Manchester United";
 
@@ -46,28 +48,29 @@ function snapshotFor(
 }
 
 /**
- * Squad facts describe the present-day player feed. There is no squad snapshot
- * for matchday 13, so the pre-match view omits them rather than pairing a
- * current-season figure with an older table.
+ * Big chances missed describe the present-day player feed. There is no
+ * chances snapshot for the previous matchday, so the pre-match view omits
+ * the sentence rather than pairing a current-season figure with an older
+ * table.
  *
- * A missing entity means the feed failed and the pipeline wrote zeros, so the
- * sentence is dropped: "0 big chances missed" would be an invented fact.
+ * Guard: a missing chances file, or a total that is missing, null or zero,
+ * drops the sentence entirely — "0 big chances missed" would be an
+ * invented fact. The numbers themselves are derived, never placeholders
+ * left in the sentence: the count is the file's `total` and the rate is
+ * that total over the matches the current snapshot has played.
  */
 function bigChancesFact(
-  form: FormEntry,
-  squad: SquadData,
+  status: Status,
+  simulation: Simulation,
+  chancesData: ChancesData | null,
   mode: SnapshotMode,
 ): string | null {
   if (mode !== "current") return null;
-  if (squad.entities?.big_chances_missed !== "ok") return null;
 
-  const missed = squad.players.reduce(
-    (total, player) => total + player.bigChancesMissed,
-    0,
-  );
-  const perMatch = form.played > 0 ? missed / form.played : 0;
+  if (chancesData == null || !(chancesData.total > 0)) return null;
 
-  return `${missed} big chances missed — ${formatRate(perMatch)} a match, and counting.`;
+  const facts = copyFacts(status, simulation, "en-GB", chancesData);
+  return fillTemplate(copy.absurdity.bigChancesMissed, facts);
 }
 
 /**
@@ -164,19 +167,20 @@ function winlessFact(status: Status, mode: SnapshotMode): string | null {
  * The absurdity index: wry sentences, each opening with a number derived from
  * the committed pipeline data. `mode` selects the snapshot, so the matchday-13
  * view never states a result that had not been played. Nothing here is
- * hand-written fact — mutating `status`, `simulation` or `squad` changes the
- * sentence it feeds.
+ * hand-written fact — mutating `status`, `simulation` or `chancesData`
+ * changes the sentence it feeds. `chancesData` defaults to the committed
+ * chances file; callers (and tests) may pass their own.
  */
 export function absurdFacts(
   status: Status,
   simulation: Simulation,
-  squad: SquadData,
   mode: SnapshotMode,
+  chancesData: ChancesData | null = chances,
 ): string[] {
   const form = formFor(status, mode);
 
   return [
-    bigChancesFact(form, squad, mode),
+    bigChancesFact(status, simulation, chancesData, mode),
     modelFact(simulation, mode),
     pointsFact(form, simulation, mode),
     concededFact(form),

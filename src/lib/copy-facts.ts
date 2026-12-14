@@ -11,6 +11,7 @@ import {
   SCENARIO_TOTALS,
   type AbyssScenario,
 } from "./principal-losses.ts";
+import { chances, type ChancesData } from "./chances.ts";
 import { ordinal, type FormEntry, type Status } from "./status.ts";
 import { formatProbabilityValue } from "./probability-format.ts";
 import {
@@ -177,65 +178,11 @@ export function scenarioFacts(
   };
 }
 
-/**
- * The latest-match facts the flop-index copy templates name, taken from the
- * match block `npm run simulate` writes into squad.json (or, when a caller
- * passes none, derived from `status.lastMatch`, which describes the same
- * fixture). `unmatchedEvents` only exists on the match block, so the
- * status-derived form leaves it empty.
- */
-export interface MatchCopySource {
-  gameweek: number;
-  homeTeam: string;
-  awayTeam: string;
-  homeScore: number;
-  awayScore: number;
-  unmatchedEvents: number;
-}
-
-function matchCopyFacts(
-  status: Status,
-  match?: MatchCopySource | null,
-): Record<string, string> {
-  if (match) {
-    return {
-      matchGameweek: String(match.gameweek),
-      matchHomeTeam: match.homeTeam,
-      matchAwayTeam: match.awayTeam,
-      matchHomeScore: String(match.homeScore),
-      matchAwayScore: String(match.awayScore),
-      matchUnmatchedEvents: String(match.unmatchedEvents),
-    };
-  }
-
-  const last = status.lastMatch;
-
-  if (!last || last.goalsFor === null || last.goalsAgainst === null) {
-    return {
-      matchGameweek: String(status.gameweek),
-      matchHomeTeam: "",
-      matchAwayTeam: "",
-      matchHomeScore: "",
-      matchAwayScore: "",
-      matchUnmatchedEvents: "",
-    };
-  }
-
-  return {
-    matchGameweek: String(last.gameweek),
-    matchHomeTeam: last.atHome ? "Manchester United" : last.opponent,
-    matchAwayTeam: last.atHome ? last.opponent : "Manchester United",
-    matchHomeScore: String(last.atHome ? last.goalsFor : last.goalsAgainst),
-    matchAwayScore: String(last.atHome ? last.goalsAgainst : last.goalsFor),
-    matchUnmatchedEvents: "",
-  };
-}
-
 export function copyFacts(
   status: Status,
   simulation: Simulation,
   locale: "da-DK" | "en-GB" = "en-GB",
-  match?: MatchCopySource | null,
+  chancesData: ChancesData | null = chances,
 ): Record<string, string> {
   const current = status.form.current;
   const previous = status.form.previous;
@@ -281,10 +228,9 @@ export function copyFacts(
         : "defeat";
 
   const relegationTotal = `£${SCENARIO_TOTALS.relegation}M`;
+  const chancesTotal = chancesData?.total ?? 0;
 
   return {
-    ...matchCopyFacts(status, match),
-
     gameweek: String(status.gameweek),
     previousGameweek: String(status.previousGameweek),
 
@@ -326,6 +272,16 @@ export function copyFacts(
     previousProbability: formatProbabilityValue(
       simulation.snapshots.previous.relegationProbability,
     ),
+    // The big-chances counts for the absurdity-index template
+    // (`absurdity.bigChancesMissed`): the total comes from chances.json,
+    // the rate divides it by the matches the current snapshot has played.
+    // Both stay empty while there is no positive total to state, so a
+    // template filled from these facts can never print a zero count.
+    bigChancesTotal: chancesTotal > 0 ? String(chancesTotal) : "",
+    bigChancesPerMatch:
+      chancesTotal > 0 && current.played > 0
+        ? (chancesTotal / current.played).toFixed(1)
+        : "",
     // The round decomposition, empty when there is no round to attribute
     // so the hero line degrades away instead of naming a residue.
     roundGameweek: round ? String(round.currentGameweek) : "",

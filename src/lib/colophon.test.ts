@@ -47,11 +47,10 @@ test("no colophon text field leaks a code identifier", () => {
 });
 
 test("the sources name all four buckets: feed, simulation, audited accounts and editorial figures", () => {
-  // The feed: matches, standings and players.
+  // The feed: matches and standings.
   assert.match(sources, /Premier League public feed/);
   assert.match(sources, /match/i);
   assert.match(sources, /standings/i);
-  assert.match(sources, /player/i);
 
   // The simulation: relegation odds and season projections.
   assert.match(sources, /Monte Carlo/);

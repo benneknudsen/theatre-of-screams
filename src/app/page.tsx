@@ -108,7 +108,7 @@ export default function Home() {
           >
             <SectionHeading
               id="screams-title"
-              eyebrow="06 // The cursed archive"
+              eyebrow="05 // The cursed archive"
               title="Anatomy of Absurdity"
               intro="Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
             />

@@ -25,7 +25,6 @@ The dashboard includes an interactive snapshot state engine (`SnapshotContext`),
 ### 2. Live PulseLive Premier League Integration
 - Fetches official Premier League table standings via PulseLive API routes.
 - Strict schema validation with **Zod** (`src/lib/types/premier-league.ts`).
-- Secure on-demand ISR revalidation webhook (`/api/revalidate`) with token authentication.
 
 ### 3. Custom SVG & Data Visualisation Craft
 - **§01 Opta Relegation Gauge:** A mathematical 340×340 half-circle SVG gauge (`strokeDasharray`, 180° sweep, 13 tick marks, moving alarm needle).
@@ -58,7 +57,6 @@ The dashboard includes an interactive snapshot state engine (`SnapshotContext`),
 ```
 src/
 ├── app/
-│   ├── api/revalidate/    # On-demand cache revalidation endpoint
 │   ├── icon.tsx           # Dynamic SVG-backed 32x32 app icon
 │   ├── opengraph-image.tsx# Dynamic 1200x630 editorial OG image
 │   ├── twitter-image.tsx  # Dynamic Twitter card export

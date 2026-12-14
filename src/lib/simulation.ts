@@ -79,7 +79,15 @@ export function simulationFor(mode: SnapshotMode) {
     : simulation.snapshots.current;
 }
 
-export const formatProbability = (value: number) => `${Math.round(value)}%`;
+// The shared one-decimal formatters live in the leaf module so the
+// `node --test` suites can import them without resolving `@/` above.
+export {
+  formatProbability,
+  formatProbabilityPoints,
+  formatProbabilityValue,
+  formatPublishedProbability,
+  roundProbability,
+} from "./probability-format.ts";
 
 /** Ordinal label for a mean finishing position, e.g. 18.15 → "18th of 20". */
 export function meanFinishLabel(meanPosition: number) {

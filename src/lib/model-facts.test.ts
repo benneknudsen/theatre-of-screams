@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { formatProbability, modelProse } from "./model-facts.ts";
+import {
+  formatProbability,
+  formatPublishedProbability,
+  modelProse,
+} from "./model-facts.ts";
 import { shortClubName } from "./season-facts.ts";
 import type { Simulation } from "./simulation.ts";
 import type { Status } from "./status.ts";
@@ -238,6 +243,45 @@ test("formatProbability keeps whole numbers bare and rounds others to one decima
   assert.equal(formatProbability(46), "46%");
   assert.equal(formatProbability(39.4), "39.4%");
   assert.equal(formatProbability(20.1), "20.1%");
+  assert.equal(formatProbability(39.0), "39%");
+  assert.equal(formatProbability(39.04), "39%");
+});
+
+test("hero reference list and footnote share one published formatter (issue #26, round 2)", () => {
+  // One decimal, trailing ".0" dropped, for every published reference.
+  assert.equal(formatPublishedProbability(39.4), "39.4%");
+  assert.equal(formatPublishedProbability(48), "48%");
+  assert.equal(formatPublishedProbability(48.0), "48%");
+  assert.equal(formatPublishedProbability(39.0), "39%");
+  assert.equal(formatProbability, formatPublishedProbability);
+
+  // The footnote renders the references through that same formatter.
+  const fixture = simulationFixture();
+  const [first, second] = fixture.references.models;
+  const prose = modelProse(fixture, md15Status());
+  assert.ok(
+    prose.includes(
+      `Opta publishes ${formatPublishedProbability(first.relegationProbability)} and Sky Sports ${formatPublishedProbability(second.relegationProbability)}, both before kick-off.`,
+    ),
+    prose,
+  );
+  assert.ok(prose.includes("Opta publishes 39.4% and Sky Sports 48%"), prose);
+
+  // The hero list renders each reference through the same formatter,
+  // never through its own whole-percent rounding.
+  const root = new URL("../../", import.meta.url);
+  const hero = readFileSync(
+    root.pathname + "src/components/sections/HeroBarometer.tsx",
+    "utf8",
+  );
+  assert.ok(
+    hero.includes("formatPublishedProbability(reference.relegationProbability)"),
+    "hero reference list uses the published formatter",
+  );
+  assert.ok(
+    !hero.includes("Math.round(reference.relegationProbability)"),
+    "hero reference list must not round references separately",
+  );
 });
 
 test("modelProse renders the fixture simulation word for word", () => {
@@ -246,7 +290,7 @@ test("modelProse renders the fixture simulation word for word", () => {
 
   assert.equal(
     modelProse(simulationFixture(), fixtureStatus),
-    `Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 38% before ${opponent} and 38% after. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
+    `Match statistics, standings and squad records are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 37.8% before ${opponent} and 37.7% after. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
   );
 });
 
@@ -263,7 +307,7 @@ test("modelProse reads the before and after figures from their own snapshots", (
 
   const prose = modelProse(fixture, coventryStatus());
 
-  assert.ok(prose.includes("It gives 46% before Coventry and 51% after."));
+  assert.ok(prose.includes("It gives 46.4% before Coventry and 51.2% after."));
   assert.ok(prose.includes("treat every club as equal and it says 44%."));
   assert.ok(!prose.includes("38%"));
 });
@@ -280,7 +324,7 @@ test("modelProse reads the previous snapshot's relegation probability", () => {
 
   assert.ok(
     modelProse(fixture, coventryStatus()).includes(
-      "It gives 51% before Coventry and 38% after.",
+      "It gives 51.2% before Coventry and 37.6% after.",
     ),
   );
 });
@@ -378,7 +422,7 @@ test("modelProse reads the last opponent and shortens it for prose", () => {
 
   assert.ok(
     modelProse(simFixture, fixtureStatus).includes(
-      `It gives 46% before ${opponent} and 38% after.`,
+      `It gives 46.4% before ${opponent} and 37.6% after.`,
     ),
   );
 });
@@ -448,7 +492,7 @@ test("modelProse follows an MD16 win instead of the MD15 defeat", () => {
 
   const prose = modelProse(simFixture, fixtureStatus);
 
-  assert.ok(prose.includes(`It gives 38% before ${opponent} and 30% after.`));
+  assert.ok(prose.includes(`It gives 37.7% before ${opponent} and 29.6% after.`));
   assert.ok(prose.includes("16 games carry little signal"));
   assert.ok(!prose.includes(String(previousOpponent)));
 });

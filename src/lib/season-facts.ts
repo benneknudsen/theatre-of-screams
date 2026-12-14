@@ -6,6 +6,11 @@ import {
   type Status,
 } from "./status.ts";
 import { dropZoneCaption, safetyPhrase } from "./league-table.ts";
+import {
+  formatProbability,
+  formatProbabilityPoints,
+  roundProbability,
+} from "./probability-format.ts";
 import type { TrendIndicator } from "../types/snapshot.ts";
 
 /**
@@ -155,10 +160,12 @@ export function requiredPaceTrend(
 
 /**
  * Trend of the relegation probability against the previous snapshot. The
- * badge and the gauge both render whole percents, so the direction follows
- * the *rounded* change: a move of under half a percentage point rounds to
- * the same whole number the gauge shows and is flat (rendered without an
- * arrow), never a "down 0%" or "up 0%" badge over an unchanged gauge.
+ * badge number is the difference between the two displayed percents —
+ * `round1(current) − round1(previous)` when both sides are known — so it
+ * always matches the gauge and the note by construction, and is flat
+ * only when that displayed difference is 0.0. A flat trend reads
+ * "unchanged", never a numeric zero. Without both sides the raw delta
+ * rounded to one decimal is used.
  */
 export function probabilityTrend(
   delta: number,
@@ -166,29 +173,17 @@ export function probabilityTrend(
   currentProbability?: number,
   baselineProbability?: number,
 ): TrendIndicator {
-  // When both sides are known the badge follows the *rounded* change the
-  // gauge and the note show, so a raw move that rounds to the same whole
-  // percent on both sides is flat with no arrow, and the badge magnitude
-  // is exactly the difference between the two rounded percents. Otherwise
-  // a raw move under half a percentage point is flat.
-  let roundedDelta: number;
-  if (
-    currentProbability !== undefined &&
-    baselineProbability !== undefined
-  ) {
-    roundedDelta =
-      Math.round(currentProbability) - Math.round(baselineProbability);
-  } else if (Math.abs(delta) < 0.5) {
-    roundedDelta = 0;
-  } else {
-    roundedDelta = Math.sign(delta) * Math.round(Math.abs(delta));
-  }
-  if (roundedDelta === 0) {
-    return { direction: "flat", value: "0%", label };
+  const displayedDelta =
+    currentProbability !== undefined && baselineProbability !== undefined
+      ? roundProbability(currentProbability) -
+        roundProbability(baselineProbability)
+      : roundProbability(delta);
+  if (displayedDelta === 0) {
+    return { direction: "flat", value: "unchanged", label };
   }
   return {
-    direction: roundedDelta > 0 ? "up" : "down",
-    value: `${Math.abs(roundedDelta)}%`,
+    direction: displayedDelta > 0 ? "up" : "down",
+    value: formatProbabilityPoints(displayedDelta),
     label,
   };
 }
@@ -197,8 +192,8 @@ export function probabilityTrend(
  * The note under the probability trend badge. A flat trend reads
  * "unchanged since matchday N" with no number, so it can never say the
  * probability fell from the very number the gauge still shows; otherwise
- * the baseline is quoted with the same whole-percent rounding the gauge
- * and badge use (AC56).
+ * the baseline is quoted with the same one-decimal formatting the gauge
+ * and badge use.
  */
 export function probabilityTrendNote(
   trend: TrendIndicator,
@@ -209,7 +204,7 @@ export function probabilityTrendNote(
     return `unchanged since matchday ${previousGameweek}`;
   }
   const word = trend.direction === "up" ? "Up from" : "Down from";
-  return `${word} ${Math.round(baselineProbability)}% at matchday ${previousGameweek}`;
+  return `${word} ${formatProbability(baselineProbability)} at matchday ${previousGameweek}`;
 }
 
 export type StatRow = [string, string];

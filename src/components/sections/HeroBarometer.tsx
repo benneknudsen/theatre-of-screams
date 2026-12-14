@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import copy from "../../../docs/design/copy.en.json";
 import {
+  formatProbability,
+  formatProbabilityValue,
+  formatPublishedProbability,
   modelReferences,
   previousSimulation,
   currentSimulation,
@@ -98,7 +101,7 @@ function Gauge({ probability }: { probability: number }) {
     // A hidden tab freezes requestAnimationFrame, which would leave the
     // gauge showing a stale number after a snapshot switch.
     if (previous === probability || prefersReducedMotion || document.hidden) {
-      node.textContent = `${Math.round(probability)}%`;
+      node.textContent = formatProbability(probability);
       return;
     }
 
@@ -110,7 +113,7 @@ function Gauge({ probability }: { probability: number }) {
       const progress = Math.min(1, (now - startedAt) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const value = previous + (probability - previous) * eased;
-      node.textContent = `${Math.round(value)}%`;
+      node.textContent = formatProbability(value);
 
       if (progress < 1) {
         frame = requestAnimationFrame(draw);
@@ -120,7 +123,7 @@ function Gauge({ probability }: { probability: number }) {
     frame = requestAnimationFrame(draw);
     // Safety net: the number must end on the real value even if frames stall.
     const settle = window.setTimeout(() => {
-      node.textContent = `${Math.round(probability)}%`;
+      node.textContent = formatProbability(probability);
     }, duration + 80);
 
     return () => {
@@ -136,7 +139,7 @@ function Gauge({ probability }: { probability: number }) {
     <svg
       viewBox="0 0 340 340"
       role="img"
-      aria-label={`Relegation probability gauge showing ${Math.round(probability)} percent`}
+      aria-label={`Relegation probability gauge showing ${formatProbabilityValue(probability)} percent`}
       className="gauge-svg mt-3 w-full overflow-visible"
     >
       <circle
@@ -214,12 +217,12 @@ function Gauge({ probability }: { probability: number }) {
         style={{
           fill: "var(--text-primary)",
           fontFamily: "var(--font-display)",
-          fontSize: 64,
+          fontSize: 56,
           fontWeight: 800,
           letterSpacing: 0,
         }}
       >
-        <tspan ref={numberRef}>{Math.round(initialProbability)}%</tspan>
+        <tspan ref={numberRef}>{formatProbability(initialProbability)}</tspan>
       </text>
     </svg>
   );
@@ -380,7 +383,7 @@ export function HeroBarometer() {
                     {reference.name.replace(" supercomputer", "")}
                   </dt>
                   <dd className="text-[0.8125rem] font-semibold tabular-nums text-ink type-mono">
-                    {Math.round(reference.relegationProbability)}%
+                    {formatPublishedProbability(reference.relegationProbability)}
                   </dd>
                 </div>
               ))}

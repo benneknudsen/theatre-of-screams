@@ -26,6 +26,7 @@ import {
   snapshotGameweek,
   survivalBlock,
 } from "./season-facts.ts";
+import { formatProbability } from "./probability-format.ts";
 import type { FormEntry, Status } from "./status.ts";
 
 /** The MD13 snapshot: winless, eight points, last win at home to Ipswich. */
@@ -468,29 +469,59 @@ test("when safety is United itself the archive does not name United as the oppon
 test("the probability trend follows the sign of the delta (AC36)", () => {
   assert.deepEqual(probabilityTrend(8.6, "vs. matchday 14"), {
     direction: "up",
-    value: "9%",
+    value: "8.6 pp",
     label: "vs. matchday 14",
   });
   assert.deepEqual(probabilityTrend(-8.6, "vs. matchday 14"), {
     direction: "down",
-    value: "9%",
+    value: "8.6 pp",
     label: "vs. matchday 14",
   });
   assert.deepEqual(probabilityTrend(0, "vs. matchday 14"), {
     direction: "flat",
-    value: "0%",
+    value: "unchanged",
     label: "vs. matchday 14",
   });
 });
 
-test("a sub-half-point probability move is flat, never a 0% arrow move (AC56)", () => {
-  // The badge and the gauge render whole percents: -0.1 and +0.1 round to
-  // the same whole number the gauge shows, so the rendered trend is flat
-  // (no arrow in TrendBadge) in both directions, exactly as for 0.
-  for (const delta of [-0.1, 0.1, 0]) {
+test("the probability surfaces emit one decimal through the trend helpers (issue #26)", () => {
+  // Through probabilityTrendNote the shared formatter renders a whole
+  // baseline as "38.0%", never the bare "38%" the gauge used to show.
+  assert.equal(
+    probabilityTrendNote(probabilityTrend(0.1, "vs. matchday 14"), 38, 14),
+    "Up from 38.0% at matchday 14",
+  );
+  assert.equal(probabilityTrend(1.24, "vs. matchday 14").value, "1.2 pp");
+  assert.equal(probabilityTrend(0.04, "vs. matchday 14").value, "unchanged");
+});
+
+test("a tenth-of-a-point probability move is visible, flat only below a tenth (AC56)", () => {
+  // The badge and the gauge render one decimal: -0.1 and +0.1 are real
+  // moves of a tenth, so both render (with an arrow) in their direction.
+  assert.deepEqual(probabilityTrend(-0.1, "vs. matchday 14"), {
+    direction: "down",
+    value: "0.1 pp",
+    label: "vs. matchday 14",
+  });
+  assert.deepEqual(probabilityTrend(0.1, "vs. matchday 14"), {
+    direction: "up",
+    value: "0.1 pp",
+    label: "vs. matchday 14",
+  });
+  assert.equal(
+    probabilityTrendNote(probabilityTrend(-0.1, "vs. matchday 14"), 37.8, 14),
+    "Down from 37.8% at matchday 14",
+  );
+  assert.equal(
+    probabilityTrendNote(probabilityTrend(0.1, "vs. matchday 14"), 37.8, 14),
+    "Up from 37.8% at matchday 14",
+  );
+
+  // A delta that rounds to 0.0 at one decimal (0.04) is flat, as is 0.
+  for (const delta of [0.04, 0]) {
     const trend = probabilityTrend(delta, "vs. matchday 14");
     assert.equal(trend.direction, "flat", `delta ${delta}`);
-    assert.equal(trend.value, "0%", `delta ${delta}`);
+    assert.equal(trend.value, "unchanged", `delta ${delta}`);
     assert.equal(
       probabilityTrendNote(trend, 37.8, 14),
       "unchanged since matchday 14",
@@ -498,15 +529,68 @@ test("a sub-half-point probability move is flat, never a 0% arrow move (AC56)", 
     );
   }
 
-  // Otherwise the note quotes the baseline with the same whole-percent
-  // rounding as the gauge (37.8 -> 38%, 46.4 -> 46%).
+  // 1.24 rounds to 1.2 pp; otherwise the note quotes the baseline with
+  // the same one-decimal formatting as the gauge (37.8%, 46.4%).
+  assert.deepEqual(probabilityTrend(1.24, "vs. matchday 14"), {
+    direction: "up",
+    value: "1.2 pp",
+    label: "vs. matchday 14",
+  });
   assert.equal(
     probabilityTrendNote(probabilityTrend(-8.6, "vs. matchday 14"), 46.4, 14),
-    "Down from 46% at matchday 14",
+    "Down from 46.4% at matchday 14",
   );
   assert.equal(
     probabilityTrendNote(probabilityTrend(8.6, "vs. matchday 14"), 37.8, 14),
-    "Up from 38% at matchday 14",
+    "Up from 37.8% at matchday 14",
+  );
+});
+
+test("a 0.1 pp move from 37.8 to 37.7 is not flat (issue #26, AC3)", () => {
+  const previous = 37.8;
+  const current = 37.7;
+  const trend = probabilityTrend(current - previous, "vs. matchday 14");
+
+  assert.notEqual(trend.direction, "flat");
+  assert.deepEqual(trend, {
+    direction: "down",
+    value: "0.1 pp",
+    label: "vs. matchday 14",
+  });
+
+  const note = probabilityTrendNote(trend, previous, 14);
+  assert.equal(note, "Down from 37.8% at matchday 14");
+  assert.ok(!note.includes("unchanged"), note);
+});
+
+test("badge is the difference between the two displayed percents (issue #26, round 2)", () => {
+  // Previous 37.84 and current 37.75 both display as 37.8%, so the badge
+  // is flat ("unchanged"), never 0.1 pp over two identical numbers.
+  assert.equal(formatProbability(37.84), "37.8%");
+  assert.equal(formatProbability(37.75), "37.8%");
+  const flat = probabilityTrend(37.75 - 37.84, "vs. matchday 14", 37.75, 37.84);
+  assert.deepEqual(flat, {
+    direction: "flat",
+    value: "unchanged",
+    label: "vs. matchday 14",
+  });
+  assert.equal(
+    probabilityTrendNote(flat, 37.84, 14),
+    "unchanged since matchday 14",
+  );
+
+  // Previous 37.84 displays 37.8% and current 37.74 displays 37.7%, so
+  // the displayed difference is a real tenth: down 0.1 pp.
+  assert.equal(formatProbability(37.74), "37.7%");
+  const down = probabilityTrend(37.74 - 37.84, "vs. matchday 14", 37.74, 37.84);
+  assert.deepEqual(down, {
+    direction: "down",
+    value: "0.1 pp",
+    label: "vs. matchday 14",
+  });
+  assert.equal(
+    probabilityTrendNote(down, 37.84, 14),
+    "Down from 37.8% at matchday 14",
   );
 });
 
@@ -674,26 +758,35 @@ test("the benchmark gap names above and below after the sign (AC66)", () => {
   assert.ok(!benchmarkGapLabel(1.6, 1.8).includes("above"));
 });
 
-test("badge and note use the same rounded percents, arrow only on a real change (AC68)", () => {
-  // Raw delta -0.6 but both sides round to 38%: flat, no arrow badge.
-  const residue = probabilityTrend(-0.6, "vs. matchday 14", 37.7, 38.3);
-  assert.equal(residue.direction, "flat");
-  assert.equal(residue.value, "0%");
-  assert.equal(probabilityTrendNote(residue, 38.3, 14), "unchanged since matchday 14");
-
-  // Rounded change 46 -> 38 is 8 points, matching gauge and note.
-  const real = probabilityTrend(-8.6, "vs. matchday 14", 37.7, 46.4);
-  assert.equal(real.direction, "down");
-  assert.equal(real.value, "8%");
+test("badge and note use the same one-decimal percents, arrow only on a real tenth change (AC68)", () => {
+  // Delta -0.6 is a real move at one decimal: down 0.6 pp, note 38.3%.
+  const residue = probabilityTrend(-0.6, "vs. matchday 14");
+  assert.equal(residue.direction, "down");
+  assert.equal(residue.value, "0.6 pp");
   assert.equal(
-    probabilityTrendNote(real, 46.4, 14),
-    "Down from 46% at matchday 14",
+    probabilityTrendNote(residue, 38.3, 14),
+    "Down from 38.3% at matchday 14",
   );
 
-  const up = probabilityTrend(8.6, "vs. matchday 14", 46.4, 37.8);
+  // Change -8.6 is 8.6 pp, matching gauge and note at one decimal.
+  const real = probabilityTrend(-8.6, "vs. matchday 14");
+  assert.equal(real.direction, "down");
+  assert.equal(real.value, "8.6 pp");
+  assert.equal(
+    probabilityTrendNote(real, 46.4, 14),
+    "Down from 46.4% at matchday 14",
+  );
+
+  const up = probabilityTrend(8.6, "vs. matchday 14");
   assert.equal(up.direction, "up");
-  assert.equal(up.value, "8%");
-  assert.equal(probabilityTrendNote(up, 37.8, 14), "Up from 38% at matchday 14");
+  assert.equal(up.value, "8.6 pp");
+  assert.equal(probabilityTrendNote(up, 37.8, 14), "Up from 37.8% at matchday 14");
+
+  // Below a tenth the arrow goes: flat reads "unchanged", with the note.
+  const flat = probabilityTrend(-0.04, "vs. matchday 14");
+  assert.equal(flat.direction, "flat");
+  assert.equal(flat.value, "unchanged");
+  assert.equal(probabilityTrendNote(flat, 38.3, 14), "unchanged since matchday 14");
 });
 
 test("both Manchester clubs get unambiguous short names (AC70)", () => {

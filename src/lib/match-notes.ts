@@ -9,6 +9,8 @@ import { ordinal, type FormEntry, type Status } from "./status.ts";
 import type { SimulationSnapshot } from "./simulation.ts";
 
 const MS_PER_DAY = 86_400_000;
+const MS_PER_HOUR = 3_600_000;
+const MS_PER_MINUTE = 60_000;
 
 const LONG_DATE = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -206,13 +208,39 @@ export function wonLatestMatch(status: Status): boolean {
   );
 }
 
-/** Whole days between the last win's kick-off and the status timestamp. */
-export function clockDays(status: Status): number {
-  const kickoff = status.form.current.lastWin?.kickoff;
-  if (kickoff === null || kickoff === undefined) return 0;
+export interface ClockParts {
+  days: number;
+  hours: number;
+  minutes: number;
+  seconds: number;
+}
 
-  const elapsed = Date.parse(status.updatedAt) - kickoff;
-  return elapsed > 0 ? Math.floor(elapsed / MS_PER_DAY) : 0;
+/**
+ * The one clock arithmetic: split the span from `kickoff` to `now` into
+ * days/hours/minutes/seconds. A missing kick-off, or `now` before it,
+ * reads as all zeros.
+ */
+export function clockParts(
+  kickoff: number | null | undefined,
+  now: number,
+): ClockParts {
+  const elapsed = kickoff == null ? 0 : Math.max(0, now - kickoff);
+
+  return {
+    days: Math.floor(elapsed / MS_PER_DAY),
+    hours: Math.floor(elapsed / MS_PER_HOUR) % 24,
+    minutes: Math.floor(elapsed / MS_PER_MINUTE) % 60,
+    seconds: Math.floor(elapsed / 1_000) % 60,
+  };
+}
+
+/**
+ * Whole days between the last win's kick-off and `now` — or the status
+ * timestamp when `now` is omitted (the pre-#40 default).
+ */
+export function clockDays(status: Status, now?: number): number {
+  const kickoff = status.form.current.lastWin?.kickoff;
+  return clockParts(kickoff, now ?? Date.parse(status.updatedAt)).days;
 }
 
 export function clockEyebrow(status: Status): string {
@@ -242,7 +270,7 @@ function lastWinLine(status: Status): string | null {
   return `${line} · ${venue}${date}`;
 }
 
-export function clockBody(status: Status): string {
+export function clockBody(status: Status, now?: number): string {
   const win = lastWinLine(status);
   if (!win) {
     return "No league win yet this season.";
@@ -251,6 +279,6 @@ export function clockBody(status: Status): string {
     return `Victory secured: ${win}.`;
   }
 
-  const days = clockDays(status);
+  const days = clockDays(status, now);
   return `${days} ${days === 1 ? "day" : "days"} since the last league win: ${win}.`;
 }

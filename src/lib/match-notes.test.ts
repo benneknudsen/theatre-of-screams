@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { copyFacts } from "./copy-facts.ts";
@@ -6,6 +7,7 @@ import {
   clockBody,
   clockDays,
   clockEyebrow,
+  clockParts,
   eraLeadFor,
   leadFor,
   pointsNote,
@@ -590,6 +592,97 @@ test("the baseline clock freezes at the fixture after its latest played match (A
 
   // The present day keeps the status timestamp untouched.
   assert.equal(viewedStatus(blank, true).updatedAt, blank.updatedAt);
+});
+
+test("clockParts splits an elapsed span from kick-off to now (#40 AC1)", () => {
+  const kickoff = 1796488500000;
+  const day = 86_400_000;
+  const hour = 3_600_000;
+  const minute = 60_000;
+
+  assert.deepEqual(clockParts(kickoff, kickoff + 1_000), {
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 1,
+  });
+  assert.deepEqual(
+    clockParts(
+      kickoff,
+      kickoff + 8 * day + 5 * hour + 6 * minute + 49_000,
+    ),
+    { days: 8, hours: 5, minutes: 6, seconds: 49 },
+  );
+  assert.deepEqual(clockParts(kickoff, kickoff - 1_000), {
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+  assert.deepEqual(clockParts(null, kickoff + 8 * day), {
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+});
+
+test("clockDays and clockBody default to updatedAt and accept an explicit now (#40 AC1)", () => {
+  const defeat = defeatStatus();
+  const kickoff = defeat.form.current.lastWin?.kickoff;
+  assert.ok(kickoff !== null && kickoff !== undefined, "fixture has a last win");
+
+  // Without `now` the output is exactly the pre-#40 behaviour: the span
+  // ends at the status timestamp, not at the real clock.
+  const expectedDays = Math.floor(
+    (Date.parse(defeat.updatedAt) - kickoff) / 86_400_000,
+  );
+  assert.equal(clockDays(defeat), expectedDays);
+  assert.ok(
+    clockBody(defeat).includes(
+      `${expectedDays} ${expectedDays === 1 ? "day" : "days"} since the last league win`,
+    ),
+    clockBody(defeat),
+  );
+
+  // With `now` both count to the same instant, so prose and pill agree.
+  const now = kickoff + 9 * 86_400_000 + 5 * 3_600_000;
+  assert.equal(clockDays(defeat, now), 9);
+  assert.ok(
+    clockBody(defeat, now).includes("9 days since the last league win"),
+    clockBody(defeat, now),
+  );
+  assert.deepEqual(clockParts(kickoff, now), {
+    days: 9,
+    hours: 5,
+    minutes: 0,
+    seconds: 0,
+  });
+});
+
+test("ClockOfDespair derives its pills from a ticking clock, never a frozen literal (#40 AC2)", () => {
+  const root = new URL("../../", import.meta.url);
+  const source = readFileSync(
+    root.pathname + "src/components/radar/ClockOfDespair.tsx",
+    "utf8",
+  );
+
+  assert.ok(
+    !/value:\s*["']\d+["']/.test(source),
+    "ClockOfDespair must not hardcode a pill value literal",
+  );
+  assert.ok(
+    !/\bFROZEN\b/.test(source),
+    "ClockOfDespair must not reintroduce a FROZEN pill object",
+  );
+  assert.ok(
+    source.includes("clockParts"),
+    "ClockOfDespair must derive its pills via clockParts",
+  );
+  assert.ok(
+    source.includes("setInterval"),
+    "ClockOfDespair must tick with setInterval",
+  );
 });
 
 test("simulationNote names its own cutoff gameweek", () => {

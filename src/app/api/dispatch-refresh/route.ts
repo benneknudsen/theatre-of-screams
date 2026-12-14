@@ -2,6 +2,8 @@ import { timingSafeEqual } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 
+import { verifyQStashSignature } from "../../../lib/qstash-signature.ts";
+
 const REPOSITORY = "benneknudsen/theatre-of-screams";
 const DISPATCH_EVENT = "matchday-refresh";
 
@@ -37,41 +39,64 @@ function bearerToken(request: NextRequest): string | null {
   return match ? match[1] : null;
 }
 
+function errorResponse(error: string, status: number) {
+  return NextResponse.json({ ok: false, error }, { status });
+}
+
 export async function POST(request: NextRequest) {
   const secret = process.env.DISPATCH_SECRET;
   const githubToken = process.env.GITHUB_DISPATCH_TOKEN;
+  const currentSigningKey = process.env.QSTASH_CURRENT_SIGNING_KEY;
+  const nextSigningKey = process.env.QSTASH_NEXT_SIGNING_KEY;
+  // The exact published destination, from configuration only — never from
+  // the request Host or forwarding headers.
+  const webhookUrl = process.env.DISPATCH_WEBHOOK_URL;
 
-  if (!secret || !githubToken) {
-    return NextResponse.json(
-      { ok: false, error: "Server misconfigured" },
-      { status: 500 },
-    );
+  if (
+    !secret ||
+    !githubToken ||
+    !currentSigningKey ||
+    !nextSigningKey ||
+    !webhookUrl
+  ) {
+    return errorResponse("Server misconfigured", 500);
   }
 
   const provided = bearerToken(request);
   if (provided === null || !safeEqual(provided, secret)) {
-    return NextResponse.json(
-      { ok: false, error: "Unauthorized" },
-      { status: 401 },
-    );
+    return errorResponse("Unauthorized", 401);
+  }
+
+  let rawBody: Uint8Array;
+  try {
+    rawBody = new Uint8Array(await request.arrayBuffer());
+  } catch {
+    return errorResponse("Invalid payload", 400);
+  }
+
+  // Authenticate the delivery against the unmodified raw bytes before any
+  // decoding: re-serialising a parsed body could change the signed bytes.
+  const signatureValid = verifyQStashSignature({
+    signature: request.headers.get("upstash-signature"),
+    body: rawBody,
+    url: webhookUrl,
+    currentSigningKey,
+    nextSigningKey,
+  });
+  if (!signatureValid) {
+    return errorResponse("Unauthorized", 401);
   }
 
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(new TextDecoder().decode(rawBody));
   } catch {
-    return NextResponse.json(
-      { ok: false, error: "Invalid payload" },
-      { status: 400 },
-    );
+    return errorResponse("Invalid payload", 400);
   }
 
   const parsed = PayloadSchema.safeParse(body);
   if (!parsed.success) {
-    return NextResponse.json(
-      { ok: false, error: "Invalid payload" },
-      { status: 400 },
-    );
+    return errorResponse("Invalid payload", 400);
   }
 
   const response = await fetch(

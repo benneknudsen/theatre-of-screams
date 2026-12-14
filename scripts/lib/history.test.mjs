@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import test from "node:test";
@@ -258,21 +266,83 @@ test("a club bottom at the stage can survive: stage position and relegation are 
 });
 
 test("the generator's history stage follows the cache, never the old status file (F1)", () => {
-  // QA's probe, isolated: copy the generator and caches to a scratch
-  // project, mark every GW16 fixture completed there, run the generator
-  // offline, and require both output files to name gameweek 16. Before
-  // the fix the history stage was read back from the previous
-  // status.json (15) while the new status said 16.
+  // QA's probe, isolated, on synthetic data built here: the gate must not
+  // depend on a machine's `.cache/` (gitignored, absent in a clean
+  // checkout), so the scratch project gets its own small season. The
+  // generator still requires a whole season — 20 clubs, 380 fixtures,
+  // each club 38 times — which `seasonPayload` already builds; here only
+  // gameweeks 1–15 are played, club 0 is Manchester United (the club the
+  // generator looks for), and the history window's seasons are the same
+  // synthetic payload per season. Run the generator offline and require
+  // both output files to name the stage the cache says: 15 before GW16
+  // is marked completed, 16 after. Before the fix the history stage was
+  // read back from the previous status.json (15) while the new status
+  // said 16.
   const scratch = mkdtempSync(join(tmpdir(), "history-gw16-"));
   try {
     cpSync(join(REPO_ROOT, "scripts"), join(scratch, "scripts"), { recursive: true });
-    cpSync(join(REPO_ROOT, ".cache"), join(scratch, ".cache"), { recursive: true });
     cpSync(join(REPO_ROOT, "src", "data"), join(scratch, "src", "data"), { recursive: true });
 
-    const cachePath = join(scratch, ".cache", "fixtures-2026-27.json");
-    const payload = JSON.parse(readFileSync(cachePath, "utf8"));
+    const cacheDir = join(scratch, ".cache");
+    mkdirSync(cacheDir, { recursive: true });
+
+    const currentPayload = seasonPayload();
+    for (const fixture of currentPayload.content) {
+      for (const side of fixture.teams) {
+        if (side.team.id === 0) side.team.name = "Manchester United";
+      }
+      if (fixture.gameweek.gameweek > 15) {
+        fixture.status = "S";
+        fixture.teams[0].score = null;
+        fixture.teams[1].score = null;
+      }
+    }
+    const cachePath = join(cacheDir, "fixtures-2026-27.json");
+    writeFileSync(cachePath, JSON.stringify(currentPayload));
+
+    // The previous season is only the quality prior, and each history
+    // season must be a whole completed season; the same synthetic
+    // payload serves for all of them.
+    const completedSeason = JSON.stringify(seasonPayload());
+    writeFileSync(join(cacheDir, "fixtures-2025-26.json"), completedSeason);
+
+    const compSeasons = compSeasonsList();
+    writeFileSync(
+      join(cacheDir, "compseasons-1.json"),
+      JSON.stringify({ content: compSeasons }),
+    );
+    for (const { compSeasonId } of historyWindowSeasons(compSeasons, 841)) {
+      writeFileSync(join(cacheDir, `history-${compSeasonId}.json`), completedSeason);
+    }
+
+    const runGenerator = () => {
+      const run = spawnSync(
+        process.execPath,
+        ["scripts/simulate-season.mjs", "--offline", "--runs=10"],
+        { cwd: scratch, encoding: "utf8", timeout: 180_000 },
+      );
+      assert.equal(
+        run.status,
+        0,
+        `generator failed:\n${run.stdout ?? ""}\n${run.stderr ?? ""}`,
+      );
+      return {
+        statusNow: JSON.parse(
+          readFileSync(join(scratch, "src", "data", "status.json"), "utf8"),
+        ),
+        historyNow: JSON.parse(
+          readFileSync(join(scratch, "src", "data", "history.json"), "utf8"),
+        ),
+      };
+    };
+
+    const before = runGenerator();
+    assert.equal(before.statusNow.gameweek, 15);
+    assert.equal(before.historyNow.stageGameweek, 15);
+    assert.equal(before.historyNow.stageGameweek, before.statusNow.gameweek);
+
     let marked = 0;
-    for (const fixture of payload.content) {
+    for (const fixture of currentPayload.content) {
       if (fixture.gameweek.gameweek === 16) {
         fixture.status = "C";
         fixture.teams[0].score = 1;
@@ -281,28 +351,12 @@ test("the generator's history stage follows the cache, never the old status file
       }
     }
     assert.equal(marked, 10, "the GW16 probe needs all ten GW16 fixtures");
-    writeFileSync(cachePath, JSON.stringify(payload));
+    writeFileSync(cachePath, JSON.stringify(currentPayload));
 
-    const run = spawnSync(
-      process.execPath,
-      ["scripts/simulate-season.mjs", "--offline", "--runs=10"],
-      { cwd: scratch, encoding: "utf8", timeout: 180_000 },
-    );
-    assert.equal(
-      run.status,
-      0,
-      `generator failed:\n${run.stdout ?? ""}\n${run.stderr ?? ""}`,
-    );
-
-    const statusNow = JSON.parse(
-      readFileSync(join(scratch, "src", "data", "status.json"), "utf8"),
-    );
-    const historyNow = JSON.parse(
-      readFileSync(join(scratch, "src", "data", "history.json"), "utf8"),
-    );
-    assert.equal(statusNow.gameweek, 16);
-    assert.equal(historyNow.stageGameweek, 16);
-    assert.equal(historyNow.stageGameweek, statusNow.gameweek);
+    const after = runGenerator();
+    assert.equal(after.statusNow.gameweek, 16);
+    assert.equal(after.historyNow.stageGameweek, 16);
+    assert.equal(after.historyNow.stageGameweek, after.statusNow.gameweek);
   } finally {
     rmSync(scratch, { recursive: true, force: true });
   }

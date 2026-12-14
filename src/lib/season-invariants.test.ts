@@ -18,7 +18,6 @@ import {
   previousNextMatch,
   showNextFixture,
 } from "./season-facts.ts";
-import { squad } from "./squad.ts";
 import { resultLine, status, type FormEntry, type Status } from "./status.ts";
 
 const simulation = simulationRaw as Simulation;
@@ -425,7 +424,7 @@ test("with no fixtures left the required pace is null, never Infinity (AC37)", (
 test("the committed absurd facts are at least five distinct, number-led sentences that reassemble", () => {
   for (const mode of ["previous", "current"] as const) {
     if (mode === "previous" && !previousSnapshotApplies(status)) continue;
-    const list = absurdFacts(status, simulation, squad, mode);
+    const list = absurdFacts(status, simulation, mode);
 
     assert.ok(list.length >= 5, `${mode} needs at least five facts`);
     assert.equal(new Set(list).size, list.length, "no sentence may repeat");
@@ -950,7 +949,7 @@ test("the invariants hold on committed, season-end and first-match states (AC80)
       if (mode === "previous" && !previousSnapshotApplies(candidate)) {
         continue;
       }
-      const list = absurdFacts(candidate, simulation, squad, mode);
+      const list = absurdFacts(candidate, simulation, mode);
       assert.ok(list.length >= 5, `${label} ${mode}: at least five facts`);
       assert.equal(new Set(list).size, list.length, `${label} ${mode}: distinct`);
       for (const fact of list) {

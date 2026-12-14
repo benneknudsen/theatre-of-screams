@@ -18,10 +18,9 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
-  renameSync,
   writeFileSync,
 } from "node:fs";
-import { basename, dirname, resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -29,20 +28,18 @@ import {
   PREMIER_LEAGUE_COMPETITION,
 } from "./lib/competition.mjs";
 import {
-  buildMatchBlock,
-  latestCompletedFixture,
-} from "./lib/match-events.mjs";
+  BIG_CHANCE_MISSED_ENTITY,
+  parseBigChancesMissed,
+} from "./lib/chances.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT = resolve(ROOT, "src/data/simulation.json");
 const STATUS_OUTPUT = resolve(ROOT, "src/data/status.json");
+const CHANCES_OUTPUT = resolve(ROOT, "src/data/chances.json");
 const CACHE = resolve(ROOT, ".cache/fixtures-2026-27.json");
 const CACHE_PREV = resolve(ROOT, ".cache/fixtures-2025-26.json");
-const SQUAD_OUTPUT = resolve(ROOT, "src/data/squad.json");
 
 const COMP_SEASON = 841;
-const SQUAD_COMP_SEASON = 841;
-const SQUAD_TEAM_ID = 12;
 // Previous season, used as the quality prior (independent of current form)
 const PREV_SEASON = 777;
 const TOTAL_TEAMS = 20;
@@ -140,7 +137,7 @@ async function loadFixtures() {
 
 /**
  * Last season's fixtures, cached. These carry the only information the club
- * has not produced this season: the quality of the squad as it actually
+ * has not produced this season: the quality of the team as it actually
  * performed over 38 games. Promoted clubs have no row here.
  */
 async function loadPreviousSeason() {
@@ -190,35 +187,6 @@ function previousMatches(payload) {
     .filter((match) => match.homeScore != null && match.awayScore != null);
 }
 
-/**
- * The player-stats endpoint accepts the public stat labels but only returns
- * rows for the feed's own identifiers. For compSeason 841, `minutes_played`,
- * `assists`, `duels_won` and `big_chances_missed` answer 200 with an empty
- * content array; `mins_played`, `goal_assist`, `duel_won` and
- * `big_chance_missed` are the identifiers that carry the squad's numbers.
- * `error_leading_to_goal` is the feed's identifier for errors; it returns no
- * rows for United, so that field stays 0 and the entity is logged as missing.
- */
-const SQUAD_ENTITIES = [
-  { key: "appearances", entity: "appearances", status: "appearances" },
-  { key: "minutes", entity: "mins_played", status: "minutes" },
-  { key: "goals", entity: "goals", status: "goals" },
-  { key: "assists", entity: "goal_assist", status: "assists" },
-  { key: "yellowCards", entity: "yellow_card", status: "yellow_card" },
-  { key: "redCards", entity: "red_card", status: "red_card" },
-  { key: "duelsWon", entity: "duel_won", status: "duels_won" },
-  {
-    key: "errorsLeadingToGoal",
-    entity: "error_leading_to_goal",
-    status: "errors_leading_to_goal",
-  },
-  {
-    key: "bigChancesMissed",
-    entity: "big_chance_missed",
-    status: "big_chances_missed",
-  },
-];
-
 /** Read an existing data file without letting a half-written one kill the run. */
 function readJson(path) {
   try {
@@ -229,48 +197,23 @@ function readJson(path) {
 }
 
 /**
- * Write through a temp file so readers only ever see a whole file. The temp
- * lives in the git-ignored `.cache` directory instead of beside the output: a
- * run killed between write and rename cannot leave a file that
- * `git add src/data` would commit. The rename stays atomic because both paths
- * are on the same filesystem.
+ * Fetch the team's big-chance-missed rows (`big_chance_missed`, singular —
+ * the feed's own identifier) for the current competition season and write
+ * `src/data/chances.json` with their total. The page derives its
+ * big-chances sentence from that file alone, so a feed failure must not
+ * overwrite a good file with invented zeroes: on a request error the
+ * previous file is kept and logged. A successful response whose rows are
+ * absent (see `parseBigChancesMissed`) writes a total of 0, which the
+ * page treats as "no sentence", never as a fact.
  */
-function writeJsonAtomic(path, value) {
-  const temporary = resolve(ROOT, ".cache", `${basename(path)}.tmp`);
-  mkdirSync(dirname(temporary), { recursive: true });
-  writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`);
-  renameSync(temporary, path);
-}
-
-async function fetchSquadEntity(entity) {
+async function loadChances(teamId) {
   const url =
     "https://footballapi.pulselive.com/football/stats/ranked/players/" +
-    `${entity}?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${SQUAD_COMP_SEASON}` +
-    `&teams=${SQUAD_TEAM_ID}&page=0&pageSize=100&sort=desc`;
+    `${BIG_CHANCE_MISSED_ENTITY}?comps=${PREMIER_LEAGUE_COMPETITION}` +
+    `&compSeasons=${COMP_SEASON}&teams=${teamId}&page=0&pageSize=100&sort=desc`;
 
-  const response = await fetch(url, {
-    headers: {
-      Origin: "https://www.premierleague.com",
-      Referer: "https://www.premierleague.com/",
-      Accept: "application/json",
-      "User-Agent":
-        "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
-    },
-    signal: AbortSignal.timeout(15_000),
-  });
-
-  if (!response.ok) {
-    throw new Error(`Premier League squad request failed: ${response.status}`);
-  }
-
-  const payload = await response.json();
-  return payload.stats?.content ?? [];
-}
-
-async function fetchFixtureDetail(fixtureId) {
-  const response = await fetch(
-    `https://footballapi.pulselive.com/football/fixtures/${fixtureId}`,
-    {
+  try {
+    const response = await fetch(url, {
       headers: {
         Origin: "https://www.premierleague.com",
         Referer: "https://www.premierleague.com/",
@@ -279,138 +222,34 @@ async function fetchFixtureDetail(fixtureId) {
           "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
       },
       signal: AbortSignal.timeout(15_000),
-    },
-  );
+    });
 
-  if (!response.ok) {
-    throw new Error(
-      `Premier League fixture ${fixtureId} request failed: ${response.status}`,
-    );
-  }
-
-  return response.json();
-}
-
-/**
- * Pull the squad's player stats and write src/data/squad.json. Every fetched
- * entity is recorded as `ok` or `missing` so a failed call is visible in the
- * file instead of silently becoming a team of zeroes. Without appearances
- * there is no roster, so the file is written with no players and the missing
- * marker — the gate refuses to commit it.
- *
- * Alongside the season rows it writes the `match` block for the latest
- * completed United fixture (`latestFixture`, normalised): that match's own
- * events joined to the squad rows. A failed or partial fixture reading
- * writes `match: null` — the page then shows its unavailable sentence
- * instead of a list built on a half-read match.
- */
-async function loadSquad(latestFixture = null, unitedId = SQUAD_TEAM_ID) {
-  const results = await Promise.all(
-    SQUAD_ENTITIES.map(async ({ key, entity, status }) => {
-      try {
-        const content = await fetchSquadEntity(entity);
-        return { key, entity, status, content };
-      } catch {
-        return { key, entity, status, content: null };
-      }
-    }),
-  );
-
-  const entities = {};
-  const rows = new Map();
-  for (const { key, entity, status, content } of results) {
-    if (!content?.length) {
-      entities[status] = "missing";
-      console.error(`squad: missing entity ${entity}`);
-      continue;
+    if (!response.ok) {
+      throw new Error(
+        `Premier League big-chances request failed: ${response.status}`,
+      );
     }
 
-    entities[status] = "ok";
-    rows.set(key, content);
-  }
+    const payload = await response.json();
+    const { players, total } = parseBigChancesMissed(payload);
+    const output = {
+      sourceEntity: BIG_CHANCE_MISSED_ENTITY,
+      compSeasonId: COMP_SEASON,
+      teamId,
+      total,
+      players,
+    };
 
-  const appearances = rows.get("appearances");
-  if (!appearances) {
-    console.error("squad: no appearances, writing the unavailable marker");
-  }
-
-  const values = new Map(
-    [...rows].map(([key, content]) => [
-      key,
-      new Map(content.map((row) => [row.owner.playerId, row.value])),
-    ]),
-  );
-  const valueFor = (key, playerId) => values.get(key)?.get(playerId) ?? 0;
-
-  const players = (appearances ?? [])
-    .map((row) => {
-      const owner = row.owner;
-      const playerId = owner.playerId;
-      const age = Number.parseInt(owner.age, 10);
-
-      return {
-        id: playerId,
-        name: owner.name.display,
-        shirt: Number(owner.info?.shirtNum ?? 0),
-        position: owner.info?.positionInfo ?? "",
-        nation: owner.nationalTeam?.country ?? "",
-        ageYears: Number.isNaN(age) ? 0 : age,
-        appearances: row.value,
-        minutes: valueFor("minutes", playerId),
-        goals: valueFor("goals", playerId),
-        assists: valueFor("assists", playerId),
-        yellowCards: valueFor("yellowCards", playerId),
-        redCards: valueFor("redCards", playerId),
-        errorsLeadingToGoal: valueFor("errorsLeadingToGoal", playerId),
-        bigChancesMissed: valueFor("bigChancesMissed", playerId),
-        duelsWon: valueFor("duelsWon", playerId),
-      };
-    })
-    .filter((player) => player.appearances > 0)
-    .sort(
-      (left, right) =>
-        right.appearances - left.appearances ||
-        left.name.localeCompare(right.name, "en"),
+    mkdirSync(dirname(CHANCES_OUTPUT), { recursive: true });
+    writeFileSync(CHANCES_OUTPUT, `${JSON.stringify(output, null, 2)}\n`);
+    console.log(`written ${CHANCES_OUTPUT} (${players.length} players)`);
+    return total;
+  } catch (error) {
+    console.error(
+      `chances: ${error.message}; keeping the previous ${CHANCES_OUTPUT}`,
     );
-
-  let match = null;
-  if (latestFixture) {
-    try {
-      const detail = await fetchFixtureDetail(latestFixture.id);
-      // buildMatchBlock only reads id/gameweek/kickoff from `meta`, all of
-      // which the normalised fixture already carries.
-      match = buildMatchBlock(detail, players, unitedId, latestFixture);
-    } catch (error) {
-      console.error(`squad: latest match unavailable (${error.message})`);
-    }
+    return readJson(CHANCES_OUTPUT)?.total ?? 0;
   }
-
-  const output = {
-    updatedAt: new Date().toISOString(),
-    compSeason: SQUAD_COMP_SEASON,
-    teamId: SQUAD_TEAM_ID,
-    entities,
-    match,
-    players,
-  };
-
-  // Keep the timestamp stable while the numbers are unchanged, so the
-  // scheduled refresh only commits when a player's stats actually move.
-  const previous = readJson(SQUAD_OUTPUT);
-  if (previous) {
-    const unchanged =
-      previous.compSeason === output.compSeason &&
-      previous.teamId === output.teamId &&
-      JSON.stringify(previous.entities) === JSON.stringify(output.entities) &&
-      JSON.stringify(previous.match ?? null) === JSON.stringify(output.match) &&
-      JSON.stringify(previous.players) === JSON.stringify(output.players);
-    if (unchanged) output.updatedAt = previous.updatedAt;
-  }
-
-  mkdirSync(dirname(SQUAD_OUTPUT), { recursive: true });
-  writeJsonAtomic(SQUAD_OUTPUT, output);
-  console.log(`written ${SQUAD_OUTPUT} (${players.length} players)`);
-  return players.length;
 }
 
 /** mulberry32 — small, fast, deterministic. */
@@ -1077,11 +916,6 @@ async function main() {
     return;
   }
 
-  const squadSize = await loadSquad(
-    latestCompletedFixture(fixtures, united.id),
-    united.id,
-  );
-
   if (args.has("debug")) {
     const state = buildState(fixtures, teams, cutoffs.current, prior);
     const result = simulate(state, united.id, RUNS, SEED);
@@ -1287,6 +1121,8 @@ async function main() {
     ...(round ? { round } : {}),
   };
 
+  const chancesTotal = await loadChances(united.id);
+
   mkdirSync(dirname(OUTPUT), { recursive: true });
 
   // Only rewrite when a number actually moved, so the scheduled refresh does
@@ -1332,7 +1168,6 @@ async function main() {
       `  round own=${round.own} bottom=${round.bottom} rest=${round.rest} pp`,
     );
   }
-  console.log(`  squad ${squadSize} players`);
 
   if (args.has("table")) {
     const state = buildState(fixtures, teams, 14, prior);
@@ -1341,7 +1176,6 @@ async function main() {
       .map((team) => ({
         name: team.name,
         points: (result.pointsTotal.get(team.id) ?? 0) / RUNS,
-        position: result.pointsTotal.get(team.id),
       }))
       .sort((a, b) => b.points - a.points);
     console.log("\n  projected mean final points (post-Coventry state):");
@@ -1359,6 +1193,7 @@ async function main() {
     }
   }
 
+  console.log(`  chances missed ${chancesTotal}`);
   console.log(`written ${OUTPUT}`);
 }
 

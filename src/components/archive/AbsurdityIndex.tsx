@@ -4,7 +4,6 @@ import { useSnapshot } from "@/context/SnapshotContext";
 import { absurdFacts } from "@/lib/absurd-facts";
 import { splitFactNumbers } from "@/lib/fact-tokens";
 import { simulation } from "@/lib/simulation";
-import { squad } from "@/lib/squad";
 import { status } from "@/lib/status";
 
 /**
@@ -15,7 +14,7 @@ import { status } from "@/lib/status";
  */
 export function AbsurdityIndex() {
   const { mode } = useSnapshot();
-  const facts = absurdFacts(status, simulation, squad, mode);
+  const facts = absurdFacts(status, simulation, mode);
 
   return (
     <article className="bento-card mt-10 p-6 sm:p-8">

@@ -6,7 +6,7 @@ import test from "node:test";
 /**
  * No fixture suite may pin today's committed data: after the next finished
  * match the gate would go red for a value, not for a bug. A test file fails
- * here when it value-imports the live `status`, `simulation` or `squad`
+ * here when it value-imports the live `status` or `simulation`
  * binding (with or without a `.ts` extension, relative or through the `@/`
  * alias), any `../data/*.json` file, reads `src/data` through
  * `readFileSync(`, or calls a live-derived helper: `buildSnapshotData`,
@@ -19,9 +19,7 @@ import test from "node:test";
  *
  * Type-only imports are erased and cannot pin a value, so they are stripped
  * before scanning. The allowlist is the form/arithmetic scans whose whole
- * job is to read the committed files. `squad.test.ts` is allowlisted because
- * it only asserts existence and form on the live squad data (entity markers,
- * numeric fields, ordering), never a matchday fact. `manager-record.test.ts`
+ * job is to read the committed files. `manager-record.test.ts`
  * is allowlisted because it imports the live `status` only to compare
  * derived numbers — the manager matches/points/conceded each snapshot
  * derives from the generator's first gameweek in charge and from its own
@@ -52,8 +50,6 @@ const ALLOWLIST = new Set([
   // derivation against the generator and each snapshot's last five);
   // benchmark cases use explicit records. See above.
   "manager-record.test.ts",
-  // Only asserts existence/form on the live squad data; see above.
-  "squad.test.ts",
   // Reads the page source through readFileSync(new URL(...)) to check the
   // colophon mounts; it reads no committed data file.
   "colophon.test.ts",
@@ -108,9 +104,6 @@ function pinViolations(file: string, source: string): string[] {
 
     if (liveBinding("status")) {
       violations.push(`${file}: imports the live status binding (${statement})`);
-    }
-    if (liveBinding("squad")) {
-      violations.push(`${file}: imports the live squad binding (${statement})`);
     }
     if (/(?:^|\/)simulation(?:\.ts)?$/.test(modulePath)) {
       violations.push(`${file}: imports live simulation data (${statement})`);

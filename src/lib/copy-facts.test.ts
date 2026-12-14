@@ -728,6 +728,8 @@ test("copyFacts provides every required placeholder key on every fixture", () =>
     "simulationRuns",
     "probability",
     "previousProbability",
+    "bigChancesTotal",
+    "bigChancesPerMatch",
     "roundGameweek",
     "roundOwn",
     "roundBottom",

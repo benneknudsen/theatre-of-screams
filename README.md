@@ -32,7 +32,7 @@ The dashboard includes an interactive snapshot state engine (`SnapshotContext`),
 - **§02 Clock of Despair:** A live 1-second interval counter tracking days, hours, minutes and seconds since the previous win, with a drought-broken relief mode.
 - **§02 Survival Mountain:** Dynamic PPG tracker projecting the pace required to reach the traditional 40-point safety mark (1.28 PPG reduced to 1.21 PPG).
 - **§03 Forensic Financial Abyss:** A nocturnal audit ledger (`#160B0F`) that remains dark across both themes. Visualises a 5-pillar revenue contraction model (A.01–A.05) scaled against an absolute £150M divisor, comparing gross exposure (−£350M) against contractual player wage mitigations (−£250M).
-- **§04 The Drop Zone & §05 Squad Flop Index:** Full semantic standings table with responsive mobile layout, inline cell labels, and individual player accountability metrics.
+- **§04 The Drop Zone:** Full semantic standings table with responsive mobile layout and inline cell labels.
 
 ### 4. Dual Editorial Design Themes
 - **Matchday Programme:** High-contrast archival newsprint palette (`#FAF5EB` cream canvas, `#0E0709` deep carbon text, `#DA291C` Manchester alarm red).
@@ -68,7 +68,7 @@ src/
 │   └── page.tsx           # Complete dashboard assembly page
 ├── components/
 │   ├── abyss/             # §03 Financial loss waterfall & balance sheet components
-│   ├── archive/           # §04 Drop zone table & §05 Squad flop index
+│   ├── archive/           # §04 Drop zone table & absurdity index
 │   ├── layout/            # Header, StickySectionRail, ThemeSwitch, SmoothScroll
 │   ├── radar/             # §02 ClockOfDespair, SurvivalMountain
 │   ├── sections/          # Major composite sections (§01 Hero, §02 Radar, etc.)

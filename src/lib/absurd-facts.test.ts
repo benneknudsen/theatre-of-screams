@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import { absurdFacts } from "./absurd-facts.ts";
+import type { ChancesData } from "./chances.ts";
 import { formatProbability } from "./model-facts.ts";
 import {
   exposureFor,
@@ -18,12 +19,6 @@ import type {
   StatusTable,
   StatusTableRow,
 } from "./status.ts";
-import {
-  SQUAD_ENTITY_KEYS,
-  type SquadData,
-  type SquadEntities,
-  type SquadPlayer,
-} from "./squad.ts";
 import type { SnapshotMode } from "../types/snapshot.ts";
 
 /**
@@ -296,58 +291,6 @@ function simulationFixture(overrides: Partial<Simulation> = {}): Simulation {
   };
 }
 
-function playerFixture(
-  id: number,
-  name: string,
-  bigChancesMissed: number,
-): SquadPlayer {
-  return {
-    id,
-    name,
-    shirt: id,
-    position: "Midfielder",
-    nation: "England",
-    ageYears: 25,
-    appearances: 11,
-    minutes: 900,
-    goals: 0,
-    assists: 0,
-    yellowCards: 0,
-    redCards: 0,
-    errorsLeadingToGoal: 0,
-    bigChancesMissed,
-    duelsWon: 0,
-  };
-}
-
-/** An explicit squad: player 0 has four big chances missed, player 1 none. */
-function squadFixture(overrides: Partial<SquadData> = {}): SquadData {
-  const entities = Object.fromEntries(
-    SQUAD_ENTITY_KEYS.map((key) => [key, "ok"]),
-  ) as SquadEntities;
-
-  return {
-    updatedAt: "2026-12-13T20:33:42.872Z",
-    compSeason: 841,
-    teamId: 12,
-    entities,
-    players: [playerFixture(1, "Alpha", 4), playerFixture(2, "Beta", 0)],
-    ...overrides,
-  };
-}
-
-/** Adds `delta` to player 0's misses and leaves every other player alone. */
-function withExtraBigChances(squad: SquadData, delta: number): SquadData {
-  return {
-    ...squad,
-    players: squad.players.map((player, index) =>
-      index === 0
-        ? { ...player, bigChancesMissed: player.bigChancesMissed + delta }
-        : player,
-    ),
-  };
-}
-
 function squeezeCurrentSnapshot(
   overrides: Partial<SimulationSnapshot>,
 ): Simulation {
@@ -362,11 +305,19 @@ function squeezeCurrentSnapshot(
   };
 }
 
-function bigChancesTotal(squad: SquadData): number {
-  return squad.players.reduce(
-    (total, player) => total + player.bigChancesMissed,
-    0,
-  );
+/** An explicit chances file: the two players' misses sum to its total. */
+function chancesFixture(overrides: Partial<ChancesData> = {}): ChancesData {
+  return {
+    sourceEntity: "big_chance_missed",
+    compSeasonId: 841,
+    teamId: 12,
+    total: 25,
+    players: [
+      { name: "Alpha", missed: 9 },
+      { name: "Beta", missed: 16 },
+    ],
+    ...overrides,
+  };
 }
 
 function factContaining(needle: string, list: string[]): string {
@@ -384,7 +335,6 @@ test("the fixture files produce at least five distinct, number-led sentences in 
     const list = absurdFacts(
       statusFixture(),
       simulationFixture(),
-      squadFixture(),
       mode,
     );
 
@@ -403,78 +353,80 @@ test("the fixture files produce at least five distinct, number-led sentences in 
   }
 });
 
-test("the big-chances sentence follows the squad total by exactly the delta", () => {
+test("the big-chances sentence follows the chances total by exactly the delta", () => {
   const status = statusFixture();
   const simulation = simulationFixture();
-  const squad = squadFixture();
-  const base = bigChancesTotal(squad);
+  const chances = chancesFixture();
+  const played = status.form.current.played;
 
   const before = factContaining(
     "big chances missed",
-    absurdFacts(status, simulation, squad, POST),
+    absurdFacts(status, simulation, POST, chances),
+  );
+  assert.ok(before.startsWith(`${chances.total} big chances missed`), before);
+  assert.ok(
+    before.includes(`${(chances.total / played).toFixed(1)} a match`),
+    before,
   );
 
   const delta = 10;
-  const mutated = withExtraBigChances(squad, delta);
+  const mutated = chancesFixture({
+    total: chances.total + delta,
+    players: [
+      { name: "Alpha", missed: 9 + delta },
+      { name: "Beta", missed: 16 },
+    ],
+  });
   const after = factContaining(
     "big chances missed",
-    absurdFacts(status, simulation, mutated, POST),
+    absurdFacts(status, simulation, POST, mutated),
   );
-
-  assert.equal(bigChancesTotal(mutated), base + delta);
-  assert.ok(before.startsWith(`${base} big chances missed`), before);
-  assert.ok(after.startsWith(`${base + delta} big chances missed`), after);
+  assert.ok(after.startsWith(`${chances.total + delta} big chances missed`), after);
   assert.ok(
-    after.includes(
-      `${((base + delta) / status.form.current.played).toFixed(1)} a match`,
-    ),
+    after.includes(`${((chances.total + delta) / played).toFixed(1)} a match`),
     after,
   );
+
+  // The pre-match view has no chances snapshot of its own.
+  const pre = absurdFacts(status, simulation, PRE, chances);
+  assert.ok(!pre.some((fact) => fact.includes("big chances")), pre.join("\n"));
 });
 
-test("a missing big-chances entity drops the sentence instead of publishing zeros", () => {
-  const squad = squadFixture();
-  const failedFeed: SquadData = {
-    ...squad,
-    entities: { ...squad.entities, big_chances_missed: "missing" },
-    players: squad.players.map((player) => ({
-      ...player,
-      bigChancesMissed: 0,
-    })),
-  };
-  const list = absurdFacts(
-    statusFixture(),
-    simulationFixture(),
-    failedFeed,
-    POST,
-  );
+test("a missing, null or zero chances total drops the big-chances sentence", () => {
+  const status = statusFixture();
+  const simulation = simulationFixture();
+  const noTotal = {
+    sourceEntity: "big_chance_missed",
+    compSeasonId: 841,
+    teamId: 12,
+    players: [],
+  } as unknown as ChancesData;
+  const nullTotal = {
+    ...chancesFixture(),
+    total: null,
+  } as unknown as ChancesData;
 
-  assert.ok(list.length >= 5, "the block still has five facts without it");
-  assert.equal(
-    list.find((fact) => fact.includes("big chances")),
-    undefined,
-    "the sentence must be gone, not rewritten",
-  );
-});
-
-test("the squad sentence is omitted when the entity map is absent", () => {
-  const squad = squadFixture();
-  const list = absurdFacts(
-    statusFixture(),
-    simulationFixture(),
-    { ...squad, entities: undefined },
-    POST,
-  );
-
-  assert.ok(list.length >= 5);
-  assert.ok(!list.some((fact) => fact.includes("big chances")));
+  for (const chancesData of [
+    chancesFixture({ total: 0, players: [] }),
+    nullTotal,
+    noTotal,
+    null,
+  ]) {
+    const list = absurdFacts(status, simulation, POST, chancesData);
+    assert.ok(list.length >= 5, "the block still has five facts without it");
+    assert.equal(
+      list.find((fact) => fact.includes("big chances")),
+      undefined,
+      "the sentence must be gone, not rewritten as a zero",
+    );
+  }
 });
 
 test("the model sentence follows the simulation's equal-teams variant", () => {
   const simulation = simulationFixture();
   const before = factContaining(
     "if every club were exactly average",
-    absurdFacts(statusFixture(), simulation, squadFixture(), POST),
+    absurdFacts(statusFixture(), simulation, POST),
   );
 
   const mutated = {
@@ -483,7 +435,7 @@ test("the model sentence follows the simulation's equal-teams variant", () => {
   };
   const after = factContaining(
     "if every club were exactly average",
-    absurdFacts(statusFixture(), mutated, squadFixture(), POST),
+    absurdFacts(statusFixture(), mutated, POST),
   );
 
   assert.ok(
@@ -496,7 +448,6 @@ test("the model sentence follows the simulation's equal-teams variant", () => {
 
 test("the winless sentence is driven by the fixture's run and latest result", () => {
   const simulation = simulationFixture();
-  const squad = squadFixture();
   const latest = UNPLAYED;
   const result = `${latest.score.replace("-", "–")} at home to ${shortClubName(latest.opponent)}`;
 
@@ -505,7 +456,6 @@ test("the winless sentence is driven by the fixture's run and latest result", ()
     absurdFacts(
       statusFixture({ current: { winlessRun: 6 } }),
       simulation,
-      squad,
       POST,
     ),
   );
@@ -517,7 +467,6 @@ test("the winless sentence is driven by the fixture's run and latest result", ()
     absurdFacts(
       statusFixture({ current: { winlessRun: 1 } }),
       simulation,
-      squad,
       POST,
     ),
   );
@@ -528,7 +477,6 @@ test("the winless sentence is driven by the fixture's run and latest result", ()
     absurdFacts(
       statusFixture({ current: { winlessRun: 0 }, previous: { winlessRun: 0 } }),
       simulation,
-      squad,
       POST,
     ),
   );
@@ -552,7 +500,6 @@ test("an away defeat reads home team first, matching lastResultLine (AC31)", () 
       current: { winlessRun: 1, lastFive: [palaceDefeat, NEWCASTLE] },
     }),
     simulationFixture(),
-    squadFixture(),
     POST,
   );
   const fact = factContaining("without a win", list);
@@ -579,7 +526,6 @@ test("a home win reads home team first in the winless sentence", () => {
       previous: { winlessRun: 2 },
     }),
     simulationFixture(),
-    squadFixture(),
     POST,
   );
   const fact = factContaining("without a win", list);
@@ -592,7 +538,6 @@ test("a broken run is attributed to the previous snapshot's count", () => {
   const list = absurdFacts(
     statusFixture({ current: { winlessRun: 0 }, previous: { winlessRun: 4 } }),
     simulationFixture(),
-    squadFixture(),
     POST,
   );
   const after = factContaining("without a win", list);
@@ -609,7 +554,6 @@ test("a broken run is attributed to the previous snapshot's count", () => {
 test("the pre-match view reads the previous snapshot and never the unplayed result", () => {
   const status = statusFixture();
   const simulation = simulationFixture();
-  const squad = squadFixture();
 
   const previousScores = status.form.previous.lastFive.map((match) => match.score);
   assert.ok(
@@ -617,7 +561,7 @@ test("the pre-match view reads the previous snapshot and never the unplayed resu
     "fixture precondition: the previous snapshot must not carry the unplayed result",
   );
 
-  const list = absurdFacts(status, simulation, squad, PRE);
+  const list = absurdFacts(status, simulation, PRE);
   const unplayedResult = UNPLAYED.score.replace("-", "–");
   const unplayedOpponent = shortClubName(UNPLAYED.opponent);
 
@@ -629,10 +573,6 @@ test("the pre-match view reads the previous snapshot and never the unplayed resu
     assert.ok(
       !fact.includes(unplayedResult),
       `pre-match fact uses the unplayed scoreline: ${fact}`,
-    );
-    assert.ok(
-      !fact.includes("big chances"),
-      "squad facts belong to the present-day feed",
     );
   }
 
@@ -660,7 +600,7 @@ test("the pre-match view reads the previous snapshot and never the unplayed resu
 test("the present-day view reads only the current snapshot", () => {
   const status = statusFixture();
   const simulation = simulationFixture();
-  const list = absurdFacts(status, simulation, squadFixture(), POST);
+  const list = absurdFacts(status, simulation, POST);
 
   assert.ok(
     list.some((fact) =>
@@ -693,9 +633,8 @@ test("a mode reads only its own form snapshot", () => {
     current: { points: 10, goalsAgainst: 22, played: 11 },
   });
   const simulation = simulationFixture();
-  const squad = squadFixture();
-  const pre = absurdFacts(status, simulation, squad, PRE);
-  const post = absurdFacts(status, simulation, squad, POST);
+  const pre = absurdFacts(status, simulation, PRE);
+  const post = absurdFacts(status, simulation, POST);
 
   assert.ok(pre.some((fact) => fact.startsWith("3 points banked")));
   assert.ok(
@@ -715,9 +654,8 @@ test("a mode reads only its own form snapshot", () => {
 test("a mode reads only its own model snapshot", () => {
   const status = statusFixture();
   const simulation = simulationFixture();
-  const squad = squadFixture();
-  const pre = absurdFacts(status, simulation, squad, PRE);
-  const post = absurdFacts(status, simulation, squad, POST);
+  const pre = absurdFacts(status, simulation, PRE);
+  const post = absurdFacts(status, simulation, POST);
   const { previous, current } = simulation.snapshots;
 
   assert.ok(
@@ -753,8 +691,7 @@ test("a mode reads only its own model snapshot", () => {
 test("every number in the index is read from an input, not hardcoded", () => {
   const status = statusFixture();
   const simulation = simulationFixture();
-  const squad = squadFixture();
-  const baseline = absurdFacts(status, simulation, squad, POST);
+  const baseline = absurdFacts(status, simulation, POST);
   const delta = 7;
 
   // Position 18 is the neighbour row in tableFixture(); mutating it by
@@ -762,7 +699,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
   const table = status.table.current.map((row) =>
     row.position === 18 ? { ...row, points: row.points + delta } : row,
   );
-  const squadWithMoreMisses = withExtraBigChances(squad, delta);
 
   const mutations: [string, string[]][] = [
     [
@@ -772,7 +708,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           current: { points: status.form.current.points + delta },
         }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -783,7 +718,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           current: { goalsAgainst: status.form.current.goalsAgainst + delta },
         }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -794,7 +728,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           current: { played: status.form.current.played + 1 },
         }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -805,7 +738,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           current: { winlessRun: status.form.current.winlessRun + delta },
         }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -816,7 +748,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           previous: { winlessRun: status.form.previous.winlessRun + delta },
         }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -825,7 +756,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
       absurdFacts(
         statusFixture({}, { table: { ...status.table, current: table } }),
         simulation,
-        squad,
         POST,
       ),
     ],
@@ -837,7 +767,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
           relegationProbability:
             simulation.snapshots.current.relegationProbability + delta,
         }),
-        squad,
         POST,
       ),
     ],
@@ -848,7 +777,6 @@ test("every number in the index is read from an input, not hardcoded", () => {
         squeezeCurrentSnapshot({
           expectedPoints: simulation.snapshots.current.expectedPoints + delta,
         }),
-        squad,
         POST,
       ),
     ],
@@ -863,13 +791,15 @@ test("every number in the index is read from an input, not hardcoded", () => {
             equalTeams: simulation.variants.equalTeams + delta,
           },
         },
-        squad,
         POST,
       ),
     ],
     [
-      "squad.players[0].bigChancesMissed",
-      absurdFacts(status, simulation, squadWithMoreMisses, POST),
+      "chancesData.total",
+      absurdFacts(status, simulation, POST, {
+        ...chancesFixture(),
+        total: chancesFixture().total + delta,
+      }),
     ],
   ];
 
@@ -908,7 +838,7 @@ test("an MD16 win moves every sentence to the new snapshot", () => {
     },
   };
 
-  const list = absurdFacts(status, simulation, squadFixture(), POST);
+  const list = absurdFacts(status, simulation, POST);
 
   assert.ok(
     list.some((fact) => fact.startsWith("14 points banked")),
@@ -936,7 +866,6 @@ test("a snapshot without a latest result drops the winless line instead of inven
   const list = absurdFacts(
     statusFixture({ current: { lastFive: [] } }),
     simulationFixture(),
-    squadFixture(),
     POST,
   );
 

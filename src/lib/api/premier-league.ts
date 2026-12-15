@@ -1,10 +1,8 @@
 import {
-  deriveMatchResults,
   FixturesResponseSchema,
   MANCHESTER_UNITED_TEAM_ID,
   StandingsResponseSchema,
   type FixturesResponse,
-  type MatchResult,
   type StandingsResponse,
 } from "@/lib/types/premier-league";
 import { PREMIER_LEAGUE_COMPETITION } from "../../../scripts/lib/competition.mjs";
@@ -191,24 +189,3 @@ export async function fetchTeamFixtures(
   }
 }
 
-export interface LiveSnapshotInput {
-  standings: StandingsResponse;
-  results: MatchResult[];
-  source: DataSource;
-}
-
-export async function getLiveSnapshotInput(): Promise<LiveSnapshotInput> {
-  const [standings, fixtures] = await Promise.all([
-    fetchStandings(),
-    fetchTeamFixtures(),
-  ]);
-
-  return {
-    standings: standings.data,
-    results: deriveMatchResults(fixtures.data),
-    source:
-      standings.source === "live" && fixtures.source === "live"
-        ? "live"
-        : "snapshot",
-  };
-}

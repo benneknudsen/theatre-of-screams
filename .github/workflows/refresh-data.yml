@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: refresh-matchday-data
@@ -30,10 +30,16 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the triggering revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -52,17 +58,141 @@ jobs:
       - name: Gate the refreshed data
         run: npm run check
 
-      - name: Commit only when a number moved
+      - name: Upload refreshed snapshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: refreshed-data
+          path: |
+            src/data/chances.json
+            src/data/history.json
+            src/data/simulation.json
+            src/data/status.json
+          if-no-files-found: error
+
+  publish:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out the same triggering revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: true
+
+      - name: Download the refreshed snapshot into staging
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: refreshed-data
+          path: ${{ runner.temp }}/refreshed-data
+
+      - name: Validate and publish refreshed snapshot
+        env:
+          STAGING_DIR: ${{ runner.temp }}/refreshed-data
         run: |
-          if git diff --quiet -- src/data; then
-            echo "Nothing changed since the last run."
-          else
-            git config user.name "theatre-of-screams[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add src/data
-            git commit -m "chore(data): refresh matchday data from the Premier League feed"
-            git push
+          set -euo pipefail
+
+          allowed_files=(
+            "chances.json"
+            "history.json"
+            "simulation.json"
+            "status.json"
+          )
+
+          if [ ! -d "$STAGING_DIR" ] || [ -L "$STAGING_DIR" ]; then
+            echo "Refreshed artifact staging directory is missing or not a directory: $STAGING_DIR" >&2
+            exit 1
           fi
+
+          staging_entries="$(find "$STAGING_DIR" -mindepth 1 -maxdepth 1 -print | wc -l | tr -d ' ')"
+          if [ "$staging_entries" -ne 4 ]; then
+            echo "Refreshed artifact must contain exactly 4 files; found $staging_entries" >&2
+            exit 1
+          fi
+
+          for name in "${allowed_files[@]}"; do
+            staged="$STAGING_DIR/$name"
+            if [ -L "$staged" ] || [ ! -f "$staged" ]; then
+              echo "Refusing missing or non-regular refreshed artifact file: $name" >&2
+              exit 1
+            fi
+            if ! jq -e -s 'length == 1' "$staged" >/dev/null 2>&1; then
+              echo "Refusing invalid JSON or wrong document count in refreshed artifact file: $name" >&2
+              exit 1
+            fi
+          done
+
+          expected_sha="${GITHUB_SHA:?GITHUB_SHA is required}"
+          expected_ref="${GITHUB_REF:?GITHUB_REF is required}"
+
+          head_sha="$(git rev-parse HEAD)"
+          if [ "$head_sha" != "$expected_sha" ]; then
+            echo "Checked out revision $head_sha does not match run revision $expected_sha" >&2
+            exit 1
+          fi
+
+          snapshots_changed=false
+          for name in "${allowed_files[@]}"; do
+            target="src/data/$name"
+            if [ -L "$target" ] || [ ! -f "$target" ]; then
+              echo "Refusing non-regular tracked snapshot path: $target" >&2
+              exit 1
+            fi
+            if ! cmp -s "$STAGING_DIR/$name" "$target"; then
+              snapshots_changed=true
+            fi
+          done
+
+          if [ "$snapshots_changed" = false ]; then
+            echo "Nothing changed since the last run."
+            exit 0
+          fi
+
+          remote_sha="$(git ls-remote origin "$expected_ref" | awk 'NR == 1 { print $1 }')"
+          if [ "$remote_sha" != "$expected_sha" ]; then
+            echo "Remote $expected_ref moved: expected $expected_sha, found ${remote_sha:-<missing>}; refusing to publish" >&2
+            exit 1
+          fi
+
+          for name in "${allowed_files[@]}"; do
+            cp "$STAGING_DIR/$name" "src/data/$name"
+          done
+
+          if git diff --quiet -- \
+            src/data/chances.json \
+            src/data/history.json \
+            src/data/simulation.json \
+            src/data/status.json; then
+            echo "Nothing changed since the last run."
+            exit 0
+          fi
+
+          git config user.name "theatre-of-screams[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- \
+            src/data/chances.json \
+            src/data/history.json \
+            src/data/simulation.json \
+            src/data/status.json
+          git commit -m "chore(data): refresh matchday data from the Premier League feed"
+          git push origin "HEAD:${expected_ref}"
+
+  schedule:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the triggering revision
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
 
       - name: Schedule next matchday refresh
         env:

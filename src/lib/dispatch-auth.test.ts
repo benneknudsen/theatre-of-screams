@@ -36,6 +36,9 @@ const CURRENT_KEY = "dummy-current-signing-key-for-tests-0001";
 const NEXT_KEY = "dummy-next-signing-key-for-tests-0002";
 const WRONG_KEY = "dummy-wrong-signing-key-for-tests-9999";
 const WEBHOOK_URL = "https://example.test/api/dispatch-refresh";
+const REDIS_URL = "https://redis-dummy.example.test";
+const REDIS_TOKEN = "dummy-redis-rest-token";
+const CLAIM_NAMESPACE = "dummy-test";
 
 const NOW = 1_700_000_000;
 const IAT = NOW - 60;
@@ -56,6 +59,9 @@ const ENV_KEYS = [
   "QSTASH_CURRENT_SIGNING_KEY",
   "QSTASH_NEXT_SIGNING_KEY",
   "DISPATCH_WEBHOOK_URL",
+  "UPSTASH_REDIS_REST_URL",
+  "UPSTASH_REDIS_REST_TOKEN",
+  "DISPATCH_CLAIM_NAMESPACE",
 ] as const;
 
 const DUMMY_ENV: Record<(typeof ENV_KEYS)[number], string> = {
@@ -64,6 +70,9 @@ const DUMMY_ENV: Record<(typeof ENV_KEYS)[number], string> = {
   QSTASH_CURRENT_SIGNING_KEY: CURRENT_KEY,
   QSTASH_NEXT_SIGNING_KEY: NEXT_KEY,
   DISPATCH_WEBHOOK_URL: WEBHOOK_URL,
+  UPSTASH_REDIS_REST_URL: REDIS_URL,
+  UPSTASH_REDIS_REST_TOKEN: REDIS_TOKEN,
+  DISPATCH_CLAIM_NAMESPACE: CLAIM_NAMESPACE,
 };
 
 let savedEnv = new Map<string, string | undefined>();
@@ -88,6 +97,12 @@ beforeEach(() => {
   dispatchCalls = [];
   savedFetch = globalThis.fetch;
   globalThis.fetch = (async (input: unknown, init?: unknown) => {
+    if (String(input) === REDIS_URL) {
+      return new Response(JSON.stringify({ result: "OK" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
     dispatchCalls.push({ input, init });
     return new Response(null, { status: 202 });
   }) as typeof fetch;

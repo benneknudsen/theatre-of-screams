@@ -81,7 +81,26 @@
     "netDebtLabel": "Nettogæld · FY2025-regnskaber",
     "contingent": "{{contingentLiabilities}}",
     "contingentLabel": "Betingede transferforpligtelser",
-    "sourceNote": "Kilder: Manchester United plc Form 20-F, FY2025 (indsendt 18. september 2025); Premier League-kampe og -stillinger via API."
+    "sourceNote": "Kilder: Manchester United plc Form 20-F, FY2025 (indsendt 18. september 2025); Premier League-kampe og -stillinger via API.",
+    "finances": {
+      "eyebrow": "Manchester Uniteds økonomi",
+      "title": "Rekordindtægter, {{lossYearCount}} års underskud",
+      "body": "Manchester United omsatte for rekordhøje {{unitedRevenue}} i FY{{actualYear}}. På trods af driftsoverskud på {{unitedOperatingProfit}} viste regnskabet nettounderskud på {{unitedNetLoss}} — {{lossYearCount}} år i træk med underskud, hvilket bringer de samlede underskud siden FY{{lossWindowStartYear}} til omkring {{unitedCumulativeLoss}}.",
+      "disclaimer": "Tallene beskriver klubbens rapporterede økonomiske situation og udsigter. De måler ikke den mulige effekt af nedrykning.",
+      "caption": "Manchester Uniteds rapporterede resultater og udsigter",
+      "metricLabel": "Nøgletal",
+      "valueLabel": "Værdi",
+      "periodLabel": "Regnskabsperiode",
+      "sourceLabel": "Kilde",
+      "revenueLabel": "Omsætning",
+      "netLossLabel": "Nettounderskud",
+      "guidanceLabel": "Omsætningsudsigt",
+      "periodActual": "FY{{actualYear}} faktisk",
+      "periodGuidance": "FY{{guidanceYear}} forventet, gentaget {{guidanceDate}}",
+      "resultsLabel": "FY{{actualYear}}-resultater",
+      "annualReportLabel": "FY{{actualYear}} årsrapport",
+      "q1ResultsLabel": "Kvartalsresultater"
+    }
   },
   "absurdity": {
     "bigChancesMissed": "{{bigChancesTotal}} store chancer misbrugt — {{bigChancesPerMatch}} pr. kamp, og det fortsætter."

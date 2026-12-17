@@ -12,6 +12,7 @@ import {
   scenarioValue,
   type AbyssScenario,
 } from "@/components/abyss/LossWaterfall";
+import { ClubFinances } from "@/components/abyss/ClubFinances";
 import { principalLossesFor } from "@/lib/principal-losses";
 import { reliefFor } from "@/lib/season-facts";
 import { copyFacts, fillTemplate, scenarioFacts } from "@/lib/copy-facts";
@@ -240,6 +241,8 @@ export function FinancialAbyss() {
               </div>
             ))}
           </div>
+
+          <ClubFinances />
 
           <p className="mt-6 text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {fillTemplate(copy.finance.exposureNote, scenarioFacts(viewedFacts, effectiveScenario))}

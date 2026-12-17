@@ -81,7 +81,26 @@
     "netDebtLabel": "Net debt · FY2025 accounts",
     "contingent": "{{contingentLiabilities}}",
     "contingentLabel": "Contingent transfer liabilities",
-    "sourceNote": "Sources: Manchester United plc Form 20-F, FY2025 (filed 18 September 2025); Premier League fixtures and standings API."
+    "sourceNote": "Sources: Manchester United plc Form 20-F, FY2025 (filed 18 September 2025); Premier League fixtures and standings API.",
+    "finances": {
+      "eyebrow": "Manchester United finances",
+      "title": "Record revenue, {{lossYearCount}} years of losses",
+      "body": "Manchester United generated record revenue of {{unitedRevenue}} in FY{{actualYear}}. Despite an operating profit of {{unitedOperatingProfit}}, the club recorded a {{unitedNetLoss}} net loss — {{lossYearCount}} consecutive annual net losses, bringing cumulative losses since FY{{lossWindowStartYear}} to approximately {{unitedCumulativeLoss}}.",
+      "disclaimer": "These figures describe the club's reported financial position and outlook. They do not measure the potential impact of relegation.",
+      "caption": "Manchester United reported results and outlook",
+      "metricLabel": "Metric",
+      "valueLabel": "Value",
+      "periodLabel": "Reporting period",
+      "sourceLabel": "Source",
+      "revenueLabel": "Revenue",
+      "netLossLabel": "Net loss",
+      "guidanceLabel": "Revenue guidance",
+      "periodActual": "FY{{actualYear}} actual",
+      "periodGuidance": "FY{{guidanceYear}} forecast, reiterated {{guidanceDate}}",
+      "resultsLabel": "FY{{actualYear}} results",
+      "annualReportLabel": "FY{{actualYear}} annual report",
+      "q1ResultsLabel": "Quarterly results release"
+    }
   },
   "absurdity": {
     "bigChancesMissed": "{{bigChancesTotal}} big chances missed — {{bigChancesPerMatch}} a match, and counting."

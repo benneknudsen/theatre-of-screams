@@ -426,6 +426,26 @@ test("ClubFinances is wired into §03 between the balance sheet and the footnote
   assert.ok(component.includes("<caption"));
   assert.ok(component.includes('scope="col"'));
   assert.ok(component.includes('scope="row"'));
+  assert.ok(
+    component.includes("whitespace-normal"),
+    "caption/value copy must wrap instead of clipping",
+  );
+  assert.ok(
+    !component.includes("overflow-x-auto"),
+    "ClubFinances.tsx must not rely on horizontal scrolling",
+  );
+  assert.ok(
+    !component.includes("min-w-["),
+    "ClubFinances.tsx must not force a minimum width wider than mobile",
+  );
+  assert.ok(
+    component.includes("sm:hidden"),
+    "ClubFinances must render the stacked mobile layout below sm",
+  );
+  assert.ok(
+    component.includes("hidden sm:"),
+    "ClubFinances must render the table layout from sm up",
+  );
 });
 
 test("the gate runs the club-finances suite right after test:finance", () => {

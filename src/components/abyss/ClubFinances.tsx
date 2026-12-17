@@ -107,9 +107,41 @@ export function ClubFinances() {
         </a>
       </p>
 
-      <div className="mt-5 overflow-x-auto">
-        <table className="w-full min-w-[34rem] border-collapse text-left">
-          <caption className="pb-3 text-left text-xs leading-relaxed text-[var(--audit-tertiary)]">
+      <div className="mt-5 sm:hidden">
+        <p className="whitespace-normal pb-3 text-xs leading-relaxed text-[var(--audit-tertiary)]">
+          {FINANCES_COPY.caption}
+        </p>
+        <ul className="border-t border-[var(--audit-border-strong)]">
+          {FINANCE_ROWS.map((row) => (
+            <li
+              key={row.metric}
+              className="border-b border-[var(--audit-border)] py-3 last:border-b-0"
+            >
+              <p className="text-sm leading-snug text-[var(--audit-text)]">
+                {row.metric}
+              </p>
+              <p className="mt-1 whitespace-normal type-mono text-sm font-bold text-[var(--audit-text)]">
+                {row.value}
+              </p>
+              <p className="mt-1 text-sm leading-snug text-[var(--audit-secondary)]">
+                {row.period}
+              </p>
+              <a
+                href={row.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${LINK_CLASSES} text-xs type-mono`}
+              >
+                {row.sourceLabel}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div className="mt-5 hidden sm:block">
+        <table className="w-full border-collapse text-left">
+          <caption className="whitespace-normal pb-3 text-left text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {FINANCES_COPY.caption}
           </caption>
           <thead>

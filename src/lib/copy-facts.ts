@@ -24,6 +24,15 @@ import {
   roundDeltaTenths,
 } from "./round-decomposition.ts";
 import type { Simulation } from "./simulation.ts";
+import {
+  UNITED_CUMULATIVE_NET_LOSS_MILLIONS,
+  UNITED_FY2026_ACTUALS,
+  UNITED_FY2027_GUIDANCE,
+  UNITED_LOSS_WINDOW_START_YEAR,
+  UNITED_LOSS_YEAR_COUNT,
+  formatIsoDate,
+  formatMillions,
+} from "./club-finances.ts";
 
 /**
  * Every placeholder value a copy template may use, derived from the
@@ -366,6 +375,24 @@ export function copyFacts(
     mitigationTotal: `£${SCENARIO_TOTALS.mitigation}M`,
     modelledExposureTotal: relegationTotal,
     fy2025Revenue: "£666.5M",
+
+    // Sourced club-finance baseline (issue #59): derived from club-finances.ts
+    // so the audited figures and the editorial card can never drift apart.
+    unitedRevenue: formatMillions(UNITED_FY2026_ACTUALS.revenue.millions),
+    unitedOperatingProfit: formatMillions(
+      UNITED_FY2026_ACTUALS.operatingProfit.millions,
+    ),
+    unitedNetLoss: formatMillions(
+      UNITED_FY2026_ACTUALS.netLoss.thousands / 1_000,
+    ),
+    unitedCumulativeLoss: formatMillions(
+      UNITED_CUMULATIVE_NET_LOSS_MILLIONS,
+    ),
+    lossYearCount: String(UNITED_LOSS_YEAR_COUNT),
+    actualYear: String(UNITED_FY2026_ACTUALS.fiscalYear),
+    guidanceYear: String(UNITED_FY2027_GUIDANCE.fiscalYear),
+    lossWindowStartYear: String(UNITED_LOSS_WINDOW_START_YEAR),
+    guidanceDate: formatIsoDate(UNITED_FY2027_GUIDANCE.date),
 
     // Company-you-keep history (#37), derived by `historyFacts` from
     // history.json alone: the stage, the window, United's line today and

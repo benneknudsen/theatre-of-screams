@@ -21,8 +21,6 @@ export const UNITED_FINANCE_SOURCES = {
     "https://www.sec.gov/Archives/edgar/data/1549107/000110465923112170/manu-20230630x20f.htm",
   fy2021AnnualReport:
     "https://www.sec.gov/Archives/edgar/data/1549107/000110465921117363/manu-20210630x20f.htm",
-  fy2021ResultsRelease:
-    "https://www.sec.gov/Archives/edgar/data/1549107/000110465921116655/tm2127771d1_ex99-1.htm",
 } as const;
 
 export type UnitedFinanceSourceId = keyof typeof UNITED_FINANCE_SOURCES;
@@ -77,6 +75,16 @@ export const UNITED_ANNUAL_NET_LOSSES: readonly AnnualNetLoss[] = [
   },
 ] as const;
 
+function netLossThousandsFor(fiscalYear: number): number {
+  const entry = UNITED_ANNUAL_NET_LOSSES.find(
+    (candidate) => candidate.fiscalYear === fiscalYear,
+  );
+  if (!entry) {
+    throw new Error(`Missing annual net loss for FY${fiscalYear}`);
+  }
+  return entry.netLossThousands;
+}
+
 /**
  * FY2026 actuals, from the FY2026 Form 20-F (revenue and operating profit in
  * £M; net loss exact in £'000) and the 23 September 2026 results release.
@@ -99,7 +107,7 @@ export const UNITED_FY2026_ACTUALS = {
     date: "2026-06-30",
   },
   netLoss: {
-    thousands: 42_954,
+    thousands: netLossThousandsFor(2026),
     sourceId: "fy2026AnnualReport",
     date: "2026-06-30",
   },

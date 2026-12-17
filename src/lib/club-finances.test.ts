@@ -56,8 +56,6 @@ const EXPECTED_SOURCES = {
     "https://www.sec.gov/Archives/edgar/data/1549107/000110465923112170/manu-20230630x20f.htm",
   fy2021AnnualReport:
     "https://www.sec.gov/Archives/edgar/data/1549107/000110465921117363/manu-20210630x20f.htm",
-  fy2021ResultsRelease:
-    "https://www.sec.gov/Archives/edgar/data/1549107/000110465921116655/tm2127771d1_ex99-1.htm",
 } as const;
 
 function financesOf(name: string): Record<string, string> {
@@ -75,6 +73,24 @@ test("seven-year calculation sums unrounded £'000 values, never per-year rounde
   assert.deepEqual(
     UNITED_ANNUAL_NET_LOSSES.map((entry) => entry.fiscalYear),
     [2020, 2021, 2022, 2023, 2024, 2025, 2026],
+  );
+  assert.deepEqual(
+    UNITED_ANNUAL_NET_LOSSES.map(
+      ({ fiscalYear, netLossThousands, sourceId }) => [
+        fiscalYear,
+        netLossThousands,
+        sourceId,
+      ],
+    ),
+    [
+      [2020, 23_233, "fy2021AnnualReport"],
+      [2021, 92_216, "fy2021AnnualReport"],
+      [2022, 115_510, "fy2023AnnualReport"],
+      [2023, 28_678, "fy2023AnnualReport"],
+      [2024, 113_159, "fy2025AnnualReport"],
+      [2025, 33_023, "fy2025AnnualReport"],
+      [2026, 42_954, "fy2026AnnualReport"],
+    ],
   );
   assert.equal(UNITED_ANNUAL_NET_LOSSES.length, 7);
   assert.equal(UNITED_LOSS_YEAR_COUNT, 7);

@@ -42,7 +42,7 @@ export function LossWaterfall({
 
       <div
         role="img"
-        aria-label="Five categories of projected revenue losses"
+        aria-label={`${categories.length} categories of projected revenue losses`}
         className="mt-6 grid gap-4"
       >
         {categories.map((category) => {

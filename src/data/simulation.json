@@ -4,7 +4,7 @@
     "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 16 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
     "runs": 10000,
     "seed": 20261206,
-    "generatedAt": "2026-12-20T18:40:34.960Z",
+    "generatedAt": "2026-12-20T21:50:29.275Z",
     "source": "footballapi.pulselive.com/football/fixtures?comps=1&compSeasons=841",
     "homeAverageGoals": 1.59,
     "horizon": {
@@ -21,7 +21,7 @@
   },
   "references": {
     "asOf": "2026-12-04",
-    "note": "Published after matchday 13 and before Manchester United v Coventry. Neither source has published a post-match figure.",
+    "note": "Published after matchday 13 and before Manchester United v Coventry.",
     "source": "Sky Sports, 4 December 2026",
     "url": "https://www.skysports.com/football/news/13619517/will-man-utd-be-relegated-opta-and-sky-sports-supercomputers-rate-probability-of-going-down-before-coventry-clash",
     "models": [

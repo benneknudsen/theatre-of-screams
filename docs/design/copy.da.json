@@ -41,6 +41,7 @@
     "{{previousReliefLabel}}"
   ],
   "hero": {
+    "referenceDate": "{{referenceDate}} · før Coventry",
     "eyebrow": "01 // Opta-supercomputerens prognose",
     "title": "Det Utænkelige Kollaps",
     "simulations": "Opta // Simuleringer: {{simulationRuns}}",
@@ -59,8 +60,8 @@
     "compareLabel": "Sammenlign økonomiske scenarier",
     "modeNote": "Vælg et scenarie for at sammenligne den modellerede eksponering.",
     "modeNoteActive": "Viser {{scenario}} · illustrativ sammenligning, ikke klubbens vejledning.",
-    "kit": "Sanktion i Adidas-aftalen",
-    "kitBody": "Halvering af det årlige sponsorat på {{kitPenalty}} samt opsigelsesmulighed.",
+    "kit": "Adidas-aftalen",
+    "kitBody": "Den forlængede aftale reducerer betalingen med {{kitPenalty}} pr. sæson uden Champions League. Begge scenarier udelader dette beløb.",
     "broadcast": "Kollaps i TV-rettigheder",
     "broadcastBody": "EFL Championship-udbetalinger mod Premier Leagues globale rettigheder.",
     "merit": "Fald i præmie- og meritpenge",
@@ -73,10 +74,10 @@
     "debt": "{{grossBorrowings}}",
     "debtLabel": "Bruttogæld",
     "installments": "{{transferInstallments}}",
-    "installmentsLabel": "Udestående transferafdrag",
-    "debtBody": "Det projekterede indtægtschok rammer en klub, der allerede bærer betydelig gæld og ubetalte transferforpligtelser.",
+    "installmentsLabel": "Gæld ved spillerkøb · FY2025",
+    "debtBody": "Ifølge årsrapporten for FY2025 vedrører {{transferInstallmentsDecimal}} skyldige transfersummer og tilknyttede omkostninger ved køb af spillerrettigheder.",
     "chartLabel": "Indtægtseksponering, mio. £",
-    "exposureNote": "Beløbene er downside-estimater fra det redaktionelle oplæg, ikke reviderede regnskaber.",
+    "exposureNote": "De fire modellerede poster udgør {{modelledExposureTotal}} mod en omsætning på {{fy2025Revenue}} i FY2025. Skønnene er redaktionens egne og adskilt fra regnskabstal og klubbens forventninger.",
     "netDebt": "{{netDebtAmount}}",
     "netDebtLabel": "Nettogæld · FY2025-regnskaber",
     "contingent": "{{contingentLiabilities}}",
@@ -110,8 +111,12 @@
     "currentLine": "{{historyCurrentSeason}} indtil videre: {{historyCurrentClub}} har {{historyCurrentPoints}} point efter {{historyStage}} kampe og ligger på {{historyCurrentPosition}}. pladsen — målt mod de seneste {{historySeasonCount}} afsluttede sæsoner, {{historyWindowStart}} til {{historyWindowEnd}}.",
     "baseRate": "I de seneste {{historySeasonCount}} sæsoner ({{historyWindowStart}} til {{historyWindowEnd}}) nåede {{historyClubsAtOrBelow}} klubber {{historyStage}} kampe med {{historyPointsLine}} point eller færre — {{historyRelegated}} af dem rykkede ned, og {{historySurvived}} blev oppe.",
     "lastSeasonUnited": "Et år tidligere, i {{historyPreviousSeason}}, havde {{historyCurrentClub}} {{historyPreviousPoints}} point efter {{historyStage}} kampe og sluttede på {{historyPreviousFinalPosition}}. pladsen — samme klub, samme stikprøve, en anden sæson.",
-    "lastSeasonBottom": "I {{historyPreviousSeason}} rykkede {{historyLastBottomRelegated}} af de {{historyLastBottomCount}} klubber, der lå lavest efter {{historyStage}} kampe, ned: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} point, sluttede på {{historyLastBottomFinalPositionA}}. pladsen), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} point, sluttede på {{historyLastBottomFinalPositionB}}. pladsen), og {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} point, sluttede på {{historyLastBottomFinalPositionC}}. pladsen).",
+    "lastSeasonBottom": "I {{historyPreviousSeason}} rykkede {{historyLastBottomRelegated}} af de {{historyLastBottomCount}} klubber, der lå lavest efter planlagt runde {{historyRound}}, ned: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} point, sluttede på {{historyLastBottomFinalPositionA}}. pladsen), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} point, sluttede på {{historyLastBottomFinalPositionB}}. pladsen), og {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} point, sluttede på {{historyLastBottomFinalPositionC}}. pladsen).",
     "exception": "Linjen er ikke en dom: på tværs af de {{historySeasonCount}} sæsoner blev {{historySurvived}} af de {{historyClubsAtOrBelow}} klubber ved eller under den oppe. Alene i {{historyExceptionSeason}} ({{historyExceptionSeasonCount}} klubber) havde {{historyExceptionClubA}} {{historyExceptionPointsA}} point efter {{historyStage}} kampe og sluttede på {{historyExceptionFinalPositionA}}. pladsen, mens {{historyExceptionClubB}} havde {{historyExceptionPointsB}} point og sluttede på {{historyExceptionFinalPositionB}}. pladsen.",
-    "exceptionOne": "Linjen er ikke en dom: på tværs af de {{historySeasonCount}} sæsoner blev {{historySurvived}} af de {{historyClubsAtOrBelow}} klubber ved eller under den oppe. Alene i {{historyExceptionSeason}} ({{historyExceptionSeasonCount}} klub) havde {{historyExceptionClubA}} {{historyExceptionPointsA}} point efter {{historyStage}} kampe og sluttede på {{historyExceptionFinalPositionA}}. pladsen."
+    "exceptionOne": "Linjen er ikke en dom: på tværs af de {{historySeasonCount}} sæsoner blev {{historySurvived}} af de {{historyClubsAtOrBelow}} klubber ved eller under den oppe. Alene i {{historyExceptionSeason}} ({{historyExceptionSeasonCount}} klub) havde {{historyExceptionClubA}} {{historyExceptionPointsA}} point efter {{historyStage}} kampe og sluttede på {{historyExceptionFinalPositionA}}. pladsen.",
+    "christmasTitle": "Sidst i julen",
+    "christmas": "I 1992/93–2025/26 rykkede {{christmasDown}} af {{christmasCount}} bundhold den 25. december (britisk tid) ned. Disse hold klarede sig: {{christmasFirstThree}} og {{christmasLast}}.",
+    "previousPace": "Forrige opgørelse",
+    "target": "{{targetPoints}} point er et mål. West Ham rykkede ned med 42 i 2002/03."
   }
 }

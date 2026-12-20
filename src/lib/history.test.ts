@@ -645,7 +645,7 @@ test("the bottom sentence cannot lie at stage 32: 2 of the bottom 3 went down (F
   const en = copyFile("copy.en.json") as { history: Record<string, string> };
   const enLine = fillTemplate(en.history.lastSeasonBottom, facts);
   assert.ok(enLine.includes("2 of the bottom 3"), enLine);
-  assert.ok(enLine.includes("after 32 matches"), enLine);
+  assert.ok(enLine.includes("by scheduled round 32"), enLine);
   assert.ok(
     enLine.includes("Wolverhampton Wanderers (17 points, finished 20th)"),
     enLine,
@@ -688,4 +688,28 @@ test("the bottom sentence still says 3 of 3 when all three went down (F4, AC3)",
   const da = copyFile("copy.da.json") as { history: Record<string, string> };
   const daLine = fillTemplate(da.history.lastSeasonBottom, facts);
   assert.ok(daLine.includes("3 af de 3 klubber"), daLine);
+});
+
+test("both languages follow the selected match count and keep Christmas outcomes fixed", () => {
+  assert.ok(history.previous);
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const { history: templates } = copyFile(name) as { history: Record<string, string> };
+    for (const [sample, form] of [[history.previous, status.form.previous], [history, status.form.current]] as const) {
+      assert.equal(sample.matchesPlayed, form.played);
+      assert.equal(sample.current.pointsAtStage, form.points);
+      const facts = copyFacts(status, simulation, name === "copy.en.json" ? "en-GB" : "da-DK", undefined, sample);
+      const hero = copyFile(name).hero as Record<string, string>;
+      assert.match(fillTemplate(hero.referenceDate, facts), name === "copy.en.json"
+        ? /4 December 2026 · before Coventry/ : /4. december 2026 · før Coventry/);
+      const lines = renderHistoryLines(name, facts);
+      assert.ok(lines[0].includes(String(form.played)));
+      assert.ok(lines[1].includes(String(sample.lines[0].clubsAtOrBelow)));
+      const note = fillTemplate(templates.christmas, facts);
+      assert.match(note, /30 (of|af) 34/);
+      assert.match(note, /25[. ]/);
+      assert.match(note, /West Brom.*Sunderland.*Leicester.*Wolves/);
+      assert.doesNotMatch(note, /2026\/27|%|\{\{/);
+      assert.match(fillTemplate(templates.target, facts), /40.*West Ham.*42.*2002\/03/);
+    }
+  }
 });

@@ -18,8 +18,8 @@ import { SCENARIO_TOTALS } from "./principal-losses.ts";
  * Editorial downside case, not a feed fact. The exposure is modelled from the
  * club's audited FY2025 accounts, so it belongs in code rather than the
  * generated status file. The gross total is derived from the relegation
- * scenario total in `principal-losses.ts` (the sum of its five modelled
- * lines, #23), so there is one source for £350M; `exposureFor` nets off
+ * scenario total in `principal-losses.ts` (the sum of its four modelled
+ * lines, #23), so there is one source for £308M; `exposureFor` nets off
  * any relief that still applies to the snapshot it is given.
  * `principal-losses.ts` is a leaf module (its only import is the
  * dependency-free `fill-template.ts`), so importing it here creates no
@@ -73,8 +73,8 @@ export function reliefLabelFor(entry: FormEntry): string {
 /**
  * The modelled exposure of one snapshot: the gross total less any relief
  * that still applies to that snapshot's latest match. The previous snapshot
- * at matchday 14 therefore reads £210M while the present day, one match
- * later, reads the gross £350M again.
+ * at matchday 14 therefore reads £168M while the present day, one match
+ * later, reads the gross £308M again.
  */
 export function exposureFor(entry: FormEntry): string {
   return `£${MODELLED_EXPOSURE_GROSS_MILLIONS - reliefFor(entry)}M`;
@@ -129,20 +129,13 @@ export function showNextFixture(status: Status, isPresentDay: boolean): boolean 
 }
 
 /**
- * The published baseline required pace, in points per game. This is the
- * editorial baseline the present-day requirement is compared against — a
- * published constant, not a value derived from the current table.
- */
-export const PUBLISHED_BASELINE_REQUIRED_PPG = 1.28;
-
-/**
- * Trend of the required pace against the published baseline. A falling
+ * Trend of the required pace against the previous snapshot. A falling
  * requirement is relief and points down; a rising requirement points up and
  * is never relief; an unchanged requirement is flat.
  */
 export function requiredPaceTrend(
   requiredPpg: number,
-  baseline: number = PUBLISHED_BASELINE_REQUIRED_PPG,
+  baseline: number,
 ): TrendIndicator {
   const delta = Math.round((requiredPpg - baseline) * 100) / 100;
 
@@ -157,10 +150,10 @@ export function requiredPaceTrend(
     return {
       direction: "up",
       value: `+${delta.toFixed(2)}`,
-      label: "PPG above baseline",
+      label: "PPG vs previous",
     };
   }
-  return { direction: "flat", value: "0.00", label: "PPG vs baseline" };
+  return { direction: "flat", value: "0.00", label: "PPG vs previous" };
 }
 
 /**

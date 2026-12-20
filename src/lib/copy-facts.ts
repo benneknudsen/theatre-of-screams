@@ -1,3 +1,4 @@
+import christmas from "./christmas.json" with { type: "json" };
 import {
   bottomPhrase,
   safetyPhrase as safetyStandingPhrase,
@@ -173,7 +174,7 @@ export { fillTemplate } from "./fill-template.ts";
 
 /**
  * The facts for one displayed Abyss scenario (#23): `modelledExposureTotal`
- * is the selected scenario's own total — the sum of the five lines shown
+ * is the selected scenario's own total — the sum of the four lines shown
  * for that scenario — never the static relegation/gross total. Any copy
  * quoting the modelled total must be filled with this, not the
  * scenario-free facts, so the footnote cannot contradict the cards above
@@ -280,6 +281,9 @@ export function copyFacts(
     // Simulated-season count from the run itself (`model.runs` in
     // simulation.json, written by simulate-season.mjs), formatted for the
     // copy language instead of written down in either copy file.
+    referenceDate: new Date(simulation.references.asOf + "T00:00:00Z").toLocaleDateString(locale, {
+      day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+    }),
     simulationRuns: simulation.model.runs.toLocaleString(locale),
     probability: formatProbabilityValue(
       simulation.snapshots.current.relegationProbability,
@@ -354,6 +358,11 @@ export function copyFacts(
 
     // Audited FY2025 balance-sheet figures (Form 20-F), not match facts:
     // they live here so copy files carry no amounts of their own.
+    targetPoints: String(SURVIVAL_TARGET),
+    christmasCount: String(christmas.lastSeason - christmas.firstSeason + 1),
+    christmasDown: String(christmas.lastSeason - christmas.firstSeason + 1 - christmas.survivors.length),
+    christmasFirstThree: christmas.survivors.slice(0, -1).join(", "),
+    christmasLast: christmas.survivors.at(-1) ?? "",
     kitPenalty: "£10M",
     broadcastRevenue: "£173.0M",
     europeRevenue: "£31.1M",
@@ -367,7 +376,7 @@ export function copyFacts(
     contingentDecimal: "£135.8M",
     facilityDrawn: "£265M",
     facilityTotal: "£350M",
-    // Scenario totals derived from the five modelled lines (#23), so a
+    // Scenario totals derived from the four modelled lines (#23), so a
     // template naming them can never drift from the waterfall headline.
     // `scenarioFacts` picks the displayed scenario's total for any copy
     // that quotes it; the static value here is the relegation default.

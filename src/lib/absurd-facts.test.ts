@@ -182,8 +182,8 @@ function tableFixture(): StatusTable {
 
 /**
  * An explicit status whose latest match is the Coventry win, so the
- * present-day exposure is the net £210M while the previous snapshot still
- * shows the gross £350M. Tests overwrite the fields they control.
+ * present-day exposure is the net £168M while the previous snapshot still
+ * shows the gross £308M. Tests overwrite the fields they control.
  */
 function statusFixture(
   formOverrides: FormOverrides = {},

@@ -2,14 +2,9 @@
  * Company-you-keep history (#37): what a points total after one stage of a
  * season has meant in the completed seasons before the current one.
  *
- * Every figure is arithmetic over the same public Premier League fixtures
- * feed the generator already uses — four pages of 100 per season, cached
- * per season under `.cache/` so a refresh does not refetch the window.
- * Nothing here is written down from memory: the stage is the gameweek of
- * the status the generator just built, the window is derived from the
- * cached compseasons list relative to the current season, the points
- * line is United's own total at that stage, and every count below is
- * recomputed from the season tables.
+ * The points cohort uses each club’s first N completed matches. The
+ * separate round comparison uses nominal fixtures through gameweek G.
+ * Both use the official final table, including points deductions.
  */
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -176,9 +171,8 @@ function blankRow(id, club) {
     stagePoints: 0,
     stageGoalsFor: 0,
     stageGoalsAgainst: 0,
-    finalPoints: 0,
-    finalGoalsFor: 0,
-    finalGoalsAgainst: 0,
+    played: 0,
+    chronological: 0,
   };
 }
 
@@ -197,13 +191,13 @@ function rankBy(rows, pointsKey, goalsForKey, goalsAgainstKey) {
 }
 
 /**
- * One completed season as the page needs it: each club's points at the
- * stage gameweek (fixtures assigned to rounds up to the stage), its final
+ * One completed season as the page needs it: each club's points after N games,
+ * its points and rank by scheduled round, its official final
  * position over the whole season, and whether that position went down.
  */
 export function buildSeasonTable(
   payload,
-  { season, stageGameweek, relegationPlaces = RELEGATION_PLACES },
+  { season, stageGameweek, matchesPlayed = stageGameweek, relegationPlaces = RELEGATION_PLACES },
 ) {
   if (!Number.isInteger(stageGameweek) || stageGameweek < 1 || stageGameweek > ROUNDS_PER_SEASON) {
     throw new Error(`${season}: stage gameweek ${stageGameweek} is outside the season`);
@@ -211,7 +205,13 @@ export function buildSeasonTable(
   assertCompletedSeason(payload, `${season} fixtures`);
 
   const rows = new Map();
-  for (const fixture of payload.content) {
+  const fixtures = completedFixtures(payload);
+  if (!Number.isInteger(matchesPlayed) || matchesPlayed < 0 || matchesPlayed > ROUNDS_PER_SEASON ||
+      fixtures.some(f => !Number.isFinite(f.kickoff?.millis))) {
+    throw new Error(season + ": invalid match count or kickoff");
+  }
+  fixtures.sort((a,b) => a.kickoff.millis - b.kickoff.millis || a.id - b.id);
+  for (const fixture of fixtures) {
     const [homeSide, awaySide] = fixture.teams;
     for (const side of [homeSide, awaySide]) {
       if (!rows.has(side.team.id)) {
@@ -225,12 +225,8 @@ export function buildSeasonTable(
     const homePoints = homeScore > awayScore ? 3 : homeScore === awayScore ? 1 : 0;
     const awayPoints = awayScore > homeScore ? 3 : awayScore === homeScore ? 1 : 0;
 
-    home.finalPoints += homePoints;
-    away.finalPoints += awayPoints;
-    home.finalGoalsFor += homeScore;
-    home.finalGoalsAgainst += awayScore;
-    away.finalGoalsFor += awayScore;
-    away.finalGoalsAgainst += homeScore;
+    if (++home.played <= matchesPlayed) home.chronological += homePoints;
+    if (++away.played <= matchesPlayed) away.chronological += awayPoints;
 
     if (fixture.gameweek.gameweek <= stageGameweek) {
       home.stagePoints += homePoints;
@@ -248,13 +244,17 @@ export function buildSeasonTable(
 
   const stageOrder = rankBy([...rows.values()], "stagePoints", "stageGoalsFor", "stageGoalsAgainst");
   const stagePosition = new Map(stageOrder.map((row, index) => [row.id, index + 1]));
-  const finalOrder = rankBy([...rows.values()], "finalPoints", "finalGoalsFor", "finalGoalsAgainst");
+  const order = payload.finalOrder;
+  if (order?.length !== rows.size || new Set(order).size !== rows.size ||
+      order.some(id => !rows.has(id))) throw new Error(season + ": invalid official standings");
 
-  return finalOrder.map((row, index) => {
+  return order.map((id, index) => {
+    const row = rows.get(id);
     const finalPosition = index + 1;
     return {
       club: row.club,
-      pointsAtStage: row.stagePoints,
+      pointsAtStage: row.chronological,
+      roundPoints: row.stagePoints,
       finalPosition,
       relegated: finalPosition > CLUBS_PER_SEASON - relegationPlaces,
       stagePosition: stagePosition.get(row.id),
@@ -269,6 +269,7 @@ export function buildSeasonTable(
  */
 export function buildHistory({
   stageGameweek,
+  matchesPlayed = stageGameweek,
   currentSeason,
   current,
   seasons,
@@ -285,6 +286,7 @@ export function buildHistory({
     table: buildSeasonTable(payload, {
       season,
       stageGameweek,
+      matchesPlayed,
       relegationPlaces,
     }),
   }));
@@ -306,6 +308,7 @@ export function buildHistory({
 
   return {
     stageGameweek,
+    matchesPlayed,
     currentSeason,
     window: seasonTables.map(({ season }) => season),
     seasons: seasonTables,

@@ -41,6 +41,7 @@
     "{{previousReliefLabel}}"
   ],
   "hero": {
+    "referenceDate": "{{referenceDate}} · before Coventry",
     "eyebrow": "01 // The Screams model forecast",
     "title": "The Unthinkable Collapse",
     "simulations": "Poisson // Sims: {{simulationRuns}}",
@@ -59,8 +60,8 @@
     "compareLabel": "Compare financial scenarios",
     "modeNote": "Select a scenario to compare modelled exposure.",
     "modeNoteActive": "Showing {{scenario}} · illustrative comparison, not club guidance.",
-    "kit": "Adidas kit partnership penalty",
-    "kitBody": "adidas pays {{kitPenalty}} less in any season United miss the Champions League.",
+    "kit": "Adidas contract",
+    "kitBody": "The extended agreement cuts payments by {{kitPenalty}} per season without Champions League football. This separate clause is excluded from both scenarios.",
     "broadcast": "Broadcast rights collapse",
     "broadcastBody": "Broadcasting brought in {{broadcastRevenue}} in FY2025, including {{europeRevenue}} from Europe. Championship distributions are a fraction of that.",
     "merit": "Merit & prize distribution drop",
@@ -73,10 +74,10 @@
     "debt": "{{grossBorrowings}}",
     "debtLabel": "Gross borrowings · FY2025 accounts",
     "installments": "{{transferInstallments}}",
-    "installmentsLabel": "Transfer fees owed to other clubs",
-    "debtBody": "Audited figures from Manchester United plc's Form 20-F for the year ended 30 June 2025: {{grossBorrowingsDecimal}} gross borrowings, {{netDebtDecimal}} net debt, {{transferInstallmentsDecimal}} owed to other clubs in unpaid transfer instalments and {{contingentDecimal}} of contingent transfer liabilities. The club had drawn {{facilityDrawn}} of its {{facilityTotal}} revolving facility by September 2025.",
+    "installmentsLabel": "Player registration payables · FY2025",
+    "debtBody": "Audited figures from Manchester United plc's Form 20-F for the year ended 30 June 2025: {{grossBorrowingsDecimal}} gross borrowings, {{netDebtDecimal}} net debt, {{transferInstallmentsDecimal}} payable for transfer fees and associated player registration acquisition costs and {{contingentDecimal}} of contingent transfer liabilities. The club had drawn {{facilityDrawn}} of its {{facilityTotal}} revolving facility by September 2025.",
     "chartLabel": "Revenue exposure, £ million",
-    "exposureNote": "Revenue contraction is a modelled downside case, not club guidance or a forecast: the five categories sum to {{modelledExposureTotal}} against FY2025 revenue of {{fy2025Revenue}}. Balance-sheet figures above are audited; the category split is editorial.",
+    "exposureNote": "The four modelled categories sum to {{modelledExposureTotal}} against FY2025 revenue of {{fy2025Revenue}}. These are editorial assumptions, separate from reported results and club guidance.",
     "netDebt": "{{netDebtAmount}}",
     "netDebtLabel": "Net debt · FY2025 accounts",
     "contingent": "{{contingentLiabilities}}",
@@ -110,8 +111,12 @@
     "currentLine": "{{historyCurrentSeason}} so far: {{historyCurrentClub}} have {{historyCurrentPoints}} points after {{historyStage}} matches and sit {{historyCurrentOrdinalPosition}} — measured against the last {{historySeasonCount}} completed seasons, {{historyWindowStart}} to {{historyWindowEnd}}.",
     "baseRate": "In the last {{historySeasonCount}} seasons ({{historyWindowStart}} to {{historyWindowEnd}}), {{historyClubsAtOrBelow}} clubs reached {{historyStage}} matches on {{historyPointsLine}} points or fewer — {{historyRelegated}} of them went down and {{historySurvived}} stayed up.",
     "lastSeasonUnited": "A year earlier, in {{historyPreviousSeason}}, {{historyCurrentClub}} had {{historyPreviousPoints}} points after {{historyStage}} matches and finished {{historyPreviousFinalOrdinal}} — same club, same sample point, a different season.",
-    "lastSeasonBottom": "In {{historyPreviousSeason}}, {{historyLastBottomRelegated}} of the bottom {{historyLastBottomCount}} after {{historyStage}} matches went down: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} points, finished {{historyLastBottomFinalOrdinalA}}), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} points, finished {{historyLastBottomFinalOrdinalB}}), and {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} points, finished {{historyLastBottomFinalOrdinalC}}).",
+    "lastSeasonBottom": "In {{historyPreviousSeason}}, {{historyLastBottomRelegated}} of the bottom {{historyLastBottomCount}} by scheduled round {{historyRound}} went down: {{historyLastBottomClubA}} ({{historyLastBottomPointsA}} points, finished {{historyLastBottomFinalOrdinalA}}), {{historyLastBottomClubB}} ({{historyLastBottomPointsB}} points, finished {{historyLastBottomFinalOrdinalB}}), and {{historyLastBottomClubC}} ({{historyLastBottomPointsC}} points, finished {{historyLastBottomFinalOrdinalC}}).",
     "exception": "The line is not a verdict: across those {{historySeasonCount}} seasons, {{historySurvived}} of the {{historyClubsAtOrBelow}} clubs at or below it stayed up. In {{historyExceptionSeason}} alone ({{historyExceptionSeasonCount}} clubs), {{historyExceptionClubA}} had {{historyExceptionPointsA}} points after {{historyStage}} matches and finished {{historyExceptionFinalOrdinalA}}, while {{historyExceptionClubB}} had {{historyExceptionPointsB}} points and finished {{historyExceptionFinalOrdinalB}}.",
-    "exceptionOne": "The line is not a verdict: across those {{historySeasonCount}} seasons, {{historySurvived}} of the {{historyClubsAtOrBelow}} clubs at or below it stayed up. In {{historyExceptionSeason}} alone ({{historyExceptionSeasonCount}} club), {{historyExceptionClubA}} had {{historyExceptionPointsA}} points after {{historyStage}} matches and finished {{historyExceptionFinalOrdinalA}}."
+    "exceptionOne": "The line is not a verdict: across those {{historySeasonCount}} seasons, {{historySurvived}} of the {{historyClubsAtOrBelow}} clubs at or below it stayed up. In {{historyExceptionSeason}} alone ({{historyExceptionSeasonCount}} club), {{historyExceptionClubA}} had {{historyExceptionPointsA}} points after {{historyStage}} matches and finished {{historyExceptionFinalOrdinalA}}.",
+    "christmasTitle": "Bottom at Christmas",
+    "christmas": "In 1992/93–2025/26, {{christmasDown}} of {{christmasCount}} teams bottom on 25 December (UK time) went down. The survivors were {{christmasFirstThree}} and {{christmasLast}}.",
+    "previousPace": "Previous snapshot",
+    "target": "{{targetPoints}} points is a target. West Ham went down with 42 in 2002/03."
   }
 }

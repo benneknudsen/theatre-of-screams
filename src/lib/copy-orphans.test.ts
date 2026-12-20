@@ -388,6 +388,7 @@ function stubFacts(): Record<string, string> {
   } as unknown as Status;
   const simulation = {
     model: { runs: 10000 },
+    references: { asOf: "2026-12-04" },
     snapshots: {
       previous: { relegationProbability: 37.8 },
       current: { relegationProbability: 37.7 },

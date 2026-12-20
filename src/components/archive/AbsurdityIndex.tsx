@@ -23,7 +23,7 @@ export function AbsurdityIndex() {
           The absurdity index
         </h2>
         <p className="type-mono text-[10px] text-ink-tertiary">
-          Derived from the feed · nothing invented
+          Premier League results · site projections
         </p>
       </header>
 

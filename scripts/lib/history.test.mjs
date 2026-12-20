@@ -1,3 +1,4 @@
+import { archivedSeason } from "./history-archive.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -44,6 +45,7 @@ function seasonPayload(scoreFor = () => [1, 0]) {
       const [homeScore, awayScore] = scoreFor(gameweek, match);
       fixtures.push({
         id,
+        kickoff: { millis: id },
         status: "C",
         gameweek: {
           gameweek,
@@ -65,7 +67,7 @@ function seasonPayload(scoreFor = () => [1, 0]) {
       id += 1;
     }
   }
-  return { content: fixtures };
+  return { content: fixtures, finalOrder: [1,2,3,4,5,6,7,8,9,0,10,11,12,13,14,15,16,17,18,19] };
 }
 
 /** Home wins everywhere, except a draw in the first match of round one. */
@@ -244,7 +246,9 @@ test("a club bottom at the stage can survive: stage position and relegation are 
   // the other two stage-bottom clubs and both do go down.
   const lateSurvivor = (gameweek, match) =>
     match === 9 && gameweek > 32 ? [0, 2] : drawnOpener(gameweek, match);
-  const table = buildSeasonTable(seasonPayload(lateSurvivor), {
+  const late = seasonPayload(lateSurvivor);
+  late.finalOrder.splice(10, 0, late.finalOrder.pop());
+  const table = buildSeasonTable(late, {
     season: "2099/00",
     stageGameweek: 32,
   });
@@ -312,7 +316,8 @@ test("the generator's history stage follows the cache, never the old status file
       JSON.stringify({ content: compSeasons }),
     );
     for (const { compSeasonId } of historyWindowSeasons(compSeasons, 841)) {
-      writeFileSync(join(cacheDir, `history-${compSeasonId}.json`), completedSeason);
+      const { payload } = archivedSeason(compSeasonId);
+      writeFileSync(join(cacheDir, `history-${compSeasonId}.json`), JSON.stringify(payload));
     }
 
     const runGenerator = () => {
@@ -468,4 +473,62 @@ test("season labels roll forward one year", () => {
   assert.equal(seasonLabelAfter("2025/26"), "2026/27");
   assert.equal(seasonLabelAfter("2099/00"), "2100/01");
   assert.throws(() => seasonLabelAfter("2099"), /Not a season label/);
+});
+
+test("a postponed win counts in round two but not in the first two matches", () => {
+  const payload = seasonPayload((gw) => gw === 1 ? [1,1] : gw === 3 ? [0,1] : [1,0]);
+  for (const f of payload.content) {
+    f.kickoff = { millis: f.gameweek.gameweek === 2 ? 40 : f.gameweek.gameweek };
+  }
+  payload.content.reverse();
+  const row = buildSeasonTable(payload, { season: "2099/00", stageGameweek: 2 })
+    .find(r => r.club === "Club 0");
+  assert.equal(row.pointsAtStage, 1);
+  assert.equal(row.roundPoints, 4);
+});
+
+
+test("2019/20–2025/26: actual first 16 and nominal round 16 produce different cohorts", () => {
+  const seasons = [274,363,418,489,578,719,777].map(archivedSeason);
+  const history = buildHistory({
+    seasons, stageGameweek: 16, matchesPlayed: 16,
+    current: { club: "Manchester United", pointsAtStage: 11, position: 20 },
+  });
+  const nominal = history.seasons.flatMap(s => s.table.filter(r => r.roundPoints <= 11));
+  assert.deepEqual([nominal.length, nominal.filter(r => r.relegated).length], [16,13]);
+  const [line] = history.lines;
+  assert.deepEqual([line.clubsAtOrBelow, line.relegated], [14,12]);
+  assert.deepEqual(line.clubs.filter(c => c.finalPosition < 18).map(c =>
+    [c.season, c.club, c.pointsAtStage, c.finalPosition]), [
+    ["2021/22", "Newcastle United", 10, 11],
+    ["2024/25", "Wolverhampton Wanderers", 9, 16],
+  ]);
+  for (const [index, name, before, after] of [[1,"Fulham",11,12],[3,"Wolverhampton Wanderers",10,13]]) {
+    const row = history.seasons[index].table.find(r => r.club === name);
+    assert.deepEqual([row.roundPoints, row.pointsAtStage], [before,after]);
+  }
+});
+
+test("official 18th overrides 17th on raw results", () => {
+  const payload = seasonPayload(drawnOpener);
+  [payload.finalOrder[16],payload.finalOrder[17]] = [17,16];
+  const row = buildSeasonTable(payload, { season: "2099/00", stageGameweek: 38 })
+    .find(r => r.club === "Club 16");
+  assert.deepEqual([row.stagePosition, row.finalPosition, row.relegated], [17,18,true]);
+});
+
+test("a pending game does not enter a completed match sample", () => {
+  const payload = seasonPayload(drawnOpener);
+  payload.content[0].status = "S";
+  assert.throws(() => buildSeasonTable(payload, {
+    season: "2099/00", stageGameweek: 3, matchesPlayed: 2,
+  }), /379/);
+});
+
+test("the match count can differ from the round", () => {
+  const payload = seasonPayload(drawnOpener);
+  const row = buildSeasonTable(payload, {
+    season: "2099/00", stageGameweek: 3, matchesPlayed: 2,
+  }).find(r => r.club === "Club 0");
+  assert.deepEqual([row.pointsAtStage, row.roundPoints], [4, 7]);
 });

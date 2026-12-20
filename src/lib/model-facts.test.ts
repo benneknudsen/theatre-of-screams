@@ -220,7 +220,7 @@ function simulationFixture(overrides: Partial<Simulation> = {}): Simulation {
       formOnly: 59.9,
     },
     references: {
-      asOf: "2026-12-13",
+      asOf: "2026-12-04",
       note: "fixture",
       source: "fixture",
       url: "https://example.invalid",
@@ -261,7 +261,7 @@ test("hero reference list and footnote share one published formatter (issue #26,
   const prose = modelProse(fixture, md15Status());
   assert.ok(
     prose.includes(
-      `Opta publishes ${formatPublishedProbability(first.relegationProbability)} and Sky Sports ${formatPublishedProbability(second.relegationProbability)}, both before kick-off.`,
+      `Opta publishes ${formatPublishedProbability(first.relegationProbability)} and Sky Sports ${formatPublishedProbability(second.relegationProbability)}, both on 2026-12-04 before Coventry.`,
     ),
     prose,
   );
@@ -290,7 +290,7 @@ test("modelProse renders the fixture simulation word for word", () => {
 
   assert.equal(
     modelProse(simulationFixture(), fixtureStatus),
-    `Match statistics and standings are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 37.8% before ${opponent} and 37.7% after. The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both before kick-off. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
+    `Match statistics and standings are verified via the official Premier League API for the 2026/27 campaign. Relegation odds come from The Screams Model: a Poisson goal model fitted on this season and last, weighted half as heavily per 20 matchdays of age, and calibrated against the league average — 15 games carry little signal, so it keeps 30% of the raw edge. It gives 37.8% before ${opponent} and 37.7% after. The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise. Take this season's goals at face value and the same method says 14.8%; treat every club as equal and it says 47.9%. Opta publishes 39.4% and Sky Sports 48%, both on 2026-12-04 before Coventry. Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.`,
   );
 });
 
@@ -383,7 +383,7 @@ test("modelProse reads the second reference's name", () => {
 
   const prose = modelProse(fixture, md15Status());
 
-  assert.ok(prose.includes("and Opta 48%, both before kick-off."));
+  assert.ok(prose.includes("and Opta 48%, both on 2026-12-04 before Coventry."));
   assert.ok(!prose.includes("supercomputer"));
 });
 

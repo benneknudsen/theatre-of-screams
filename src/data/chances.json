@@ -2,7 +2,7 @@
   "sourceEntity": "big_chance_missed",
   "compSeasonId": 841,
   "teamId": 12,
-  "total": 25,
+  "total": 27,
   "players": [
     {
       "name": "Bryan Mbeumo",
@@ -22,7 +22,11 @@
     },
     {
       "name": "Marcus Rashford",
-      "missed": 2
+      "missed": 3
+    },
+    {
+      "name": "Diogo Dalot",
+      "missed": 1
     },
     {
       "name": "Mason Mount",

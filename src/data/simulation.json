@@ -1,12 +1,12 @@
 {
   "model": {
     "name": "The Screams Model",
-    "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 15 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
+    "method": "Independent Poisson goal model with a Dixon-Coles correction. Attack and defence ratios per club are fitted on this season plus last season, weighted 0.5 per 20 matchdays of age, and calibrated against the league average (log-loss on the played fixtures, so the model keeps only 30% of the raw edge — 16 games carry very little signal). 10,000 seasons from a fixed seed, so the number is reproducible.",
     "runs": 10000,
     "seed": 20261206,
-    "generatedAt": "2026-12-14T22:10:31.119Z",
+    "generatedAt": "2026-12-20T18:40:34.960Z",
     "source": "footballapi.pulselive.com/football/fixtures?comps=1&compSeasons=841",
-    "homeAverageGoals": 1.55,
+    "homeAverageGoals": 1.59,
     "horizon": {
       "halfLifeMatchdays": 20,
       "flatten": 0.3,
@@ -15,9 +15,9 @@
     }
   },
   "variants": {
-    "equalTeams": 48.9,
-    "formOnly": 62,
-    "ratingsAtFaceValue": 14.7
+    "equalTeams": 51.8,
+    "formOnly": 56.8,
+    "ratingsAtFaceValue": 15.4
   },
   "references": {
     "asOf": "2026-12-04",
@@ -37,18 +37,6 @@
   },
   "snapshots": {
     "previous": {
-      "throughGameweek": 14,
-      "matchesPlayed": 140,
-      "remainingFixtures": 240,
-      "positionAtCutoff": 19,
-      "pointsAtCutoff": 11,
-      "relegationProbability": 37.8,
-      "expectedPoints": 42.8,
-      "pointsStandardDeviation": 6.19,
-      "probabilityFortyPoints": 70.2,
-      "meanPosition": 15.77
-    },
-    "current": {
       "throughGameweek": 15,
       "matchesPlayed": 150,
       "remainingFixtures": 230,
@@ -59,42 +47,54 @@
       "pointsStandardDeviation": 6.11,
       "probabilityFortyPoints": 63.3,
       "meanPosition": 16.09
+    },
+    "current": {
+      "throughGameweek": 16,
+      "matchesPlayed": 159,
+      "remainingFixtures": 221,
+      "positionAtCutoff": 20,
+      "pointsAtCutoff": 11,
+      "relegationProbability": 40.5,
+      "expectedPoints": 40.9,
+      "pointsStandardDeviation": 6.06,
+      "probabilityFortyPoints": 58.5,
+      "meanPosition": 16.31
     }
   },
-  "delta": 0.2,
+  "delta": 2.5,
   "round": {
-    "previousGameweek": 14,
-    "currentGameweek": 15,
-    "previousProbability": 37.8,
-    "currentProbability": 38,
-    "own": 8.3,
-    "bottom": -7.9,
-    "rest": -0.2,
+    "previousGameweek": 15,
+    "currentGameweek": 16,
+    "previousProbability": 38,
+    "currentProbability": 40.5,
+    "own": 4.7,
+    "bottom": -2.6,
+    "rest": 0.4,
     "bottomClubs": [
       {
         "club": "Coventry City",
         "position": 15,
-        "points": 15
-      },
-      {
-        "club": "Fulham",
-        "position": 16,
-        "points": 13
+        "points": 16
       },
       {
         "club": "Sunderland",
+        "position": 16,
+        "points": 14
+      },
+      {
+        "club": "Fulham",
         "position": 17,
         "points": 13
       },
       {
-        "club": "Ipswich Town",
+        "club": "Crystal Palace",
         "position": 18,
         "points": 12
       },
       {
-        "club": "Crystal Palace",
-        "position": 20,
-        "points": 11
+        "club": "Ipswich Town",
+        "position": 19,
+        "points": 12
       }
     ]
   }

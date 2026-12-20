@@ -42,9 +42,9 @@
   ],
   "hero": {
     "referenceDate": "{{referenceDate}} · før Coventry",
-    "eyebrow": "01 // Opta-supercomputerens prognose",
+    "eyebrow": "01 // Prognose fra The Screams-modellen",
     "title": "Det Utænkelige Kollaps",
-    "simulations": "Opta // Simuleringer: {{simulationRuns}}",
+    "simulations": "Poisson // Simuleringer: {{simulationRuns}}",
     "probability": "Risiko for nedrykning",
     "roundDecomposition": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · bund seks {{roundBottom}} · resten af ligaen {{roundRest}} = {{roundDelta}}",
     "roundDecompositionNoBottom": "Spillerunde {{roundGameweek}}: eget resultat {{roundOwn}} · resten af ligaen {{roundRest}} = {{roundDelta}}",

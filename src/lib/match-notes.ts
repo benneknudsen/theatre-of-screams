@@ -1,4 +1,3 @@
-import simulationRaw from "../data/simulation.json" with { type: "json" };
 import { safetyPhrase } from "./league-table.ts";
 import {
   homeFirstScore,
@@ -188,17 +187,6 @@ export function viewedStatus(status: Status, isPresentDay: boolean): Status {
 /** Where a projection was cut off, named by its own gameweek. */
 export function simulationNote(snapshot: SimulationSnapshot): string {
   return `Mean total across 10,000 simulated seasons from the Matchday ${snapshot.throughGameweek} table.`;
-}
-
-/** When the published comparisons appeared, read from the simulation file. */
-export function simulationCitation(status: Status): string {
-  const references = (
-    simulationRaw as { references: { asOf: string } }
-  ).references;
-  const asOf = references.asOf || status.updatedAt.slice(0, 10);
-  const published = formatLongDate(Date.parse(`${asOf}T00:00:00Z`));
-
-  return `Published on ${published}. Neither source has published a post-match figure.`;
 }
 
 export function wonLatestMatch(status: Status): boolean {

@@ -21,6 +21,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { finalOrderFor } from "./lib/history-archive.mjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -1115,7 +1116,7 @@ async function main() {
     variants,
     references: {
       asOf: "2026-12-04",
-      note: "Published after matchday 13 and before Manchester United v Coventry. Neither source has published a post-match figure.",
+      note: "Published after matchday 13 and before Manchester United v Coventry.",
       source: "Sky Sports, 4 December 2026",
       url: "https://www.skysports.com/football/news/13619517/will-man-utd-be-relegated-opta-and-sky-sports-supercomputers-rate-probability-of-going-down-before-coventry-clash",
       models: [
@@ -1151,27 +1152,27 @@ async function main() {
   const currentEntry = compSeasons.find((entry) => entry.id === COMP_SEASON);
   const historySeasons = [];
   for (const { season, compSeasonId } of windowSeasons) {
-    historySeasons.push({
-      season,
-      compSeasonId,
-      payload: await loadHistorySeason({
-        cacheDir,
-        season,
-        compSeasonId,
-      }),
-    });
+    const payload = await loadHistorySeason({ cacheDir, season, compSeasonId });
+    payload.finalOrder = await finalOrderFor(compSeasonId);
+    historySeasons.push({ season, compSeasonId, payload });
   }
+  const shared = { currentSeason: currentEntry.season, seasons: historySeasons };
   const history = buildHistory({
+    ...shared,
     stageGameweek,
-    // The compseasons entry's label, normalised to the short season
-    // form the window uses.
-    currentSeason: currentEntry.season,
+    matchesPlayed: status.played,
     current: {
       club: united.name,
       pointsAtStage: unitedRow.points,
       position,
     },
-    seasons: historySeasons,
+  });
+  const priorForm = status.form.previous;
+  history.previous = buildHistory({
+    ...shared,
+    stageGameweek: status.previousGameweek,
+    matchesPlayed: priorForm.played,
+    current: { club: united.name, pointsAtStage: priorForm.points, position: priorForm.position },
   });
   mkdirSync(dirname(HISTORY_OUTPUT), { recursive: true });
   writeFileSync(HISTORY_OUTPUT, `${JSON.stringify(history, null, 2)}\n`);

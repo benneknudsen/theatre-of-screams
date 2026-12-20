@@ -16,7 +16,6 @@ import { useSnapshot } from "@/context/SnapshotContext";
 import {
   pointsNote,
   positionNote,
-  simulationCitation,
   simulationNote,
   viewedStatus,
 } from "@/lib/match-notes";
@@ -394,7 +393,7 @@ export function HeroBarometer() {
               ))}
             </dl>
             <p className="mt-2 text-[0.625rem] leading-relaxed text-ink-tertiary">
-              {simulationCitation(status)}
+              <a className="underline" href={modelReferences.url}>{fillTemplate(copy.hero.referenceDate, COPY_FACTS)}</a>
             </p>
           </div>
         </figure>

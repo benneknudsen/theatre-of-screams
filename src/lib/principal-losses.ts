@@ -10,20 +10,19 @@ export interface LossCategory {
   detail: string;
 }
 
-/** One modelled line's audited values in £M, before label/detail copy. */
+/** One modelled line’s scenario values in £M, before label/detail copy. */
 export interface PrincipalLossValues {
   id: string;
   values: Record<AbyssScenario, number>;
 }
 
 /**
- * The five audited modelled lines (issue #23): the single source every
- * scenario total is derived from. Relegation sums to 350 and mitigation
- * to 306, so the mitigation relief is 44 — computed below, never a
+ * The four modelled lines (issue #23): the single source every
+ * scenario total is derived from. Relegation sums to 308 and mitigation
+ * to 270, so the mitigation relief is 38 — computed below, never a
  * separate literal that can drift from the lines again.
  */
 export const PRINCIPAL_LOSS_VALUES: readonly PrincipalLossValues[] = [
-  { id: "kit", values: { relegation: 42, mitigation: 36 } },
   { id: "broadcast", values: { relegation: 150, mitigation: 132 } },
   { id: "merit", values: { relegation: 56, mitigation: 48 } },
   { id: "matchday", values: { relegation: 50, mitigation: 46 } },
@@ -38,18 +37,18 @@ export function scenarioTotal(
   return categories.reduce((total, category) => total + category.values[scenario], 0);
 }
 
-/** Scenario headlines, derived from the lines above (350 and 306). */
+/** Scenario headlines, derived from the lines above (308 and 270). */
 export const SCENARIO_TOTALS: Record<AbyssScenario, number> = {
   relegation: scenarioTotal(PRINCIPAL_LOSS_VALUES, "relegation"),
   mitigation: scenarioTotal(PRINCIPAL_LOSS_VALUES, "mitigation"),
 };
 
-/** Mitigation relief: relegation total minus mitigation total (44). */
+/** Mitigation relief: relegation total minus mitigation total (38). */
 export const MITIGATION_RELIEF =
   SCENARIO_TOTALS.relegation - SCENARIO_TOTALS.mitigation;
 
 /**
- * The five modelled loss categories for the snapshot whose facts are
+ * The four modelled loss categories for the snapshot whose facts are
  * passed in, so the merit line names the position of the snapshot being
  * shown rather than always the present day.
  */
@@ -57,10 +56,6 @@ export function principalLossesFor(
   facts: Record<string, string>,
 ): LossCategory[] {
   const copyById: Record<string, { label: string; detail: string }> = {
-    kit: {
-      label: copy.finance.kit,
-      detail: fillTemplate(copy.finance.kitBody, facts),
-    },
     broadcast: {
       label: copy.finance.broadcast,
       detail: fillTemplate(copy.finance.broadcastBody, facts),

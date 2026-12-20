@@ -1,5 +1,10 @@
 "use client";
 
+import { copyFacts, fillTemplate } from "@/lib/copy-facts";
+import { simulation } from "@/lib/simulation";
+import copy from "../../../docs/design/copy.en.json";
+import { requiredPpgFor } from "@/lib/data-transformer";
+import { status } from "@/lib/status";
 import type { CSSProperties } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { TrendBadge } from "@/components/ui/TrendBadge";
@@ -61,10 +66,12 @@ export function SurvivalMountain({ className }: { className?: string }) {
   const currentRatio = Math.min(1, currentPpg / MAX_PPG);
   const requiredRatio =
     requiredPpg === null ? 0 : Math.min(1, requiredPpg / MAX_PPG);
+  const previous = status.form.previous;
+  const baseline = requiredPpgFor(previous.points, previous.played);
   const paceTrend =
-    requiredPpg === null
+    requiredPpg === null || baseline === null
       ? { direction: "flat" as const, value: "—", label: "No fixtures remaining" }
-      : requiredPaceTrend(requiredPpg);
+      : requiredPaceTrend(requiredPpg, baseline);
   const requiredLabel = requiredPpg === null ? "—" : `${formatPpg(requiredPpg)} PPG`;
   const requiredAria =
     requiredPpg === null
@@ -98,6 +105,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
       {isPresentDay ? (
         <p className="mt-4">
           <TrendBadge trend={paceTrend} tone={paceTone} />
+          {baseline !== null && requiredPpg !== null && <span className="ml-2 text-xs">{copy.history.previousPace} · {formatPpg(baseline)} PPG</span>}
         </p>
       ) : null}
 
@@ -202,6 +210,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
           </p>
         </div>
       </div>
+    <a className="mt-4 block text-sm underline" href="https://www.premierleague.com/en/news/3932287">{fillTemplate(copy.history.target, copyFacts(status, simulation))}</a>
     </article>
   );
 }

@@ -453,27 +453,27 @@ const md16Simulation = () => simulationFixture(15, 16, 37.7, 29.6, -8.1);
 
 const facts = copyFacts(md15Status(), md15Simulation());
 
-test("scenario totals equal the sum of the five lines for both scenarios (#23)", () => {
+test("scenario totals equal the sum of the four lines for both scenarios (#23)", () => {
   const categories = principalLossesFor(facts);
 
-  // The values table is bound to exactly the five displayed categories:
-  // a sixth line, or a renamed id, must fail here rather than slip into
+  // The values table is bound to exactly the four displayed categories:
+  // a fifth line, or a renamed id, must fail here rather than slip into
   // the totals unnoticed.
-  const expectedIds = ["kit", "broadcast", "merit", "matchday", "commercial"];
+  const expectedIds = ["broadcast", "merit", "matchday", "commercial"];
   assert.deepEqual(
     PRINCIPAL_LOSS_VALUES.map((value) => value.id),
     expectedIds,
   );
-  assert.equal(PRINCIPAL_LOSS_VALUES.length, 5);
+  assert.equal(PRINCIPAL_LOSS_VALUES.length, 4);
   assert.deepEqual(
     categories.map((category) => category.id),
     expectedIds,
   );
 
-  // Pinned from the audited lines (42+150+56+50+52 and 36+132+48+46+44):
+  // Pinned from the modelled lines (150+56+50+52 and 132+48+46+44):
   // moving any one line by 1 in principal-losses.ts must fail here.
-  assert.equal(scenarioTotal(categories, "relegation"), 350);
-  assert.equal(scenarioTotal(categories, "mitigation"), 306);
+  assert.equal(scenarioTotal(categories, "relegation"), 308);
+  assert.equal(scenarioTotal(categories, "mitigation"), 270);
   for (const scenario of ["relegation", "mitigation"] as const) {
     const sum = categories.reduce(
       (total, category) => total + category.values[scenario],
@@ -482,36 +482,36 @@ test("scenario totals equal the sum of the five lines for both scenarios (#23)",
     assert.equal(scenarioTotal(categories, scenario), sum, scenario);
     assert.equal(SCENARIO_TOTALS[scenario], sum, scenario);
   }
-  assert.equal(SCENARIO_TOTALS.relegation, 350);
-  assert.equal(SCENARIO_TOTALS.mitigation, 306);
+  assert.equal(SCENARIO_TOTALS.relegation, 308);
+  assert.equal(SCENARIO_TOTALS.mitigation, 270);
   // The gross exposure the copy templates quote is the relegation sum.
-  assert.equal(grossExposure(), "£350M");
-  assert.equal(facts.relegationTotal, "£350M");
-  assert.equal(facts.mitigationTotal, "£306M");
+  assert.equal(grossExposure(), "£308M");
+  assert.equal(facts.relegationTotal, "£308M");
+  assert.equal(facts.mitigationTotal, "£270M");
   assert.equal(
     fillTemplate("{{relegationTotal}} / {{mitigationTotal}}", facts),
-    "£350M / £306M",
+    "£308M / £270M",
   );
 });
 
-test("the exposure footnote sums to the five lines shown for the selected scenario (#23)", () => {
+test("the exposure footnote sums to the four lines shown for the selected scenario (#23)", () => {
   const en = copyFile("copy.en.json") as {
     finance: { exposureNote: string };
   };
   const categories = principalLossesFor(facts);
 
-  // Pinned: relegation £350M, mitigation £306M (36+132+48+46+44).
+  // Pinned: relegation £308M, mitigation £270M (132+48+46+44).
   const pinnedNote = (scenario: "relegation" | "mitigation") =>
     fillTemplate(
       en.finance.exposureNote,
       scenarioFacts(facts, scenario),
     );
   assert.ok(
-    pinnedNote("relegation").includes("sum to £350M"),
+    pinnedNote("relegation").includes("sum to £308M"),
     pinnedNote("relegation"),
   );
   assert.ok(
-    pinnedNote("mitigation").includes("sum to £306M"),
+    pinnedNote("mitigation").includes("sum to £270M"),
     pinnedNote("mitigation"),
   );
 
@@ -550,9 +550,9 @@ test("the exposure footnote sums to the five lines shown for the selected scenar
 test("mitigation relief is relegation minus mitigation (#23)", () => {
   assert.equal(
     SCENARIO_TOTALS.relegation - SCENARIO_TOTALS.mitigation,
-    44,
+    38,
   );
-  assert.equal(MITIGATION_RELIEF, 44);
+  assert.equal(MITIGATION_RELIEF, 38);
 });
 
 const ALL_FIXTURE_FACTS = [

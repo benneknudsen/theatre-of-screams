@@ -68,7 +68,7 @@ export function modelProse(
     `It gives ${formatProbability(sim.snapshots.previous.relegationProbability)} before ${opponent} and ${formatProbability(sim.snapshots.current.relegationProbability)} after.`,
     "The headline move is split in a fixed order — own result, then the bottom six, then the rest of the league — as an attribution, not three independent measurements, and each component carries roughly ±0.5 pp of simulation noise.",
     `Take this season's goals at face value and the same method says ${formatProbability(sim.variants.ratingsAtFaceValue)}; treat every club as equal and it says ${formatProbability(sim.variants.equalTeams)}.`,
-    `${publishedForecasts(sim.references.models)}, both before kick-off.`,
+    `${publishedForecasts(sim.references.models)}, both on ${sim.references.asOf} before Coventry.`,
     "Balance-sheet figures are from the club's audited FY2025 accounts; the revenue contraction is a modelled downside case, not club guidance.",
   ].join(" ");
 }

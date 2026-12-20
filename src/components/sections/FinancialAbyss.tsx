@@ -248,7 +248,13 @@ export function FinancialAbyss() {
             {fillTemplate(copy.finance.exposureNote, scenarioFacts(viewedFacts, effectiveScenario))}
           </p>
           <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
-            {copy.finance.sourceNote}
+            {copy.finance.kit} · {fillTemplate(copy.finance.kitBody, COPY_FACTS)}
+          </p>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
+            {copy.finance.sourceNote}{" "}
+            <a className="underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465925091251/manu-20250630x20f.htm">FY2025 note 24</a>
+            {" · "}
+            <a className="underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465926110384/manu-20260630x20f.htm">FY2026 Form 20-F</a>
           </p>
         </div>
       </div>

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
-  PUBLISHED_BASELINE_REQUIRED_PPG,
   applicableRelief,
   archiveSummary,
   benchmarkGapLabel,
@@ -281,7 +280,7 @@ test("previousStats reads the previous snapshot", () => {
     "1 W · 5 D · 7 L",
     "Season record after 13 matches",
   ]);
-  assert.deepEqual(rows[5], ["£350M", "Modelled exposure"]);
+  assert.deepEqual(rows[5], ["£308M", "Modelled exposure"]);
 });
 
 test("currentStats reads the current snapshot", () => {
@@ -304,7 +303,7 @@ test("currentStats reads the current snapshot", () => {
     "2 W · 5 D · 7 L",
     "Season record after 14 matches",
   ]);
-  assert.deepEqual(rows[5], ["£210M", "Modelled exposure"]);
+  assert.deepEqual(rows[5], ["£168M", "Modelled exposure"]);
 });
 
 test("currentStats shows an away result home team first (AC22)", () => {
@@ -328,7 +327,7 @@ test("previousStats shows an away last win home team first (AC35)", () => {
     },
   };
 
-  const rows = previousStats(awayWin, "38%", "£350M");
+  const rows = previousStats(awayWin, "38%", "£308M");
 
   assert.deepEqual(rows[1], ["0–2", "Last three points: away at Arsenal"]);
 });
@@ -345,7 +344,7 @@ test("previousStats follows the entry it is given, not the committed file", () =
     },
   };
 
-  const rows = previousStats(synthetic, "46%", "£350M");
+  const rows = previousStats(synthetic, "46%", "£308M");
 
   assert.equal(rows[0][0], "4");
   assert.equal(rows[2][0], "9");
@@ -360,7 +359,7 @@ test("previousStats shows the manager's first three, not the last three (AC13)",
   assert.equal(winEntry().concededLastThree, 7);
   assert.equal(winEntry().manager.firstThree.conceded, 10);
 
-  const rows = previousStats(winEntry(), "38%", "£350M");
+  const rows = previousStats(winEntry(), "38%", "£308M");
 
   assert.deepEqual(rows[2], [
     "10",
@@ -400,15 +399,15 @@ test("result relief applies only to its own match", () => {
 });
 
 test("exposureFor is gross once the relief match has passed (AC25)", () => {
-  assert.equal(exposureFor(defeatEntry()), "£350M");
-  assert.equal(grossExposure(), "£350M");
+  assert.equal(exposureFor(defeatEntry()), "£308M");
+  assert.equal(grossExposure(), "£308M");
 });
 
 test("exposureFor is net while the Coventry relief still applies (AC25)", () => {
   // The previous snapshot of the MD15 status is the Coventry win itself.
-  assert.equal(exposureFor(winEntry()), "£210M");
-  assert.equal(exposureFor(defeatStatus().form.previous), "£210M");
-  assert.equal(exposureFor(defeatStatus().form.current), "£350M");
+  assert.equal(exposureFor(winEntry()), "£168M");
+  assert.equal(exposureFor(defeatStatus().form.previous), "£168M");
+  assert.equal(exposureFor(defeatStatus().form.current), "£308M");
 });
 
 test("behind the line the archive names the points behind safety (AC21a)", () => {
@@ -595,19 +594,19 @@ test("badge is the difference between the two displayed percents (issue #26, rou
 });
 
 test("the required pace trend follows the sign of the change (AC28)", () => {
-  const baseline = PUBLISHED_BASELINE_REQUIRED_PPG;
+  const baseline = 1.26;
 
-  const falling = requiredPaceTrend(baseline - 0.02);
+  const falling = requiredPaceTrend(baseline - 0.02, baseline);
   assert.equal(falling.direction, "down");
   assert.equal(falling.value, "-0.02");
   assert.equal(falling.label, "PPG Relief");
 
-  const rising = requiredPaceTrend(baseline + 0.02);
+  const rising = requiredPaceTrend(baseline + 0.02, baseline);
   assert.equal(rising.direction, "up");
   assert.equal(rising.value, "+0.02");
   assert.notEqual(rising.label, "PPG Relief");
 
-  const unchanged = requiredPaceTrend(baseline);
+  const unchanged = requiredPaceTrend(baseline, baseline);
   assert.equal(unchanged.direction, "flat");
   assert.equal(unchanged.value, "0.00");
 });
@@ -806,4 +805,13 @@ test("one remaining fixture is singular everywhere (AC71)", () => {
   assert.equal(fixtureCountLabel(1), "1 fixture");
   assert.equal(fixtureCountLabel(0), "0 fixtures");
   assert.equal(fixtureCountLabel(23), "23 fixtures");
+});
+
+test("Arsenal changed the displayed requirement by 0.06 PPG", async () => {
+  const { requiredPpgFor } = await import("./data-transformer.ts");
+  const before = requiredPpgFor(11, 15);
+  const after = requiredPpgFor(11, 16);
+  assert.equal(before, 1.26);
+  assert.equal(after, 1.32);
+  assert.equal(requiredPaceTrend(after, before).value, "+0.06");
 });

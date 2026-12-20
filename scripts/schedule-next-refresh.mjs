@@ -22,6 +22,7 @@ import {
   assertLeagueSeason,
   PREMIER_LEAGUE_COMPETITION,
 } from "./lib/competition.mjs";
+import { fetchJsonWithRetry } from "./lib/feed-retry.mjs";
 import {
   computeNextRefreshTarget,
   normaliseFixtures,
@@ -58,22 +59,19 @@ async function loadPayload() {
     "https://footballapi.pulselive.com/football/fixtures" +
     `?comps=${PREMIER_LEAGUE_COMPETITION}&compSeasons=${COMP_SEASON}&pageSize=500&page=0`;
 
-  const response = await fetch(url, {
-    headers: {
-      Origin: "https://www.premierleague.com",
-      Referer: "https://www.premierleague.com/",
-      "User-Agent":
-        "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
+  return fetchJsonWithRetry(url, {
+    requestName: "Premier League fixtures",
+    init: {
+      headers: {
+        Origin: "https://www.premierleague.com",
+        Referer: "https://www.premierleague.com/",
+        "User-Agent":
+          "theatre-of-screams/1.0 (+https://theatreofscreams.live)",
+      },
     },
+    validate: (payload) =>
+      assertLeagueSeason(payload, "Premier League fixtures"),
   });
-
-  if (!response.ok) {
-    throw new Error(`Premier League fixtures request failed: ${response.status}`);
-  }
-
-  const payload = await response.json();
-  assertLeagueSeason(payload, "Premier League fixtures");
-  return payload;
 }
 
 function parseFixtureIds(value) {

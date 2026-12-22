@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T18:40:34.944Z",
+  "updatedAt": "2026-12-22T13:07:09.239Z",
   "gameweek": 16,
   "previousGameweek": 15,
   "played": 16,
@@ -502,6 +502,18 @@
       },
       {
         "position": 7,
+        "club": "Aston Villa",
+        "played": 16,
+        "won": 6,
+        "drawn": 7,
+        "lost": 3,
+        "goalsFor": 29,
+        "goalsAgainst": 23,
+        "goalDifference": 6,
+        "points": 25
+      },
+      {
+        "position": 8,
         "club": "Newcastle United",
         "played": 16,
         "won": 7,
@@ -513,7 +525,7 @@
         "points": 25
       },
       {
-        "position": 8,
+        "position": 9,
         "club": "Hull City",
         "played": 16,
         "won": 6,
@@ -525,19 +537,19 @@
         "points": 24
       },
       {
-        "position": 9,
+        "position": 10,
         "club": "Chelsea",
-        "played": 15,
+        "played": 16,
         "won": 7,
         "drawn": 2,
-        "lost": 6,
+        "lost": 7,
         "goalsFor": 30,
-        "goalsAgainst": 27,
-        "goalDifference": 3,
+        "goalsAgainst": 29,
+        "goalDifference": 1,
         "points": 23
       },
       {
-        "position": 10,
+        "position": 11,
         "club": "Bournemouth",
         "played": 16,
         "won": 6,
@@ -547,18 +559,6 @@
         "goalsAgainst": 22,
         "goalDifference": 0,
         "points": 23
-      },
-      {
-        "position": 11,
-        "club": "Aston Villa",
-        "played": 15,
-        "won": 5,
-        "drawn": 7,
-        "lost": 3,
-        "goalsFor": 27,
-        "goalsAgainst": 23,
-        "goalDifference": 4,
-        "points": 22
       },
       {
         "position": 12,

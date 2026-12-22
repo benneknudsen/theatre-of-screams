@@ -261,7 +261,7 @@ function StatBento({
   const toneClass = STAT_TONE_CLASS[tone];
 
   return (
-    <article className="bento-card flex flex-col justify-between gap-6 p-5 sm:p-6">
+    <article className="bento-card flex flex-col justify-between gap-6 p-5 sm:p-6 lg:flex-row lg:items-end">
       <p className="type-eyebrow">{eyebrow}</p>
       <div>
         <p className={`type-stat text-5xl tabular-nums ${toneClass}`}>{value}</p>

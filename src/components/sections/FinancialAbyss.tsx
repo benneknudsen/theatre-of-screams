@@ -183,7 +183,7 @@ export function FinancialAbyss() {
             scenario={effectiveScenario}
           />
 
-          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {losses.map((category, index) => {
               const value = scenarioValue(category, effectiveScenario);
               const isLargest = category.id === largestId;
@@ -193,11 +193,15 @@ export function FinancialAbyss() {
                   key={category.id}
                   className={`flex min-h-[208px] flex-col rounded-[18px] border border-[var(--audit-border)] p-5 transition-colors duration-[var(--duration-fast)] hover:border-[var(--audit-border-strong)] sm:p-6 ${
                     isLargest
-                      ? "bg-[var(--audit-elevated)] sm:col-span-2 lg:col-span-4"
-                      : "bg-[var(--audit-surface)] lg:col-span-2"
+                      ? "bg-[var(--audit-elevated)] sm:col-span-2 lg:col-span-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-x-10 lg:gap-y-3"
+                      : "bg-[var(--audit-surface)] lg:col-span-1"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-4">
+                  <div
+                    className={`flex items-start justify-between gap-4 ${
+                      isLargest ? "lg:justify-start lg:gap-3" : ""
+                    }`}
+                  >
                     <h3 className="max-w-[25ch] text-base leading-snug text-[var(--audit-text)] normal-case">
                       {category.label}
                     </h3>
@@ -208,16 +212,28 @@ export function FinancialAbyss() {
                   <strong
                     className={`mt-6 block type-mono text-[clamp(1.4rem,2.5vw,2.15rem)] leading-none font-bold tracking-[0.005em] whitespace-nowrap ${
                       isLargest
-                        ? "text-[var(--audit-gold)]"
+                        ? "text-[var(--audit-gold)] lg:col-start-2 lg:row-start-1 lg:mt-0 lg:text-right"
                         : "text-[var(--audit-alarm)]"
                     }`}
                   >
                     {formatMillions(value)}
                   </strong>
-                  <p className="mt-2 type-mono text-xs text-[var(--audit-secondary)]">
+                  <p
+                    className={`mt-2 type-mono text-xs text-[var(--audit-secondary)] ${
+                      isLargest
+                        ? "lg:col-start-2 lg:row-start-2 lg:mt-0 lg:text-right"
+                        : ""
+                    }`}
+                  >
                     {formatFullMillions(value)}
                   </p>
-                  <p className="mt-auto pt-6 text-sm leading-relaxed text-[var(--audit-secondary)]">
+                  <p
+                    className={`mt-auto pt-6 text-sm leading-relaxed text-[var(--audit-secondary)] ${
+                      isLargest
+                        ? "lg:col-start-1 lg:row-start-2 lg:mt-0 lg:max-w-[70ch] lg:pt-0"
+                        : ""
+                    }`}
+                  >
                     {category.detail}
                   </p>
                 </article>

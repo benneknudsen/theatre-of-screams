@@ -394,7 +394,7 @@ export function HeroBarometer() {
               ))}
             </dl>
             <p className="mt-2 text-xs leading-relaxed text-ink-tertiary">
-              <a className="underline" href={modelReferences.url}>{fillTemplate(copy.hero.referenceDate, COPY_FACTS)}</a>
+              <a className="inline-flex min-h-11 items-center underline" href={modelReferences.url}>{fillTemplate(copy.hero.referenceDate, COPY_FACTS)}</a>
             </p>
           </div>
         </figure>

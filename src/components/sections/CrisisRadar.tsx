@@ -13,8 +13,8 @@ import {
 } from "@/lib/season-facts";
 import { simulation } from "@/lib/simulation";
 import { status } from "@/lib/status";
+import { BENCHMARK_MAX, benchmarkAxisTicks } from "@/lib/chart-axis";
 
-const BENCHMARK_MAX = 2;
 const ELITE_BENCHMARK = 1.8;
 const RELEGATION_BENCHMARK = 0.9;
 
@@ -87,22 +87,32 @@ function ManagerBenchmark({ className }: { className?: string }) {
         against the historical Premier League benchmark curve.
       </p>
 
-      <div className="mt-6 grid gap-4">
-        <BenchmarkBar
-          label="Pochettino · points per game"
-          value={managerPpg ?? 0}
-          tone="alarm"
-        />
-        <BenchmarkBar
-          label="PL elite benchmark"
-          value={ELITE_BENCHMARK}
-          tone="gold"
-        />
-        <BenchmarkBar
-          label="Relegation pace"
-          value={RELEGATION_BENCHMARK}
-          tone="neutral"
-        />
+      <div className="mt-6">
+        <div className="grid gap-4">
+          <BenchmarkBar
+            label="Pochettino · points per game"
+            value={managerPpg ?? 0}
+            tone="alarm"
+          />
+          <BenchmarkBar
+            label="PL elite benchmark"
+            value={ELITE_BENCHMARK}
+            tone="gold"
+          />
+          <BenchmarkBar
+            label="Relegation pace"
+            value={RELEGATION_BENCHMARK}
+            tone="neutral"
+          />
+        </div>
+        <div className="mt-2 grid grid-flow-col auto-cols-max justify-between type-mono text-xs text-ink-secondary">
+          {benchmarkAxisTicks().map((tick) => (
+            <span key={tick}>{tick}</span>
+          ))}
+        </div>
+        <p className="mt-1.5 type-mono text-xs text-ink-secondary">
+          Points per game · shared 0–2.0 scale
+        </p>
       </div>
 
       <p className="mt-auto border-t border-hairline pt-4 text-sm leading-relaxed text-ink-secondary">

@@ -17,6 +17,9 @@ import {
   formatMillions,
 } from "./club-finances.ts";
 import { copyFacts, fillTemplate } from "./copy-facts.ts";
+import { benchmarkAxisTicks } from "./chart-axis.ts";
+import { largestLossId } from "./largest-loss.ts";
+import { principalLossesFor } from "./principal-losses.ts";
 import type { Status } from "./status.ts";
 import type { Simulation } from "./simulation.ts";
 
@@ -468,4 +471,77 @@ test("the gate runs the club-finances suite right after test:finance", () => {
     ),
     "npm run test:finance && npm run test:clubfinances",
   );
+});
+
+test("chart axes and largest-loss helper share one readable scale (#78)", () => {
+  assert.deepEqual(benchmarkAxisTicks(), ["0", "0.5", "1.0", "1.5", "2.0"]);
+
+  const categories = principalLossesFor(copyFacts(status, simulation));
+  assert.equal(largestLossId(categories, "relegation"), "broadcast");
+  assert.equal(largestLossId(categories, "mitigation"), "broadcast");
+
+  const hero = componentSource("sections/HeroBarometer.tsx");
+  for (const label of ["0", "50%", "100%"]) {
+    assert.match(
+      hero,
+      new RegExp(`<text[^>]*>${label.replace("%", "\\%")}</text>`),
+      `HeroBarometer must render ${label} as an SVG text label`,
+    );
+  }
+
+  const radar = componentSource("sections/CrisisRadar.tsx");
+  assert.ok(
+    radar.includes("benchmarkAxisTicks"),
+    "CrisisRadar must render the shared benchmark axis ticks",
+  );
+
+  const waterfall = componentSource("abyss/LossWaterfall.tsx");
+  for (const needle of [
+    "largestLossId",
+    "Largest loss",
+    "Other losses",
+  ]) {
+    assert.ok(
+      waterfall.includes(needle),
+      `LossWaterfall must include ${needle}`,
+    );
+  }
+  const chartLabel = (
+    JSON.parse(
+      readFileSync(ROOT.pathname + "docs/design/copy.en.json", "utf8"),
+    ) as { finance: { chartLabel: string } }
+  ).finance.chartLabel;
+  const heading = waterfall.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] ?? "";
+  const resolvedHeading = heading.replace(
+    "{copy.finance.chartLabel}",
+    chartLabel,
+  );
+  assert.ok(
+    heading.includes("copy.finance.chartLabel"),
+    "LossWaterfall heading must contain copy.finance.chartLabel",
+  );
+  assert.ok(
+    !resolvedHeading.includes(`${chartLabel} · £M`),
+    "LossWaterfall heading must not duplicate the unit as '£ million · £M'",
+  );
+  assert.ok(
+    !resolvedHeading.includes("£ million · £M"),
+    "LossWaterfall heading must not show '£ million · £M'",
+  );
+  assert.ok(
+    !waterfall.includes('"broadcast"'),
+    "LossWaterfall must derive the largest loss instead of hardcoding broadcast",
+  );
+
+  const abyss = componentSource("sections/FinancialAbyss.tsx");
+  for (const needle of [
+    "formatMillions(",
+    "formatFullMillions(",
+    "largestLossId",
+  ]) {
+    assert.ok(
+      abyss.includes(needle),
+      `FinancialAbyss must include ${needle}`,
+    );
+  }
 });

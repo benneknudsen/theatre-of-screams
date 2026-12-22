@@ -176,8 +176,9 @@ function Gauge({ probability }: { probability: number }) {
       <g stroke="var(--text-primary)">
         {TICK_FRACTIONS.map((fraction, index) => {
           const major = index % 5 === 0;
-          const inner = polarPoint(major ? 154 : 158, fraction);
-          const outer = polarPoint(163, fraction);
+          const midpoint = fraction === 0.5;
+          const inner = polarPoint(midpoint ? 148 : major ? 154 : 158, fraction);
+          const outer = polarPoint(midpoint ? 168 : 163, fraction);
 
           return (
             <line
@@ -186,9 +187,13 @@ function Gauge({ probability }: { probability: number }) {
               y1={inner.y}
               x2={outer.x}
               y2={outer.y}
-              strokeWidth={major ? 1.6 : 0.8}
+              strokeWidth={midpoint ? 2.4 : major ? 1.6 : 0.8}
               style={{
-                strokeOpacity: fraction <= activeFraction ? 0.75 : 0.18,
+                strokeOpacity: midpoint
+                  ? 0.85
+                  : fraction <= activeFraction
+                    ? 0.75
+                    : 0.18,
                 transition:
                   "stroke-opacity var(--duration-slow) var(--ease-enter)",
               }}
@@ -196,6 +201,9 @@ function Gauge({ probability }: { probability: number }) {
           );
         })}
       </g>
+      <text x={120} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">0</text>
+      <text x={220} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">100%</text>
+      <text x={170} y={343} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">50%</text>
       <circle
         cx={marker.x}
         cy={marker.y}
@@ -351,7 +359,7 @@ export function HeroBarometer() {
 
           <Gauge probability={probability} />
 
-          <p className="mt-1 text-center text-xs tracking-[0.08em] text-ink-secondary type-mono">
+          <p className="mt-3 text-center text-xs tracking-[0.08em] text-ink-secondary type-mono">
             {copy.hero.probability}
           </p>
 

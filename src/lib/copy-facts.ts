@@ -7,6 +7,7 @@ import {
   fixtureCountLabel,
   previousNextMatch,
   reliefLabelFor,
+  rescuePath,
 } from "./season-facts.ts";
 import {
   SCENARIO_TOTALS,
@@ -46,6 +47,8 @@ import {
 
 const SURVIVAL_TARGET = 40;
 const TOTAL_FIXTURES = 38;
+const TOTAL_TEAMS = 20;
+const RELEGATION_PLACES = 3;
 const SEASON_COMPLETE = `The season is complete · ${TOTAL_FIXTURES} fixtures played`;
 
 const LONG_DATE = new Intl.DateTimeFormat("en-GB", {
@@ -199,9 +202,11 @@ export function copyFacts(
   locale: "da-DK" | "en-GB" = "en-GB",
   chancesData: ChancesData | null = chances,
   historyData: HistoryData | null = committedHistory,
+  mode: "current" | "previous" = "current",
 ): Record<string, string> {
   const current = status.form.current;
   const previous = status.form.previous;
+  const selectedForm = mode === "previous" ? previous : current;
   const lastMatch = status.lastMatch;
   const nextMatch = status.nextMatch;
   const previousLatest = previous.lastFive[0] ?? null;
@@ -245,6 +250,15 @@ export function copyFacts(
 
   const relegationTotal = `£${SCENARIO_TOTALS.relegation}M`;
   const chancesTotal = chancesData?.total ?? 0;
+  const selectedSnapshot =
+    mode === "previous"
+      ? simulation.snapshots?.previous
+      : simulation.snapshots?.current;
+  const rescue = rescuePath({
+    target: selectedSnapshot?.rescueTarget?.points,
+    points: selectedForm.points,
+    played: selectedForm.played,
+  });
 
   return {
     gameweek: String(status.gameweek),
@@ -407,5 +421,27 @@ export function copyFacts(
     // history.json alone: the stage, the window, United's line today and
     // the clubs that shared it in the completed seasons.
     ...(historyData ? historyFacts(historyData) : {}),
+
+    // The advisory rescue target and path (#68), selected from the same
+    // snapshot as the page view. Missing forecasts become empty facts, and
+    // the component shows its explicit missing-forecast copy instead.
+    rescueTarget: rescue.hasForecast ? String(rescue.target) : "",
+    rescuePointsNeeded:
+      rescue.pointsNeeded !== null ? String(rescue.pointsNeeded) : "",
+    rescueRemaining: String(rescue.remainingMatches),
+    rescueRequiredPpg:
+      rescue.requiredPpg !== null ? rescue.requiredPpg.toFixed(2) : "",
+    rescueCurrentPpg:
+      rescue.currentPpg !== null ? rescue.currentPpg.toFixed(2) : "",
+    rescueMedian: selectedSnapshot?.rescueTarget
+      ? String(selectedSnapshot.rescueTarget.median)
+      : "",
+    rescueRuns: selectedSnapshot?.rescueTarget
+      ? String(selectedSnapshot.rescueTarget.runs)
+      : "",
+    rescueMaxPerMatch: "3",
+    rescueRelegationPosition: String(
+      TOTAL_TEAMS - RELEGATION_PLACES + 1,
+    ),
   };
 }

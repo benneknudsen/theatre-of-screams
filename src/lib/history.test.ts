@@ -13,7 +13,7 @@ import {
   type HistoryData,
   type HistorySnapshot,
 } from "./history.ts";
-import { groupScreamStats, type StatRow } from "./season-facts.ts";
+import { groupScreamStats, rescuePath, type StatRow } from "./season-facts.ts";
 import type { Simulation } from "./simulation.ts";
 import { status } from "./status.ts";
 
@@ -174,13 +174,37 @@ test("the aggregate line recomputes from the season tables (AC2)", () => {
   assert.deepEqual(line.clubs, recomputed);
 });
 
-test("REFERENCE PIN — update when the window rolls: committed window 2019/20–2025/26, 2019/20 final table (stage-invariant, F2)", () => {
+test("REFERENCE PIN — update when the window rolls: committed window 1995/96–2025/26, 2019/20 final table (stage-invariant, F2)", () => {
   // The one documented pin on committed data. It asserts only facts a
   // finished matchday cannot move — the window's season labels and one
   // completed season's final order — so it stays green at every stage.
-  // When the derived window rolls forward (2027/28), this test failing
-  // is the signal to update these expectations deliberately.
+  // When the derived window rolls forward (2026/27 joins after 2027/28),
+  // this test failing is the signal to extend the expectations deliberately.
   assert.deepEqual(history.window, [
+    "1995/96",
+    "1996/97",
+    "1997/98",
+    "1998/99",
+    "1999/00",
+    "2000/01",
+    "2001/02",
+    "2002/03",
+    "2003/04",
+    "2004/05",
+    "2005/06",
+    "2006/07",
+    "2007/08",
+    "2008/09",
+    "2009/10",
+    "2010/11",
+    "2011/12",
+    "2012/13",
+    "2013/14",
+    "2014/15",
+    "2015/16",
+    "2016/17",
+    "2017/18",
+    "2018/19",
     "2019/20",
     "2020/21",
     "2021/22",
@@ -189,6 +213,14 @@ test("REFERENCE PIN — update when the window rolls: committed window 2019/20�
     "2024/25",
     "2025/26",
   ]);
+  assert.equal(history.window.length, 31);
+  assert.ok(history.coverage);
+  assert.equal(history.coverage.included, 31);
+  assert.equal(history.coverage.expected, 31);
+  assert.equal(history.coverage.from, "1995/96");
+  assert.equal(history.coverage.to, "2025/26");
+  assert.deepEqual(history.coverage.missing, []);
+  assert.equal(history.coverage.complete, true);
   const finalOrder = [...seasonOf("2019/20").table]
     .sort((a, b) => a.finalPosition - b.finalPosition)
     .map((row) => row.club);
@@ -1184,6 +1216,313 @@ test("new highlight and section-05 copy exist in both languages without numeric 
     ];
     for (const value of values) {
       assert.ok(!/\d/.test(value), `${name}: copy must use placeholders, not numbers: ${value}`);
+    }
+  }
+});
+
+test("committed history exposes density, same-position and halfway recomputable from its own rows (#68 AC3/AC4)", () => {
+  assert.ok(history.density, "density aggregate is present");
+  assert.ok(history.density.seasons.every((season) => season.gap >= 0));
+  assert.equal(history.density.seasons.length, history.seasons.length);
+
+  const gaps = history.density.seasons.map((season) => season.gap).sort((a, b) => a - b);
+  const middle = Math.floor(gaps.length / 2);
+  const medianGap =
+    gaps.length % 2 === 1
+      ? gaps[middle]
+      : (gaps[middle - 1] + gaps[middle]) / 2;
+  assert.equal(history.density.medianGap, medianGap);
+  assert.ok(history.density.current);
+  assert.equal(
+    history.density.matchingCount,
+    history.density.seasons.filter(
+      (season) => season.gap === history.density?.current?.gap,
+    ).length,
+  );
+  assert.deepEqual(
+    history.density.matchingSeasons,
+    history.density.seasons
+      .filter((season) => season.gap === history.density?.current?.gap)
+      .map((season) => season.season),
+  );
+
+  for (const season of history.seasons) {
+    assert.equal(season.sameRound?.length, 20, `${season.season}: same-round table`);
+    const rows = season.sameRound ?? [];
+    const p18 = rows[17].points;
+    const within3 = rows
+      .slice(0, 17)
+      .filter((row) => row.points - p18 >= 0 && row.points - p18 <= 3).length;
+    const within6 = rows
+      .slice(0, 17)
+      .filter((row) => row.points - p18 >= 0 && row.points - p18 <= 6).length;
+    assert.equal(season.density?.gap, rows[16].points - rows[19].points);
+    assert.equal(season.density?.clubsWithin3, within3);
+    assert.equal(season.density?.clubsWithin6, within6);
+  }
+
+  assert.ok(history.samePosition);
+  assert.equal(history.samePosition.position, history.current.position);
+  assert.equal(history.samePosition.matchesPlayed, history.matchesPlayed);
+  for (const club of history.samePosition.clubs) {
+    const season = history.seasons.find((entry) => entry.season === club.season);
+    assert.ok(season);
+    const row = season.sameRound?.find(
+      (candidate) => candidate.position === history.current.position,
+    );
+    assert.ok(row, `${club.season}: position ${history.current.position}`);
+    assert.equal(club.club, row.club);
+    assert.equal(club.pointsAtStage, row.points);
+  }
+
+  assert.ok(history.halfway);
+  assert.equal(history.halfway.matchesPlayed, 19);
+  assert.equal(history.halfway.stage, 19);
+  assert.equal(history.samePosition.stageGameweek, history.stageGameweek);
+  assert.equal(history.samePosition.matchesPlayed, history.matchesPlayed);
+  const bySeason = new Map(
+    history.seasons.map((season) => [
+      season.season,
+      new Set(season.table.map((row) => row.club)),
+    ]),
+  );
+  const previousOf = (label: string) => {
+    const year = Number(label.slice(0, 4)) - 1;
+    return `${year}/${String((year + 1) % 100).padStart(2, "0")}`;
+  };
+  for (const [group, expectedPromoted] of [
+    [history.halfway.promoted, true],
+    [history.halfway.established, false],
+  ] as const) {
+    for (const club of group.clubs) {
+      const predecessor = bySeason.get(previousOf(club.season));
+      assert.ok(predecessor, `${club.season}: predecessor must exist for classified clubs`);
+      assert.equal(
+        !predecessor.has(club.club),
+        expectedPromoted,
+        `${club.season} ${club.club} promoted=${expectedPromoted}`,
+      );
+    }
+  }
+  for (const club of history.halfway.unknownClubs ?? []) {
+    assert.equal(
+      bySeason.has(previousOf(club.season)),
+      false,
+      `${club.season}: unknown only when the predecessor is missing`,
+    );
+  }
+});
+
+test("rescue copy follows the selected snapshot and labels missing forecasts (#68 AC8)", () => {
+  assert.ok(history.previous);
+  const currentTarget = simulation.snapshots.current.rescueTarget;
+  const previousTarget = simulation.snapshots.previous.rescueTarget;
+  assert.ok(currentTarget && previousTarget, "committed simulation carries rescue targets");
+
+  const currentPath = rescuePath({
+    target: currentTarget.points,
+    points: status.form.current.points,
+    played: status.form.current.played,
+  });
+  const currentFacts = copyFacts(
+    status,
+    simulation,
+    "en-GB",
+    undefined,
+    history,
+    "current",
+  );
+  assert.equal(currentFacts.rescueTarget, String(currentTarget.points));
+  assert.equal(currentFacts.rescuePointsNeeded, String(currentPath.pointsNeeded));
+  assert.equal(currentFacts.rescueRemaining, String(currentPath.remainingMatches));
+  assert.equal(
+    currentFacts.rescueRequiredPpg,
+    currentPath.requiredPpg?.toFixed(2),
+  );
+  assert.equal(
+    currentFacts.rescueCurrentPpg,
+    currentPath.currentPpg?.toFixed(2),
+  );
+  assert.equal(currentFacts.rescueMedian, String(currentTarget.median));
+  assert.equal(currentFacts.rescueRuns, String(currentTarget.runs));
+
+  const previousPath = rescuePath({
+    target: previousTarget.points,
+    points: status.form.previous.points,
+    played: status.form.previous.played,
+  });
+  const previousFacts = copyFacts(
+    status,
+    simulation,
+    "en-GB",
+    undefined,
+    history.previous,
+    "previous",
+  );
+  assert.equal(previousFacts.rescueTarget, String(previousTarget.points));
+  assert.equal(previousFacts.rescuePointsNeeded, String(previousPath.pointsNeeded));
+  assert.equal(previousFacts.rescueRemaining, String(previousPath.remainingMatches));
+
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const copy = copyFile(name) as {
+      screams: Record<string, string>;
+      history: {
+        density: Record<string, string>;
+        samePosition: Record<string, string>;
+        halfway: Record<string, string>;
+      };
+    };
+    for (const template of [
+      copy.screams.rescueReady,
+      copy.screams.rescueReached,
+      copy.screams.rescueImpossible,
+      copy.screams.rescueMethod,
+      copy.history.density.gapLine,
+      copy.history.density.clubsLine,
+      copy.history.density.recordIncomplete,
+      copy.history.samePosition.line,
+      copy.history.halfway.line,
+    ]) {
+      const resolved = fillTemplate(template, currentFacts);
+      assert.ok(!resolved.includes("{{"), `${name}: ${resolved}`);
+      assert.ok(!resolved.includes("undefined"), `${name}: ${resolved}`);
+    }
+    assert.equal(copy.screams.rescueMissing.includes("{{"), false);
+    assert.ok(copy.screams.rescueMissing.length > 0);
+  }
+
+  const missing = JSON.parse(JSON.stringify(simulation)) as Simulation;
+  delete missing.snapshots.current.rescueTarget;
+  delete missing.snapshots.previous.rescueTarget;
+  const missingFacts = copyFacts(status, missing, "en-GB", undefined, history);
+  assert.equal(missingFacts.rescueTarget, "");
+  assert.equal(missingFacts.rescuePointsNeeded, "");
+  assert.equal(missingFacts.rescueRequiredPpg, "");
+  const en = copyFile("copy.en.json") as { screams: Record<string, string> };
+  const missingMessage = fillTemplate(en.screams.rescueMissing, missingFacts);
+  assert.ok(missingMessage.toLowerCase().includes("no forecast"), missingMessage);
+
+  const page = readFileSync(ROOT.pathname + "src/app/page.tsx", "utf8");
+  assert.ok(page.includes("<SurvivalPath />"));
+  assert.ok(page.includes("copy.screams.intro"));
+  assert.ok(page.includes("copy.screams.sourceNote"));
+  const pathComponent = readFileSync(
+    ROOT.pathname + "src/components/sections/SurvivalPath.tsx",
+    "utf8",
+  );
+  for (const needle of [
+    "simulation.snapshots.current",
+    "simulation.snapshots.previous",
+    "status.form.previous",
+    "rescuePath(",
+    "path.hasForecast",
+    "path.currentPpg !== null",
+    "copy.screams.rescueMissing",
+    "copy.screams.rescueMethod",
+    "copy.screams.rescueReadyNoRate",
+    "copy.screams.rescueReachedNoRate",
+    "history.previous",
+  ]) {
+    assert.ok(pathComponent.includes(needle), `SurvivalPath needs ${needle}`);
+  }
+  const archive = readFileSync(
+    ROOT.pathname + "src/components/sections/CursedArchive.tsx",
+    "utf8",
+  );
+  assert.ok(archive.includes("<BottomDensity />"));
+  const densityComponent = readFileSync(
+    ROOT.pathname + "src/components/archive/BottomDensity.tsx",
+    "utf8",
+  );
+  for (const needle of [
+    "history.previous",
+    "historySnapshotMatches(selected, data)",
+    "copy.history.density.recordShared",
+    "copy.history.density.sharedLineOne",
+    "copy.history.density.recordIncomplete",
+    "copy.history.density.unitedLine",
+    "fillTemplate(copy.history.density.gapLine, COPY_FACTS)",
+  ]) {
+    assert.ok(densityComponent.includes(needle), `BottomDensity needs ${needle}`);
+  }
+  const company = readFileSync(
+    ROOT.pathname + "src/components/archive/CompanyYouKeep.tsx",
+    "utf8",
+  );
+  for (const needle of [
+    "copy.history.samePosition.title",
+    "fillTemplate(copy.history.samePosition.line, COPY_FACTS)",
+    "copy.history.halfway.title",
+    "fillTemplate(copy.history.halfway.line, COPY_FACTS)",
+    "copy.history.halfway.excludedOne",
+  ]) {
+    assert.ok(company.includes(needle), `CompanyYouKeep needs ${needle}`);
+  }
+});
+
+test("density and halfway copy use singular grammar at one match/saison (#68)", () => {
+  const data = JSON.parse(JSON.stringify(history)) as HistoryData;
+  assert.ok(data.density && data.halfway);
+  data.density.matchingCount = 1;
+  data.density.matchingSeasons = ["2024/25"];
+  data.density.recordKind = "shared";
+  data.density.shared = true;
+  data.density.coverageComplete = true;
+  data.halfway.unknownExcluded = 1;
+  const factsWithOne = historyFacts(data);
+  assert.equal(factsWithOne.historyDensityMatchingCount, "1");
+  assert.equal(factsWithOne.historyHalfwayUnknownExcluded, "1");
+
+  const en = copyFile("copy.en.json") as {
+    history: {
+      density: Record<string, string>;
+      halfway: Record<string, string>;
+    };
+  };
+  const da = copyFile("copy.da.json") as {
+    history: {
+      density: Record<string, string>;
+      halfway: Record<string, string>;
+    };
+  };
+  assert.equal(
+    fillTemplate(en.history.density.sharedLineOne, factsWithOne),
+    "1 completed season shares this gap: 2024/25.",
+  );
+  assert.equal(
+    fillTemplate(da.history.density.sharedLineOne, factsWithOne),
+    "1 afsluttet sæson deler denne afstand: 2024/25.",
+  );
+  assert.equal(en.history.density.recordUnique, undefined);
+  assert.equal(da.history.density.recordUnique, undefined);
+  assert.equal(
+    fillTemplate(en.history.halfway.excludedOne, factsWithOne),
+    "1 club is excluded because the preceding season is missing, so promotion cannot be verified.",
+  );
+  assert.equal(
+    fillTemplate(da.history.halfway.excludedOne, factsWithOne),
+    "1 klub udelades, fordi forgængersæsonen mangler, så oprykkerstatus ikke kan verificeres.",
+  );
+});
+
+test("rescue copy omits the current rate before any match is played (#68)", () => {
+  const zeroPlayed = JSON.parse(JSON.stringify(status)) as typeof status;
+  zeroPlayed.form.current.played = 0;
+  zeroPlayed.form.current.points = 0;
+  const zeroFacts = copyFacts(zeroPlayed, simulation, "en-GB");
+  assert.equal(zeroFacts.rescueCurrentPpg, "");
+  assert.equal(zeroFacts.rescueRemaining, "38");
+
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const copy = copyFile(name) as { screams: Record<string, string> };
+    for (const key of ["rescueReadyNoRate", "rescueReachedNoRate"] as const) {
+      const resolved = fillTemplate(copy.screams[key], zeroFacts);
+      assert.equal(typeof copy.screams[key], "string", `${name}: ${key}`);
+      assert.ok(!resolved.includes("{{"), `${name} ${key}: ${resolved}`);
+      assert.ok(!resolved.includes("undefined"), `${name} ${key}: ${resolved}`);
+      assert.ok(!/\bagainst\s+so far\b/.test(resolved), `${name} ${key}: ${resolved}`);
+      assert.ok(!/mod\s+hidtil/.test(resolved), `${name} ${key}: ${resolved}`);
+      assert.ok(!resolved.includes("  "), `${name} ${key}: ${resolved}`);
     }
   }
 });

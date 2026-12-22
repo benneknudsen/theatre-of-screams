@@ -7,6 +7,7 @@ import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import { CursedArchive } from "@/components/sections/CursedArchive";
+import { SurvivalPath } from "@/components/sections/SurvivalPath";
 import { HistoryHighlight } from "@/components/archive/HistoryHighlight";
 import { COLOPHON } from "@/lib/colophon";
 import { modelProse } from "@/lib/model-facts";
@@ -74,6 +75,49 @@ function Colophon() {
   );
 }
 
+function ScreamStatCard({
+  value,
+  label,
+  tag,
+  tone,
+  emphasis,
+  number,
+}: {
+  value: string;
+  label: string;
+  tag: string;
+  tone: "gold" | "alarm";
+  emphasis: boolean;
+  number: number;
+}) {
+  return (
+    <article className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6">
+      <div className="min-w-0">
+        <p
+          className={`type-stat text-4xl sm:text-5xl ${
+            emphasis ? "text-alarm" : "text-ink"
+          }`}
+        >
+          {value}
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+          {label}
+        </p>
+        <p
+          className={`mt-3 type-eyebrow ${
+            tone === "gold" ? "text-gold" : "text-alarm"
+          }`}
+        >
+          {tag}
+        </p>
+      </div>
+      <span className="type-eyebrow shrink-0">
+        §{String(number).padStart(2, "0")}
+      </span>
+    </article>
+  );
+}
+
 export default function Home() {
   const { snapshot, isPresentDay } = useSnapshot();
   const [relegation] = snapshot.metrics;
@@ -116,8 +160,10 @@ export default function Home() {
               id="screams-title"
               eyebrow="05 // The cursed archive"
               title="Anatomy of Absurdity"
-              intro="Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
+              intro={copy.screams.intro}
             />
+
+            <SurvivalPath />
 
             <div className="mt-10 space-y-10">
               <section aria-labelledby="screams-observed-title">
@@ -139,29 +185,15 @@ export default function Home() {
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {groupedScreamStats.observed.map(([value, label], index) => (
-                    <article
+                    <ScreamStatCard
                       key={label}
-                      className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6"
-                    >
-                      <div className="min-w-0">
-                        <p
-                          className={`type-stat text-4xl sm:text-5xl ${
-                            index === 0 ? "text-alarm" : "text-ink"
-                          }`}
-                        >
-                          {value}
-                        </p>
-                        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                          {label}
-                        </p>
-                        <p className="mt-3 type-eyebrow text-gold">
-                          {copy.screams.observedTag}
-                        </p>
-                      </div>
-                      <span className="type-eyebrow shrink-0">
-                        §{String(index + 1).padStart(2, "0")}
-                      </span>
-                    </article>
+                      value={value}
+                      label={label}
+                      tag={copy.screams.observedTag}
+                      tone="gold"
+                      emphasis={index === 0}
+                      number={index + 1}
+                    />
                   ))}
                 </div>
               </section>
@@ -188,32 +220,15 @@ export default function Home() {
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {groupedScreamStats.modelled.map(([value, label], index) => (
-                    <article
+                    <ScreamStatCard
                       key={label}
-                      className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6"
-                    >
-                      <div className="min-w-0">
-                        <p
-                          className={`type-stat text-4xl sm:text-5xl ${
-                            index === 0 ? "text-alarm" : "text-ink"
-                          }`}
-                        >
-                          {value}
-                        </p>
-                        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                          {label}
-                        </p>
-                        <p className="mt-3 type-eyebrow text-alarm">
-                          {copy.screams.modelledTag}
-                        </p>
-                      </div>
-                      <span className="type-eyebrow shrink-0">
-                        §
-                        {String(
-                          groupedScreamStats.observed.length + index + 1,
-                        ).padStart(2, "0")}
-                      </span>
-                    </article>
+                      value={value}
+                      label={label}
+                      tag={copy.screams.modelledTag}
+                      tone="alarm"
+                      emphasis={index === 0}
+                      number={groupedScreamStats.observed.length + index + 1}
+                    />
                   ))}
                 </div>
               </section>
@@ -226,6 +241,9 @@ export default function Home() {
               <p className="mt-3 type-eyebrow">Sir Alex Ferguson · 26 May 1999</p>
               <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
                 {modelProse()}
+              </p>
+              <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
+                {copy.screams.sourceNote}
               </p>
               <Colophon />
               <a

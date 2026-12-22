@@ -126,9 +126,37 @@
       "bestSurvivor": "Best survivor: {{historyBestSurvivorClub}} in {{historyBestSurvivorSeason}} finished {{historyBestSurvivorFinalOrdinal}}.",
       "note": "Recorded from completed seasons — not the model forecast.",
       "link": "Jump to the full comparison"
+    },
+    "density": {
+      "eyebrow": "Bottom density · observed",
+      "gapLine": "After {{historyStage}} matches in {{historySeasonCount}} completed seasons ({{historyWindowStart}}–{{historyWindowEnd}}), the gap from {{historyBottomPosition}} to {{historySafePosition}} was {{historyDensityGap}} points, against a median of {{historyDensityMedian}} at the same stage.",
+      "clubsLine": "{{historyDensityCount3}} clubs on places {{historyTopPosition}}–{{historySafePosition}} were within {{historyDensityThreshold3}} points of the club in {{historyRelegationPosition}}; {{historyDensityCount6}} were within {{historyDensityThreshold6}}.",
+      "sharedLine": "{{historyDensityMatchingCount}} completed seasons share this gap: {{historyDensityMatchingSeasons}}.",
+      "sharedLineOne": "{{historyDensityMatchingCount}} completed season shares this gap: {{historyDensityMatchingSeasons}}.",
+      "recordShared": "That is the tightest bottom in the sample — a shared record.",
+      "recordNew": "No completed season in the sample had a tighter bottom — a new record.",
+      "recordNone": "This gap is not a tightest-bottom record in the sample.",
+      "recordIncomplete": "Coverage has gaps ({{historyCoverageIncluded}} of {{historyCoverageExpected}} seasons); no record claim is made.",
+      "coverageComplete": "Coverage: {{historyCoverageIncluded}} of {{historyCoverageExpected}} completed seasons, {{historyCoverageFrom}} to {{historyCoverageTo}}.",
+      "coverageMissing": "Coverage: {{historyCoverageIncluded}} of {{historyCoverageExpected}} completed seasons, {{historyCoverageFrom}} to {{historyCoverageTo}}; missing: {{historyCoverageMissing}}.",
+      "unitedLine": "United's own distance is separate: {{historyCurrentOrdinalPosition}} on {{historyCurrentPoints}} points after {{historyStage}} matches — {{historyUnitedGapToSafe}} points from the safe place ({{historySafePosition}}).",
+      "source": "Observed from Premier League final tables and match feeds at {{historyStage}} matches; not the model forecast."
+    },
+    "samePosition": {
+      "title": "Same position after {{historyStage}} matches",
+      "line": "In {{historySamePositionCount}} completed seasons, the club in place {{historySamePositionPosition}} after {{historyStage}} matches stayed up {{historySamePositionSurvived}} times and went down {{historySamePositionRelegated}} times.",
+      "note": "Separate same-position history; observed at the selected round only."
+    },
+    "halfway": {
+      "title": "Halfway check after {{historyHalfwayMatches}} matches",
+      "line": "At halfway, clubs on {{historyHalfwayReferencePoints}} points or in place {{historyHalfwayReferencePosition}}: promoted clubs stayed up {{historyHalfwayPromotedSurvived}} of {{historyHalfwayPromotedCount}} (down {{historyHalfwayPromotedRelegated}}); established clubs stayed up {{historyHalfwayEstablishedSurvived}} of {{historyHalfwayEstablishedCount}} (down {{historyHalfwayEstablishedRelegated}}).",
+      "excluded": "{{historyHalfwayUnknownExcluded}} clubs are excluded because the preceding season is missing, so promotion cannot be verified.",
+      "excludedOne": "{{historyHalfwayUnknownExcluded}} club is excluded because the preceding season is missing, so promotion cannot be verified.",
+      "note": "Fixed after {{historyHalfwayMatches}} matches — never mixed with the selected round; promoted status comes only from consecutive official tables."
     }
   },
   "screams": {
+    "intro": "Observed facts, modelled projections and the advisory path to survival — a season that borders on football fiction.",
     "observedEyebrow": "Observed facts",
     "observedTitle": "Verified record",
     "observedNote": "Verified against the Premier League feed and United's match record.",
@@ -136,6 +164,16 @@
     "modelledEyebrow": "Model projections",
     "modelledTitle": "Modelled estimates",
     "modelledNote": "Simulated and illustrative estimates — not observed results.",
-    "modelledTag": "Modelled"
+    "modelledTag": "Modelled",
+    "rescueEyebrow": "The road to safety · advisory",
+    "rescueTitle": "What survival takes",
+    "rescueReady": "The advisory target is {{rescueTarget}} points. United need {{rescuePointsNeeded}} more from {{rescueRemaining}} matches — {{rescueRequiredPpg}} points per match, against {{rescueCurrentPpg}} so far.",
+    "rescueReadyNoRate": "The advisory target is {{rescueTarget}} points. United need {{rescuePointsNeeded}} more from {{rescueRemaining}} matches — {{rescueRequiredPpg}} points per match.",
+    "rescueReached": "The advisory target of {{rescueTarget}} points is met. No more points are needed from {{rescueRemaining}} matches; the current rate is {{rescueCurrentPpg}} points per match.",
+    "rescueReachedNoRate": "The advisory target of {{rescueTarget}} points is met. No more points are needed from {{rescueRemaining}} matches.",
+    "rescueImpossible": "The advisory target of {{rescueTarget}} points is out of reach: {{rescuePointsNeeded}} points from {{rescueRemaining}} matches would require more than {{rescueMaxPerMatch}} points per match.",
+    "rescueMissing": "No forecast is available for this round, so the rescue target is not shown rather than guessed.",
+    "rescueMethod": "Method: median of the simulated final points of the club in place {{rescueRelegationPosition}}, plus one and rounded up ({{rescueRuns}} simulated seasons, median {{rescueMedian}}). Advisory target only — no guarantee, and independent of the relegation model.",
+    "sourceNote": "Sources: Premier League fixtures and standings feed; completed-season archive from the same feed; The Screams Model simulations for the selected round. The rescue target is advisory and never changes the relegation probability."
   }
 }

@@ -7,7 +7,7 @@ import {
   formatPublishedProbability,
   modelProse,
 } from "./model-facts.ts";
-import { shortClubName } from "./season-facts.ts";
+import { shortClubName, medianOf, rescuePath, rescueTargetFromFinalPoints } from "./season-facts.ts";
 import type { Simulation } from "./simulation.ts";
 import type { Status } from "./status.ts";
 
@@ -506,4 +506,97 @@ test("modelProse follows an MD16 win instead of the MD15 defeat", () => {
   assert.ok(prose.includes(`It gives 37.7% before ${opponent} and 29.6% after.`));
   assert.ok(prose.includes("16 games carry little signal"));
   assert.ok(!prose.includes(String(previousOpponent)));
+});
+
+test("rescue target is ceil(median simulated 18th-place final points + 1) (#68 AC6)", () => {
+  assert.equal(medianOf([]), null);
+  assert.equal(medianOf([38]), 38);
+  assert.equal(medianOf([38, 40]), 39);
+  assert.equal(medianOf([38, 39]), 38.5);
+  assert.equal(medianOf([37, 38, 40]), 38);
+  assert.equal(medianOf([37, 38, 40, 41]), 39);
+
+  assert.equal(rescueTargetFromFinalPoints([]), null);
+  assert.deepEqual(rescueTargetFromFinalPoints([38]), {
+    points: 39,
+    median: 38,
+    runs: 1,
+  });
+  // Even count median 38.5 -> med + 1 = 39.5 -> ceil 40.
+  assert.deepEqual(rescueTargetFromFinalPoints([38, 39]), {
+    points: 40,
+    median: 38.5,
+    runs: 2,
+  });
+  // Odd count median 38 -> 39.
+  assert.deepEqual(rescueTargetFromFinalPoints([37, 38, 40]), {
+    points: 39,
+    median: 38,
+    runs: 3,
+  });
+  // Even count median 39 -> 40.
+  assert.deepEqual(rescueTargetFromFinalPoints([37, 38, 40, 41]), {
+    points: 40,
+    median: 39,
+    runs: 4,
+  });
+});
+
+test("path to survival: target 39, 11 points after 16 matches gives 28 on 22, 1.27 vs 0.69 (#68 AC7)", () => {
+  const path = rescuePath({ target: 39, points: 11, played: 16 });
+  assert.equal(path.hasForecast, true);
+  assert.equal(path.target, 39);
+  assert.equal(path.pointsNeeded, 28);
+  assert.equal(path.remainingMatches, 22);
+  assert.equal(path.requiredPpg, 1.27);
+  assert.equal(path.currentPpg, 0.69);
+  assert.equal(path.targetReached, false);
+  assert.equal(path.impossible, false);
+  assert.equal(path.requiredPpg?.toFixed(2), "1.27");
+  assert.equal(path.currentPpg?.toFixed(2), "0.69");
+});
+
+test("rescue path guards zero games, zero played, reached, impossible and missing forecasts (#68 AC7)", () => {
+  const seasonOver = rescuePath({ target: 39, points: 30, played: 38 });
+  assert.equal(seasonOver.remainingMatches, 0);
+  assert.equal(seasonOver.pointsNeeded, 9);
+  assert.equal(seasonOver.requiredPpg, null, "no division by zero remaining");
+  assert.equal(seasonOver.impossible, true);
+  assert.equal(seasonOver.currentPpg, 0.79);
+
+  const seasonStart = rescuePath({ target: 39, points: 0, played: 0 });
+  assert.equal(seasonStart.currentPpg, null, "no division by zero played");
+  assert.equal(seasonStart.remainingMatches, 38);
+  assert.equal(seasonStart.pointsNeeded, 39);
+  assert.equal(seasonStart.requiredPpg, 1.03);
+  assert.equal(seasonStart.impossible, false);
+
+  const exact = rescuePath({ target: 39, points: 39, played: 30 });
+  assert.equal(exact.pointsNeeded, 0, "target reached never negative");
+  assert.equal(exact.targetReached, true);
+  assert.equal(exact.requiredPpg, 0);
+  assert.equal(exact.impossible, false);
+
+  const over = rescuePath({ target: 39, points: 44, played: 30 });
+  assert.equal(over.pointsNeeded, 0);
+  assert.equal(over.targetReached, true);
+  assert.equal(over.impossible, false);
+
+  const impossible = rescuePath({ target: 39, points: 10, played: 30 });
+  assert.equal(impossible.pointsNeeded, 29);
+  assert.equal(impossible.remainingMatches, 8);
+  assert.equal(impossible.requiredPpg, 3.63);
+  assert.equal(impossible.impossible, true);
+
+  const maximumStillPossible = rescuePath({ target: 39, points: 15, played: 30 });
+  assert.equal(maximumStillPossible.pointsNeeded, 24);
+  assert.equal(maximumStillPossible.requiredPpg, 3);
+  assert.equal(maximumStillPossible.impossible, false, "exactly 3 per match is possible");
+
+  const missing = rescuePath({ points: 11, played: 16 });
+  assert.equal(missing.hasForecast, false);
+  assert.equal(missing.target, null);
+  assert.equal(missing.pointsNeeded, null);
+  assert.equal(missing.requiredPpg, null);
+  assert.equal(missing.currentPpg, 0.69);
 });

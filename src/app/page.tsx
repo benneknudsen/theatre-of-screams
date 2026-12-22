@@ -1,6 +1,7 @@
 "use client";
 
 import copy from "../../docs/design/copy.en.json";
+import { ChevronDown } from "lucide-react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
 import { MobileSectionNav } from "@/components/layout/MobileSectionNav";
@@ -82,14 +83,12 @@ function ScreamStatCard({
   tag,
   tone,
   emphasis,
-  number,
 }: {
   value: string;
   label: string;
   tag: string;
   tone: "gold" | "alarm";
   emphasis: boolean;
-  number: number;
 }) {
   return (
     <article className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6">
@@ -112,9 +111,6 @@ function ScreamStatCard({
           {tag}
         </p>
       </div>
-      <span className="type-eyebrow shrink-0">
-        §{String(number).padStart(2, "0")}
-      </span>
     </article>
   );
 }
@@ -191,7 +187,6 @@ export default function Home() {
                       tag={copy.screams.observedTag}
                       tone="gold"
                       emphasis={index === 0}
-                      number={index + 1}
                     />
                   ))}
                 </div>
@@ -223,7 +218,6 @@ export default function Home() {
                       tag={copy.screams.modelledTag}
                       tone="alarm"
                       emphasis={index === 0}
-                      number={groupedScreamStats.observed.length + index + 1}
                     />
                   ))}
                 </div>
@@ -235,12 +229,25 @@ export default function Home() {
                 Football. Bloody hell.
               </p>
               <p className="mt-3 type-eyebrow">Sir Alex Ferguson · 26 May 1999</p>
-              <p className="mt-8 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
-                {modelProse()}
-              </p>
-              <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
-                {copy.screams.sourceNote}
-              </p>
+              <details className="group mt-8 border-t border-hairline pt-6">
+                <summary className="type-eyebrow inline-flex min-h-11 cursor-pointer select-none items-center gap-2">
+                  Method, calibration and caveats
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="h-4 w-4 shrink-0 text-gold transition-transform duration-[var(--duration-fast)] group-open:rotate-180"
+                  />
+                </summary>
+                <h4 className="type-eyebrow mt-4 text-ink">How the model works</h4>
+                <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
+                  {modelProse()}
+                </p>
+                <h4 className="type-eyebrow mt-4 text-ink">
+                  Sources and caveats
+                </h4>
+                <p className="mt-3 max-w-[68ch] text-sm leading-relaxed text-ink-secondary">
+                  {copy.screams.sourceNote}
+                </p>
+              </details>
               <Colophon />
               <a
                 href="#section-collapse"

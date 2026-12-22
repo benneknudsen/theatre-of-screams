@@ -1855,3 +1855,48 @@ test("interactive controls meet the 44px touch-target minimum (#76)", () => {
   assert.ok(header.includes("h-11 w-11"), "theme button is 44×44px");
   assert.ok(header.includes("min-h-11 min-w-11"), "logo link is at least 44×44px");
 });
+
+// ---------------------------------------------------------------------------
+// Section 05 KPI line, folded method notes and removed micro-labels (#79)
+// ---------------------------------------------------------------------------
+
+test("section 05 shows a snapshot KPI line and folds method notes (#79)", () => {
+  const path = readSource("src/components/sections/SurvivalPath.tsx");
+  for (const needle of [
+    "facts.rescueTarget",
+    "facts.rescuePointsNeeded",
+    "facts.probability",
+    "<dl",
+    'aria-label="Survival numbers',
+  ]) {
+    assert.ok(path.includes(needle), `SurvivalPath needs ${needle}`);
+  }
+
+  const page = readSource("src/app/page.tsx");
+  for (const needle of [
+    "<details",
+    "Method, calibration and caveats",
+    "How the model works",
+    "Sources and caveats",
+  ]) {
+    assert.ok(page.includes(needle), `page needs ${needle}`);
+  }
+
+  assert.ok(
+    !page.includes('padStart(2, "0")'),
+    "page no longer renders the §01–§06 micro-labels",
+  );
+  assert.ok(
+    !page.includes("number={"),
+    "ScreamStatCard calls no longer pass a number prop",
+  );
+
+  const cardStart = page.indexOf("function ScreamStatCard");
+  const pageDefault = page.indexOf("export default function Home");
+  assert.ok(cardStart >= 0 && pageDefault > cardStart, "ScreamStatCard is defined");
+  const card = page.slice(cardStart, pageDefault);
+  assert.ok(
+    !/\bnumber\b/.test(card),
+    "ScreamStatCard takes no number prop",
+  );
+});

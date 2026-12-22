@@ -7,6 +7,7 @@ import { status } from "@/lib/status";
 import type { CSSProperties } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { TrendBadge } from "@/components/ui/TrendBadge";
+import { trendTone } from "@/lib/trend-tone";
 import {
   fixtureCountLabel,
   requiredPaceTrend,
@@ -82,12 +83,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
     requiredPpg === null
       ? "no required pace available"
       : `${formatPpg(requiredPpg)} required points per game`;
-  const paceTone =
-    paceTrend.direction === "down"
-      ? "positive"
-      : paceTrend.direction === "up"
-        ? "negative"
-        : "neutral";
+  const paceTone = trendTone("required-pace", paceTrend.direction);
   const survival =
     survivalTarget !== null && pointsNeeded !== null
       ? survivalBlock({

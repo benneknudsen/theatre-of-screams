@@ -14,6 +14,8 @@ import {
   type HistorySnapshot,
 } from "./history.ts";
 import { groupScreamStats, rescuePath, type StatRow } from "./season-facts.ts";
+import { GAUGE_LABELS } from "./gauge-labels.ts";
+import { trendTone } from "./trend-tone.ts";
 import {
   SECTION_NAV,
   resolveActiveSection,
@@ -1956,5 +1958,90 @@ test("desktop grids fill their rows and width (#80)", () => {
   assert.ok(
     radarGrid.includes("items-start") || spans.join("/") !== "7/5/5/7",
     "02 bento cards either change col-spans or align to content",
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Trend tone mapping and gauge scale labels (#88)
+// ---------------------------------------------------------------------------
+
+test("trendTone maps every metric and direction to the right tone (#88)", () => {
+  const expected = [
+    ["relegation-probability", "up", "negative"],
+    ["relegation-probability", "down", "positive"],
+    ["relegation-probability", "flat", "neutral"],
+    ["current-position", "up", "positive"],
+    ["current-position", "down", "negative"],
+    ["current-position", "flat", "neutral"],
+    ["required-pace", "up", "negative"],
+    ["required-pace", "down", "positive"],
+    ["required-pace", "flat", "neutral"],
+  ] as const;
+
+  assert.equal(expected.length, 9);
+  for (const [metric, direction, tone] of expected) {
+    assert.equal(
+      trendTone(metric, direction),
+      tone,
+      `${metric} ${direction}`,
+    );
+  }
+});
+
+test("gauge scale labels cover 0, 25%, 50%, 75% and 100% (#88)", () => {
+  assert.deepEqual(
+    GAUGE_LABELS.map((entry) => entry.label),
+    ["0", "25%", "50%", "75%", "100%"],
+  );
+  assert.deepEqual(
+    GAUGE_LABELS.map((entry) => entry.fraction),
+    [0, 0.25, 0.5, 0.75, 1],
+  );
+
+  const hero = readSource("src/components/sections/HeroBarometer.tsx");
+  assert.ok(hero.includes("GAUGE_LABELS.map"), "Gauge renders GAUGE_LABELS");
+  assert.ok(hero.includes("fontSize={12}"), "gauge labels are 12px");
+  assert.ok(
+    hero.includes('fill="var(--text-secondary)"'),
+    "gauge labels use the secondary text token",
+  );
+});
+
+test("every TrendBadge call passes an explicit tone (#88)", () => {
+  const badge = readSource("src/components/ui/TrendBadge.tsx");
+  assert.ok(
+    !badge.includes('tone = "positive"'),
+    "TrendBadge has no positive default",
+  );
+  assert.ok(!/\btone\?/.test(badge), "TrendBadge tone prop is required");
+  assert.ok(badge.includes("tone: TrendTone"), "TrendBadge types tone");
+
+  const calls: string[] = [];
+  for (const file of collectTsxFiles(ROOT.pathname + "src/components")) {
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(/<TrendBadge\b[\s\S]*?\/>/g)) {
+      calls.push(`${file.replace(ROOT.pathname, "")}: ${match[0]}`);
+    }
+  }
+  assert.ok(calls.length >= 3, "expected TrendBadge call sites");
+  for (const call of calls) {
+    assert.match(call, /\btone=/, `TrendBadge call missing tone: ${call}`);
+  }
+
+  const hero = readSource("src/components/sections/HeroBarometer.tsx");
+  assert.ok(
+    hero.includes('trendTone("current-position", trend.direction)'),
+    "position badge uses the current-position tone",
+  );
+  assert.ok(
+    hero.includes(
+      'trendTone("relegation-probability", relegationTrend.direction)',
+    ),
+    "relegation badge uses the relegation-probability tone",
+  );
+  const mountain = readSource("src/components/radar/SurvivalMountain.tsx");
+  assert.ok(
+    mountain.includes('trendTone("required-pace", paceTrend.direction)'),
+    "pace badge uses the required-pace tone",
   );
 });

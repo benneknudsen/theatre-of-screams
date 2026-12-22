@@ -109,7 +109,7 @@ export function Header() {
       <Link
         href="#section-collapse"
         aria-label="The Theatre of Screams archive home"
-        className="mr-auto flex min-w-0 items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+        className="mr-auto flex min-h-11 min-w-11 items-center gap-3 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
       >
         <span className="grid h-8 w-[42px] flex-none place-items-center bg-ink text-sm font-extrabold tracking-[0.03em] text-canvas type-display">
           MUN
@@ -134,7 +134,7 @@ export function Header() {
       <div
         role="group"
         aria-label="Matchday snapshot / time machine"
-        className="inline-flex h-8 items-center gap-0.5 rounded-[10px] border border-hairline bg-surface-elevated p-0.5 sm:h-9 sm:gap-1 sm:rounded-[12px] sm:p-1"
+        className="inline-flex items-center gap-0.5 rounded-[10px] border border-hairline bg-surface-elevated p-0.5 sm:gap-1 sm:rounded-[12px] sm:p-1"
       >
         {SNAPSHOT_OPTIONS.map((option) => {
           const isActive = mode === option.mode;
@@ -146,7 +146,7 @@ export function Header() {
               aria-label={option.ariaLabel}
               aria-pressed={isActive}
               onClick={() => setMode(option.mode)}
-              className={`inline-flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-xs font-bold leading-none whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:h-7 sm:gap-1.5 sm:rounded-[10px] sm:px-3 sm:text-xs ${
+              className={`inline-flex h-11 items-center justify-center gap-1 rounded-[8px] px-2 text-xs font-bold leading-none whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:gap-1.5 sm:rounded-[10px] sm:px-3 sm:text-xs ${
                 isActive
                   ? "bg-surface text-ink shadow-[0_1px_4px_var(--shadow-color)]"
                   : "text-ink-secondary hover:bg-surface/60 hover:text-ink"
@@ -178,7 +178,7 @@ export function Header() {
         onClick={toggleTheme}
         aria-label={themeAction}
         aria-pressed={theme === "defcon1"}
-        className="inline-flex h-8 w-8 flex-none items-center justify-center gap-2 rounded-[10px] border border-hairline p-0 text-ink-secondary transition-[color,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:border-hairline-active hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.98] sm:h-9 sm:w-9 sm:rounded-[12px] lg:w-auto lg:px-3"
+        className="inline-flex h-11 w-11 flex-none items-center justify-center gap-2 rounded-[10px] border border-hairline p-0 text-ink-secondary transition-[color,background-color,border-color] duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:border-hairline-active hover:bg-surface hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.98] sm:h-11 sm:w-11 sm:rounded-[12px] lg:w-auto lg:px-3"
       >
         {theme === "programme" ? (
           <Moon aria-hidden="true" className="h-4 w-4" strokeWidth={1.7} />

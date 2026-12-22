@@ -60,7 +60,7 @@ export function CompanyYouKeep() {
           {copy.history.title}
         </h3>
         <p className="type-mono text-xs text-ink-tertiary">
-          <a href="https://www.premierleague.com/en/tables/premier-league">Historical results · Premier League tables ↗</a>
+          <a className="inline-flex min-h-11 items-center" href="https://www.premierleague.com/en/tables/premier-league">Historical results · Premier League tables ↗</a>
         </p>
       </header>
 
@@ -99,9 +99,9 @@ export function CompanyYouKeep() {
             <h4 className="font-semibold text-ink">{copy.history.christmasTitle}</h4>
             <p>{fillTemplate(copy.history.christmas, COPY_FACTS)}</p>
             <p className="mt-2 flex flex-wrap gap-4 underline">
-              <a href="https://www.premierleague.com/en/news/4200102">Premier League history</a>
-              <a href="https://www.premierleague.com/en/news/4797095">Christmas table</a>
-              <a href="https://www.premierleague.com/en/news/4632497">Wolves’ outcome</a>
+              <a className="inline-flex min-h-11 items-center" href="https://www.premierleague.com/en/news/4200102">Premier League history</a>
+              <a className="inline-flex min-h-11 items-center" href="https://www.premierleague.com/en/news/4797095">Christmas table</a>
+              <a className="inline-flex min-h-11 items-center" href="https://www.premierleague.com/en/news/4632497">Wolves’ outcome</a>
             </p>
           </aside>
           {selected?.samePosition ? (

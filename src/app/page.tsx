@@ -58,7 +58,7 @@ function Colophon() {
           href={COLOPHON.author.portfolio}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+          className="inline-flex min-h-11 items-center rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
         >
           {COLOPHON.author.name}
         </a>
@@ -67,7 +67,7 @@ function Colophon() {
           href={COLOPHON.author.repository}
           target="_blank"
           rel="noopener noreferrer"
-          className="rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
+          className="inline-flex min-h-11 items-center rounded-sm text-ink underline decoration-hairline underline-offset-4 transition-colors duration-[var(--duration-fast)] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)]"
         >
           Source on GitHub
         </a>

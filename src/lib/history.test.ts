@@ -1816,3 +1816,42 @@ test("no informative text class or CSS font-size sits below 12px / 0.75rem (#75)
     `text below 12px / 0.75rem:\n${violations.join("\n")}`,
   );
 });
+
+// ---------------------------------------------------------------------------
+// 44×44 px touch targets (#76)
+// ---------------------------------------------------------------------------
+
+test("interactive controls meet the 44px touch-target minimum (#76)", () => {
+  const files = [
+    "src/components/layout/Header.tsx",
+    "src/app/page.tsx",
+    "src/components/archive/CompanyYouKeep.tsx",
+    "src/components/sections/HeroBarometer.tsx",
+    "src/components/sections/FinancialAbyss.tsx",
+    "src/components/radar/SurvivalMountain.tsx",
+    "src/components/archive/HistoryHighlight.tsx",
+    "src/components/layout/MobileSectionNav.tsx",
+  ];
+
+  for (const file of files) {
+    const source = readSource(file);
+    const tags = source.match(/<(?:a|button)\b(?:=>|[^>])*>/g) ?? [];
+    assert.ok(tags.length > 0, `${file}: expected interactive tags`);
+    for (const tag of tags) {
+      assert.match(
+        tag,
+        /\b(?:min-h-11|h-11)\b/,
+        `${file}: interactive tag needs min-h-11 or h-11: ${tag}`,
+      );
+      assert.doesNotMatch(
+        tag,
+        /\b(?:h-[789]|w-[89])\b/,
+        `${file}: interactive tag uses a sub-44px size class: ${tag}`,
+      );
+    }
+  }
+
+  const header = readSource("src/components/layout/Header.tsx");
+  assert.ok(header.includes("h-11 w-11"), "theme button is 44×44px");
+  assert.ok(header.includes("min-h-11 min-w-11"), "logo link is at least 44×44px");
+});

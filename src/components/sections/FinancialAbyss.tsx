@@ -252,9 +252,9 @@ export function FinancialAbyss() {
           </p>
           <p className="mt-2 text-xs leading-relaxed text-[var(--audit-tertiary)]">
             {copy.finance.sourceNote}{" "}
-            <a className="underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465925091251/manu-20250630x20f.htm">FY2025 note 24</a>
+            <a className="inline-flex min-h-11 items-center underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465925091251/manu-20250630x20f.htm">FY2025 note 24</a>
             {" · "}
-            <a className="underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465926110384/manu-20260630x20f.htm">FY2026 Form 20-F</a>
+            <a className="inline-flex min-h-11 items-center underline" href="https://www.sec.gov/Archives/edgar/data/1549107/000110465926110384/manu-20260630x20f.htm">FY2026 Form 20-F</a>
           </p>
         </div>
       </div>

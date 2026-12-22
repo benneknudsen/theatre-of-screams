@@ -232,7 +232,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
         </div>
       </div>
     {survivalTarget !== null ? (
-      <a className="mt-4 block text-sm underline" href="https://www.premierleague.com/en/news/3932287">{fillTemplate(copy.history.target, facts)}</a>
+      <a className="mt-4 flex min-h-11 items-center text-sm underline" href="https://www.premierleague.com/en/news/3932287">{fillTemplate(copy.history.target, facts)}</a>
     ) : null}
     </article>
   );

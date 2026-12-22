@@ -126,9 +126,37 @@
       "bestSurvivor": "Bedste overlever: {{historyBestSurvivorClub}} ({{historyBestSurvivorSeason}}), sluttede på {{historyBestSurvivorFinalPosition}}. pladsen.",
       "note": "Kun afsluttede sæsoner — ikke modellens prognose.",
       "link": "Hop til den fulde sammenligning"
+    },
+    "density": {
+      "eyebrow": "Bundens tæthed · observeret",
+      "gapLine": "Efter {{historyStage}} kampe i {{historySeasonCount}} afsluttede sæsoner ({{historyWindowStart}}–{{historyWindowEnd}}) var afstanden fra {{historyBottomPosition}} til {{historySafePosition}} {{historyDensityGap}} point mod en median på {{historyDensityMedian}} på samme tidspunkt.",
+      "clubsLine": "{{historyDensityCount3}} klubber på pladserne {{historyTopPosition}}–{{historySafePosition}} var inden for {{historyDensityThreshold3}} point af klubben på {{historyRelegationPosition}}; {{historyDensityCount6}} var inden for {{historyDensityThreshold6}}.",
+      "sharedLine": "{{historyDensityMatchingCount}} afsluttede sæsoner deler denne afstand: {{historyDensityMatchingSeasons}}.",
+      "sharedLineOne": "{{historyDensityMatchingCount}} afsluttet sæson deler denne afstand: {{historyDensityMatchingSeasons}}.",
+      "recordShared": "Det er den tætteste bund i stikprøven — en delt rekord.",
+      "recordNew": "Ingen afsluttet sæson i stikprøven havde en tættere bund — en ny rekord.",
+      "recordNone": "Denne afstand er ikke en bundrekord i stikprøven.",
+      "recordIncomplete": "Dækningen har huller ({{historyCoverageIncluded}} af {{historyCoverageExpected}} sæsoner); der fremsættes ingen rekordpåstand.",
+      "coverageComplete": "Dækning: {{historyCoverageIncluded}} af {{historyCoverageExpected}} afsluttede sæsoner, {{historyCoverageFrom}} til {{historyCoverageTo}}.",
+      "coverageMissing": "Dækning: {{historyCoverageIncluded}} af {{historyCoverageExpected}} afsluttede sæsoner, {{historyCoverageFrom}} til {{historyCoverageTo}}; mangler: {{historyCoverageMissing}}.",
+      "unitedLine": "Uniteds egen afstand er separat: {{historyCurrentPosition}}. plads med {{historyCurrentPoints}} point efter {{historyStage}} kampe — {{historyUnitedGapToSafe}} point fra den sikre plads ({{historySafePosition}}).",
+      "source": "Observeret i Premier Leagues slutstillinger og kampfeeds efter {{historyStage}} kampe; ikke modellens prognose."
+    },
+    "samePosition": {
+      "title": "Samme placering efter {{historyStage}} kampe",
+      "line": "I {{historySamePositionCount}} afsluttede sæsoner blev klubben på {{historySamePositionPosition}}. pladsen efter {{historyStage}} kampe oppe {{historySamePositionSurvived}} gange og rykkede ned {{historySamePositionRelegated}} gange.",
+      "note": "Separat historik for samme placering; kun observeret i den valgte runde."
+    },
+    "halfway": {
+      "title": "Halvvejstjek efter {{historyHalfwayMatches}} kampe",
+      "line": "Ved halvvejstidspunktet, for klubber med {{historyHalfwayReferencePoints}} point eller på {{historyHalfwayReferencePosition}}. pladsen: oprykkere blev oppe {{historyHalfwayPromotedSurvived}} af {{historyHalfwayPromotedCount}} (nede {{historyHalfwayPromotedRelegated}}); etablerede hold blev oppe {{historyHalfwayEstablishedSurvived}} af {{historyHalfwayEstablishedCount}} (nede {{historyHalfwayEstablishedRelegated}}).",
+      "excluded": "{{historyHalfwayUnknownExcluded}} klubber udelades, fordi forgængersæsonen mangler, så oprykkerstatus ikke kan verificeres.",
+      "excludedOne": "{{historyHalfwayUnknownExcluded}} klub udelades, fordi forgængersæsonen mangler, så oprykkerstatus ikke kan verificeres.",
+      "note": "Fast efter {{historyHalfwayMatches}} kampe — aldrig blandet med den valgte runde; oprykkerstatus kommer kun fra officielle tabeller i konsekutive sæsoner."
     }
   },
   "screams": {
+    "intro": "Observerede fakta, modellerede skøn og den vejledende vej til overlevelse — en sæson, der grænser til fodboldfiktion.",
     "observedEyebrow": "Observerede fakta",
     "observedTitle": "Verificeret facit",
     "observedNote": "Verificeret mod Premier League-feedet og Uniteds kampfacit.",
@@ -136,6 +164,16 @@
     "modelledEyebrow": "Modellens prognoser",
     "modelledTitle": "Modellerede skøn",
     "modelledNote": "Simulerede og illustrative skøn — ikke observerede resultater.",
-    "modelledTag": "Modelleret"
+    "modelledTag": "Modelleret",
+    "rescueEyebrow": "Vejen til overlevelse · vejledende",
+    "rescueTitle": "Det kræver overlevelse",
+    "rescueReady": "Det vejledende mål er {{rescueTarget}} point. United mangler {{rescuePointsNeeded}} point i {{rescueRemaining}} kampe — {{rescueRequiredPpg}} point pr. kamp mod {{rescueCurrentPpg}} hidtil.",
+    "rescueReadyNoRate": "Det vejledende mål er {{rescueTarget}} point. United mangler {{rescuePointsNeeded}} point i {{rescueRemaining}} kampe — {{rescueRequiredPpg}} point pr. kamp.",
+    "rescueReached": "Det vejledende mål på {{rescueTarget}} point er nået. Der mangler ingen point i de sidste {{rescueRemaining}} kampe; det nuværende snit er {{rescueCurrentPpg}} point pr. kamp.",
+    "rescueReachedNoRate": "Det vejledende mål på {{rescueTarget}} point er nået. Der mangler ingen point i de sidste {{rescueRemaining}} kampe.",
+    "rescueImpossible": "Det vejledende mål på {{rescueTarget}} point kan ikke nås: {{rescuePointsNeeded}} point i {{rescueRemaining}} kampe ville kræve mere end {{rescueMaxPerMatch}} point pr. kamp.",
+    "rescueMissing": "Der findes ingen prognose for denne runde, så redningsmålet vises ikke i stedet for at gætte.",
+    "rescueMethod": "Metode: medianen af de simulerede slutpoint for klubben på {{rescueRelegationPosition}}. pladsen plus ét, rundet op ({{rescueRuns}} simulerede sæsoner, median {{rescueMedian}}). Kun et vejledende mål — ingen garanti og uafhængigt af nedrykningsmodellen.",
+    "sourceNote": "Kilder: Premier Leagues kamp- og stillingsfeed; arkiv over afsluttede sæsoner fra samme feed; The Screams Models simuleringer for den valgte runde. Redningsmålet er vejledende og ændrer aldrig nedrykningssandsynligheden."
   }
 }

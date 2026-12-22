@@ -21,7 +21,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { finalOrderFor } from "./lib/history-archive.mjs";
+import { loadSeasonWithArchive } from "./lib/history-archive.mjs";
 import { fileURLToPath } from "node:url";
 
 import {
@@ -34,9 +34,10 @@ import {
 } from "./lib/chances.mjs";
 import {
   buildHistory,
+  historyExpectedSeasons,
   historyWindowSeasons,
   loadCompSeasons,
-  loadHistorySeason,
+  median,
 } from "./lib/history.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -717,6 +718,7 @@ function simulate(state, unitedId, runs, seed) {
   const pointsTotal = new Map(); // teamId -> sum of points
   const relegationCounts = new Map(); // teamId -> times relegated
   const unitedPoints = [];
+  const eighteenthFinalPoints = [];
   let unitedTopFlight = 0;
 
   for (let run = 0; run < runs; run += 1) {
@@ -757,19 +759,39 @@ function simulate(state, unitedId, runs, seed) {
 
     const united = ranked.find((row) => row.id === unitedId);
     unitedPoints.push(united.points);
+    // The indicative rescue target uses the simulated 18th-placed club's
+    // final points (18th = index 17 in the 20-club ranked table). This is a
+    // separate, advisory field and never feeds the relegation probability.
+    eighteenthFinalPoints.push(ranked[TOTAL_TEAMS - RELEGATION_PLACES].points);
     if (united.points >= 40) unitedTopFlight += 1;
   }
 
-  const unitedPosition =
-    [...positionSum.entries()].find(([id]) => id === unitedId)?.[1] ?? 0;
+  const unitedPosition = positionSum.get(unitedId) ?? 0;
 
   return {
     runs,
     relegationCounts,
     pointsTotal,
     unitedPoints,
+    eighteenthFinalPoints,
     unitedTopFlight,
     unitedMeanPosition: unitedPosition / runs,
+  };
+}
+
+/**
+ * Indicative rescue target: ceil(median(simulated 18th-place final points) + 1).
+ * Also carries the median and run count so the page can document the basis.
+ * Rounding uses Math.ceil, so a .5 median still moves up half a point, and
+ * the +1 is applied before the ceiling.
+ */
+function rescueTargetFrom(runs) {
+  const medianPoints = median(runs);
+  if (medianPoints === null) return null;
+  return {
+    points: Math.ceil(medianPoints + 1),
+    median: medianPoints,
+    runs: runs.length,
   };
 }
 
@@ -849,9 +871,12 @@ function validate(fixtures, teams, prior) {
       let homeWin = 0;
       let draw = 0;
       let awayWin = 0;
-      for (const cell of cdf) {
+      for (let index = 0; index < cdf.length; index += 1) {
+        const cell = cdf[index];
         const weight =
-          cell === cdf[0] ? cell.cumulative : cell.cumulative - cdf[cdf.indexOf(cell) - 1].cumulative;
+          index === 0
+            ? cell.cumulative
+            : cell.cumulative - cdf[index - 1].cumulative;
         if (cell.home > cell.away) homeWin += weight;
         else if (cell.home === cell.away) draw += weight;
         else awayWin += weight;
@@ -913,6 +938,7 @@ async function main() {
       positionAtCutoff: leagueOrder.findIndex((row) => row.id === united.id) + 1,
       pointsAtCutoff: state.table.get(united.id)?.points ?? 0,
       ...summary,
+      rescueTarget: rescueTargetFrom(result.eighteenthFinalPoints),
     };
   }
 
@@ -1152,15 +1178,34 @@ async function main() {
   const currentEntry = compSeasons.find((entry) => entry.id === COMP_SEASON);
   const historySeasons = [];
   for (const { season, compSeasonId } of windowSeasons) {
-    const payload = await loadHistorySeason({ cacheDir, season, compSeasonId });
-    payload.finalOrder = await finalOrderFor(compSeasonId);
-    historySeasons.push({ season, compSeasonId, payload });
+    try {
+      // Archived seasons are reconstructed offline (no feed request); only
+      // a new/rolled season absent from the archive reaches the cache/feed.
+      const payload = await loadSeasonWithArchive({
+        cacheDir,
+        season,
+        compSeasonId,
+      });
+      historySeasons.push({ season, compSeasonId, payload });
+    } catch (error) {
+      console.error(
+        `history: omitting ${season} (${error.message}); coverage will report the gap`,
+      );
+    }
   }
-  const shared = { currentSeason: currentEntry.season, seasons: historySeasons };
+  const candidateSeasons = historyExpectedSeasons(currentEntry.season).map(
+    (season) => ({ season }),
+  );
+  const shared = {
+    currentSeason: currentEntry.season,
+    seasons: historySeasons,
+    candidateSeasons,
+  };
   const history = buildHistory({
     ...shared,
     stageGameweek,
     matchesPlayed: status.played,
+    currentTable: status.table.current,
     current: {
       club: united.name,
       pointsAtStage: unitedRow.points,
@@ -1172,6 +1217,7 @@ async function main() {
     ...shared,
     stageGameweek: status.previousGameweek,
     matchesPlayed: priorForm.played,
+    currentTable: status.table.previous,
     current: { club: united.name, pointsAtStage: priorForm.points, position: priorForm.position },
   });
   mkdirSync(dirname(HISTORY_OUTPUT), { recursive: true });

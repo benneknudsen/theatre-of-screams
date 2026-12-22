@@ -6,6 +6,15 @@ import type { SnapshotMode } from "../types/snapshot.ts";
  * Do not hand-edit the JSON — rerun the script so the number stays
  * reproducible from the published seed and the Premier League fixtures feed.
  */
+export interface SimulationRescueTarget {
+  /** ceil(median simulated 18th-place final points + 1). */
+  points: number;
+  /** Median of the simulated 18th-place final points. */
+  median: number;
+  /** Number of simulated seasons behind the median. */
+  runs: number;
+}
+
 export interface SimulationSnapshot {
   /** Last gameweek whose real results are known to this snapshot. */
   throughGameweek: number;
@@ -18,6 +27,12 @@ export interface SimulationSnapshot {
   relegationProbability: number;
   expectedPoints: number;
   meanPosition: number;
+  /**
+   * Advisory rescue target from the same simulated seasons: the median of
+   * the 18th-placed club's final points, plus one and rounded up. Optional so
+   * older fixtures and missing forecasts are handled explicitly, never guessed.
+   */
+  rescueTarget?: SimulationRescueTarget;
 }
 
 export interface SimulationModelReference {

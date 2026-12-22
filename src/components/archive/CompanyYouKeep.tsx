@@ -104,6 +104,41 @@ export function CompanyYouKeep() {
               <a href="https://www.premierleague.com/en/news/4632497">Wolves’ outcome</a>
             </p>
           </aside>
+          {selected?.samePosition ? (
+            <section className="mt-6 border-t border-hairline pt-4 text-sm leading-relaxed text-ink-secondary">
+              <h4 className="font-semibold text-ink">
+                {fillTemplate(copy.history.samePosition.title, COPY_FACTS)}
+              </h4>
+              <p className="mt-2">
+                {fillTemplate(copy.history.samePosition.line, COPY_FACTS)}
+              </p>
+              <p className="mt-2 type-mono text-[10px] text-ink-tertiary">
+                {copy.history.samePosition.note}
+              </p>
+            </section>
+          ) : null}
+          {selected?.halfway ? (
+            <section className="mt-6 border-t border-hairline pt-4 text-sm leading-relaxed text-ink-secondary">
+              <h4 className="font-semibold text-ink">
+                {fillTemplate(copy.history.halfway.title, COPY_FACTS)}
+              </h4>
+              <p className="mt-2">
+                {fillTemplate(copy.history.halfway.line, COPY_FACTS)}
+              </p>
+              {selected.halfway.unknownExcluded === 1 ? (
+                <p className="mt-2">
+                  {fillTemplate(copy.history.halfway.excludedOne, COPY_FACTS)}
+                </p>
+              ) : selected.halfway.unknownExcluded > 0 ? (
+                <p className="mt-2">
+                  {fillTemplate(copy.history.halfway.excluded, COPY_FACTS)}
+                </p>
+              ) : null}
+              <p className="mt-2 type-mono text-[10px] text-ink-tertiary">
+                {fillTemplate(copy.history.halfway.note, COPY_FACTS)}
+              </p>
+            </section>
+          ) : null}
         </>
       )}
     </article>

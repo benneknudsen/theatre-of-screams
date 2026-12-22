@@ -315,6 +315,114 @@ export function benchmarkGapLabel(managerPpg: number, benchmark: number): string
   return "Level with the benchmark";
 }
 
+/** Median of a list of finite numbers; null when the list is empty. */
+export function medianOf(values: readonly number[]): number | null {
+  const numbers = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (numbers.length === 0) return null;
+  const middle = Math.floor(numbers.length / 2);
+  return numbers.length % 2 === 1
+    ? numbers[middle]
+    : (numbers[middle - 1] + numbers[middle]) / 2;
+}
+
+/**
+ * The advisory rescue target derived from a simulation's 18th-place final
+ * points: ceil(median(points) + 1). Synthetic arrays are the test surface;
+ * `simulate-season.mjs` mirrors this exact formula.
+ */
+export function rescueTargetFromFinalPoints(
+  finalPoints: readonly number[],
+): { points: number; median: number; runs: number } | null {
+  const median = medianOf(finalPoints);
+  if (median === null) return null;
+  return {
+    points: Math.ceil(median + 1),
+    median,
+    runs: finalPoints.length,
+  };
+}
+
+export interface RescuePath {
+  /** Whether a forecast target exists for this snapshot/round. */
+  hasForecast: boolean;
+  target: number | null;
+  points: number;
+  played: number;
+  /** max(0, target - points); null when the target is missing. */
+  pointsNeeded: number | null;
+  /** 38 - played, clamped at zero. */
+  remainingMatches: number;
+  /** pointsNeeded / remainingMatches rounded to 2 decimals; null if unavailable. */
+  requiredPpg: number | null;
+  /** points / played rounded to 2 decimals; null before a match is played. */
+  currentPpg: number | null;
+  /** Target already met (never a negative requirement). */
+  targetReached: boolean;
+  /** Needed more than 3 * remainingMatches (including no games left). */
+  impossible: boolean;
+}
+
+function roundToHundredth(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+/**
+ * The path to the advisory rescue target, separate from the 40-point model
+ * and the relegation probability. Guards: missing target (no guessed numbers),
+ * zero remaining matches (no division), zero matches played (no division),
+ * negative requirements (target reached -> 0), and impossible targets
+ * (points needed greater than 3 * remaining matches).
+ */
+export function rescuePath(input: {
+  target?: number | null;
+  points: number;
+  played: number;
+  totalMatches?: number;
+}): RescuePath {
+  const totalMatches = input.totalMatches ?? 38;
+  const remainingMatches = Math.max(0, totalMatches - input.played);
+  const currentPpg =
+    input.played > 0 ? roundToHundredth(input.points / input.played) : null;
+  const target =
+    typeof input.target === "number" && Number.isFinite(input.target)
+      ? input.target
+      : null;
+  if (target === null) {
+    return {
+      hasForecast: false,
+      target: null,
+      points: input.points,
+      played: input.played,
+      pointsNeeded: null,
+      remainingMatches,
+      requiredPpg: null,
+      currentPpg,
+      targetReached: false,
+      impossible: false,
+    };
+  }
+  const rawNeeded = target - input.points;
+  const pointsNeeded = Math.max(0, rawNeeded);
+  const targetReached = rawNeeded <= 0;
+  const impossible = pointsNeeded > 3 * remainingMatches;
+  const requiredPpg =
+    remainingMatches > 0
+      ? roundToHundredth(pointsNeeded / remainingMatches)
+      : null;
+  return {
+    hasForecast: true,
+    target,
+    points: input.points,
+    played: input.played,
+    pointsNeeded,
+    remainingMatches,
+    requiredPpg,
+    currentPpg,
+    targetReached,
+    impossible,
+  };
+}
+
 export interface SurvivalBlock {
   eyebrow: string;
   value: number;

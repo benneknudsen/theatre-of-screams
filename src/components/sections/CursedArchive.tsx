@@ -2,6 +2,7 @@
 
 import { useSnapshot } from "@/context/SnapshotContext";
 import { AbsurdityIndex } from "@/components/archive/AbsurdityIndex";
+import { BottomDensity } from "@/components/archive/BottomDensity";
 import { CompanyYouKeep } from "@/components/archive/CompanyYouKeep";
 import { DropZoneTable } from "@/components/archive/DropZoneTable";
 import { dropZoneCaption } from "@/lib/league-table";
@@ -43,6 +44,8 @@ export function CursedArchive() {
 
       <div className="relative z-[1]">
         <DropZoneTable />
+
+        <BottomDensity />
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <article className="bento-card p-6 sm:p-8">

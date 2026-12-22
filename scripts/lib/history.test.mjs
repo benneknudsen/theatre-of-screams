@@ -1,4 +1,10 @@
-import { archivedSeason } from "./history-archive.mjs";
+import {
+  buildArchiveEntries,
+  archivedSeason,
+  loadSeasonWithArchive,
+  refreshHistoryArchive,
+  serialiseArchive,
+} from "./history-archive.mjs";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import {
@@ -19,13 +25,21 @@ const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 import {
   assertCompletedSeason,
+  buildDensityHistory,
+  buildHalfwayHistory,
   buildHistory,
+  buildSameRoundTable,
   buildSeasonTable,
+  densityFromTable,
   HISTORY_PAGE_SIZE,
   HISTORY_WINDOW_SEASON_COUNT,
+  historyExpectedSeasons,
   historyWindowSeasons,
   loadCompSeasons,
   loadHistorySeason,
+  median,
+  previousSeasonLabel,
+  rankSameRoundRows,
   seasonLabelAfter,
   shortSeasonLabel,
 } from "./history.mjs";
@@ -269,6 +283,80 @@ test("a club bottom at the stage can survive: stage position and relegation are 
   assert.equal(bottomThree.filter((row) => row.relegated).length, 2);
 });
 
+test("rescue target reads the simulated 18th place, not the safe 17th (#68 AC6)", () => {
+  // Seven pairs draw every match so their fourteen clubs crowd the safe
+  // places; three pairs are one-sided so their weak clubs finish 18th-20th
+  // far below 17th. The advisory target's median must come from the
+  // 18th-placed club's final points, so it stays far below the 17th-place
+  // median that the old off-by-one index would have reported instead.
+  const scratch = mkdtempSync(join(tmpdir(), "rescue-18th-"));
+  try {
+    cpSync(join(REPO_ROOT, "scripts"), join(scratch, "scripts"), { recursive: true });
+    cpSync(join(REPO_ROOT, "src", "data"), join(scratch, "src", "data"), { recursive: true });
+
+    const cacheDir = join(scratch, ".cache");
+    mkdirSync(cacheDir, { recursive: true });
+
+    const currentPayload = seasonPayload((gameweek, match) => {
+      if (gameweek > 15) return [0, 0];
+      return match < 7 ? [1, 1] : [5, 0];
+    });
+    for (const fixture of currentPayload.content) {
+      for (const side of fixture.teams) {
+        if (side.team.id === 0) side.team.name = "Manchester United";
+      }
+      if (fixture.gameweek.gameweek > 15) {
+        fixture.status = "S";
+        fixture.teams[0].score = null;
+        fixture.teams[1].score = null;
+      }
+    }
+    writeFileSync(
+      join(cacheDir, "fixtures-2026-27.json"),
+      JSON.stringify(currentPayload),
+    );
+
+    const compSeasons = compSeasonsList();
+    writeFileSync(
+      join(cacheDir, "compseasons-1.json"),
+      JSON.stringify({ content: compSeasons }),
+    );
+    for (const { compSeasonId } of historyWindowSeasons(compSeasons, 841)) {
+      const { payload } = archivedSeason(compSeasonId);
+      writeFileSync(
+        join(cacheDir, `history-${compSeasonId}.json`),
+        JSON.stringify(payload),
+      );
+    }
+
+    const run = spawnSync(
+      process.execPath,
+      ["scripts/simulate-season.mjs", "--offline", "--no-prior", "--runs=101"],
+      { cwd: scratch, encoding: "utf8", timeout: 180_000 },
+    );
+    assert.equal(
+      run.status,
+      0,
+      `generator failed:\n${run.stdout ?? ""}\n${run.stderr ?? ""}`,
+    );
+    const simulation = JSON.parse(
+      readFileSync(join(scratch, "src", "data", "simulation.json"), "utf8"),
+    );
+    for (const key of ["previous", "current"]) {
+      const target = simulation.snapshots[key].rescueTarget;
+      assert.ok(target, `${key}: rescue target present`);
+      assert.equal(target.runs, 101);
+      assert.equal(target.points, Math.ceil(target.median + 1));
+      assert.ok(
+        target.median <= 10,
+        `${key}: median must come from the 18th-placed club, got ${target.median}`,
+      );
+    }
+  } finally {
+    rmSync(scratch, { recursive: true, force: true });
+  }
+});
+
 test("the generator's history stage follows the cache, never the old status file (F1)", () => {
   // QA's probe, isolated, on synthetic data built here: the gate must not
   // depend on a machine's `.cache/` (gitignored, absent in a clean
@@ -383,48 +471,88 @@ function compSeasonsList(extra = []) {
   ];
 }
 
-test("the window is the last N completed seasons before the current one (F5)", () => {
-  assert.equal(HISTORY_WINDOW_SEASON_COUNT, 7);
-  const window = historyWindowSeasons(compSeasonsList(), 841);
-  assert.deepEqual(window, [
-    { season: "2019/20", compSeasonId: 274 },
-    { season: "2020/21", compSeasonId: 363 },
-    { season: "2021/22", compSeasonId: 418 },
-    { season: "2022/23", compSeasonId: 489 },
-    { season: "2023/24", compSeasonId: 578 },
-    { season: "2024/25", compSeasonId: 719 },
-    { season: "2025/26", compSeasonId: 777 },
-  ]);
+/** All feed-shaped compseasons entries, 1992/93 through 2026/27. */
+function fullCompSeasonsList(extra = []) {
+  const ids = [
+    [1, "1992/93", "1992/1993"],
+    [2, "1993/94", "1993/1994"],
+    [3, "1994/95", "1994/1995"],
+    [4, "1995/96", "1995/1996"],
+    [5, "1996/97", "1996/1997"],
+    [6, "1997/98", "1997/1998"],
+    [7, "1998/99", "1998/1999"],
+    [8, "1999/00", "1999/2000"],
+    [9, "2000/01", "2000/2001"],
+    [10, "2001/02", "2001/2002"],
+    [11, "2002/03", "2002/2003"],
+    [12, "2003/04", "2003/2004"],
+    [13, "2004/05", "2004/2005"],
+    [14, "2005/06", "2005/2006"],
+    [15, "2006/07", "2006/2007"],
+    [16, "2007/08", "2007/2008"],
+    [17, "2008/09", "2008/2009"],
+    [18, "2009/10", "2009/2010"],
+    [20, "2011/12", "2011/2012"],
+    [19, "2010/11", "2010/2011"],
+    [21, "2012/13", "2012/2013"],
+    [22, "2013/14", "2013/2014"],
+    [27, "2014/15", "2014/2015"],
+    [42, "2015/16", "2015/2016"],
+    [54, "2016/17", "2016/2017"],
+    [79, "2017/18", "2017/2018"],
+    [210, "2018/19", "2018/2019"],
+    [274, "2019/20", "2019/2020"],
+    [363, "2020/21", "2020/2021"],
+    [418, "2021/22", "2021/2022"],
+    [489, "2022/23", "2022/2023"],
+    [578, "2023/24", "2023/2024"],
+    [719, "2024/25", "2024/2025"],
+    [777, "2025/26", "2025/2026"],
+    [841, "English Premier League Season 2026/2027", "2026/27"],
+  ];
+  return [
+    ...ids.map(([id, label]) => ({ id, label })),
+    ...extra,
+  ];
+}
+
+test("the window covers every completed 20-club season from 1995/96 (F5, #68)", () => {
+  assert.equal(HISTORY_WINDOW_SEASON_COUNT, 31);
+  const window = historyWindowSeasons(fullCompSeasonsList(), 841);
+  assert.equal(window.length, 31);
+  assert.equal(window[0].season, "1995/96");
+  assert.equal(window[0].compSeasonId, 4);
+  assert.equal(window.at(-1).season, "2025/26");
+  assert.equal(window.at(-1).compSeasonId, 777);
+  // Pre-1995/96 22-club seasons and the current season are excluded.
+  assert.ok(window.every((entry) => entry.season >= "1995/96"));
+  assert.ok(window.every((entry) => entry.season !== "2026/27"));
 
   // Order in the feed payload does not matter; ids do.
-  const shuffled = [...compSeasonsList()].reverse();
+  const shuffled = [...fullCompSeasonsList()].reverse();
   assert.deepEqual(historyWindowSeasons(shuffled, 841), window);
+
+  // An explicit windowSize still caps the list from the end.
+  assert.equal(historyWindowSeasons(fullCompSeasonsList(), 841, 7).length, 7);
 });
 
-test("the window rolls a year forward with the seasons list alone, no code change (F5, AC4)", () => {
-  // One more completed season in the list and the current season moving
-  // on must slide the window: 2019/20 drops out, 2026/27 (841, long-form
-  // label in the feed) becomes the last completed season.
-  const rolled = compSeasonsList([{ id: 900, label: "2027/28" }]);
+test("the window rolls a year forward without dropping 1995/96 (F5, AC4)", () => {
+  // A new current season adds the old current season to the completed
+  // window; the 1995/96 start stays fixed, so the full history grows.
+  const rolled = fullCompSeasonsList([{ id: 900, label: "2027/28" }]);
   const window = historyWindowSeasons(rolled, 900);
-  assert.deepEqual(window, [
-    { season: "2020/21", compSeasonId: 363 },
-    { season: "2021/22", compSeasonId: 418 },
-    { season: "2022/23", compSeasonId: 489 },
-    { season: "2023/24", compSeasonId: 578 },
-    { season: "2024/25", compSeasonId: 719 },
-    { season: "2025/26", compSeasonId: 777 },
-    { season: "2026/27", compSeasonId: 841 },
-  ]);
+  assert.equal(window.length, 32);
+  assert.deepEqual(window[0], { season: "1995/96", compSeasonId: 4 });
+  assert.deepEqual(window.at(-1), { season: "2026/27", compSeasonId: 841 });
 
-  // Fewer completed seasons than the window needs fails loudly.
+  // A compseasons list with no completed 20-club season fails loudly.
   assert.throws(
-    () => historyWindowSeasons(compSeasonsList().slice(0, 3), 363),
-    /only 2 completed seasons before 2020\/21/,
+    () => historyWindowSeasons(fullCompSeasonsList().slice(0, 4), 3),
+    /no completed 20-club seasons/,
   );
   // An unknown current season fails loudly too, never a guessed window.
   assert.throws(
-    () => historyWindowSeasons(compSeasonsList(), 9999),
+    () => historyWindowSeasons(fullCompSeasonsList(), 9999),
     /current compSeason 9999 is not in the compseasons list/,
   );
 });
@@ -531,4 +659,375 @@ test("the match count can differ from the round", () => {
     season: "2099/00", stageGameweek: 3, matchesPlayed: 2,
   }).find(r => r.club === "Club 0");
   assert.deepEqual([row.pointsAtStage, row.roundPoints], [4, 7]);
+});
+
+test("incomplete seasons are omitted with coverage reported, never half rows (#68)", () => {
+  const complete = seasonPayload(drawnOpener);
+  const unfinished = seasonPayload(drawnOpener);
+  unfinished.content[0].status = "S";
+  unfinished.content[0].teams[0].score = null;
+
+  const history = buildHistory({
+    stageGameweek: 1,
+    currentSeason: "2100/01",
+    current: { club: "Club 0", pointsAtStage: 1, position: 10 },
+    seasons: [
+      { season: "2098/99", compSeasonId: 998, payload: complete },
+      { season: "2099/00", compSeasonId: 999, payload: unfinished },
+    ],
+    candidateSeasons: [
+      { season: "2097/98" },
+      { season: "2098/99" },
+      { season: "2099/00" },
+    ],
+  });
+
+  assert.deepEqual(history.window, ["2098/99"]);
+  assert.equal(history.seasons.length, 1);
+  assert.equal(history.seasons[0].table.length, 20);
+  assert.equal(history.seasons[0].table.filter((row) => row.relegated).length, 3);
+  assert.deepEqual(history.coverage, {
+    expected: 3,
+    included: 1,
+    from: "2098/99",
+    to: "2098/99",
+    missing: ["2097/98", "2099/00"],
+    complete: false,
+  });
+  assert.equal(history.density.coverageComplete, false);
+  assert.equal(history.density.recordKind, null, "no record claim across a coverage gap");
+  assert.deepEqual(history.samePosition.clubs.map((club) => club.season), ["2098/99"]);
+});
+
+test("expected season labels run from 1995/96 through the season before current", () => {
+  const labels = historyExpectedSeasons("2026/27");
+  assert.equal(labels.length, 31);
+  assert.equal(labels[0], "1995/96");
+  assert.equal(labels.at(-1), "2025/26");
+  assert.equal(previousSeasonLabel("1996/97"), "1995/96");
+  assert.equal(previousSeasonLabel("2025/26"), "2024/25");
+});
+
+test("archived seasons load with zero network calls; a new season fetches normally (#68 AC2)", async () => {
+  const cacheDir = mkdtempSync(join(tmpdir(), "history-archive-reuse-"));
+  try {
+    let calls = 0;
+    const forbiddenFetch = async () => {
+      calls += 1;
+      throw new Error("network must not be called for an archived season");
+    };
+    const payload = await loadSeasonWithArchive({
+      season: "2019/20",
+      compSeasonId: 274,
+      cacheDir,
+      fetchImpl: forbiddenFetch,
+    });
+    assert.equal(calls, 0);
+    assert.equal(payload.content.length, 380);
+    assert.equal(payload.finalOrder.length, 20);
+
+    const full = seasonPayload(drawnOpener);
+    const urls = [];
+    const fetchImpl = async (url) => {
+      urls.push(url);
+      if (url.includes("/standings?")) {
+        return {
+          ok: true,
+          json: async () => ({
+            compSeason: { id: 8888 },
+            tables: [
+              {
+                entries: Array.from({ length: 20 }, (_, index) => ({
+                  position: index + 1,
+                  team: { id: index, name: `Club ${index}` },
+                  overall: { played: 38 },
+                })),
+              },
+            ],
+          }),
+        };
+      }
+      const page = Number(new URL(url).searchParams.get("page"));
+      return {
+        ok: true,
+        json: async () => ({
+          pageInfo: { page, numPages: 4, pageSize: 100, numEntries: 380 },
+          content: full.content.slice(page * 100, page * 100 + 100),
+        }),
+      };
+    };
+    const fresh = await loadSeasonWithArchive({
+      season: "2099/00",
+      compSeasonId: 8888,
+      cacheDir,
+      fetchImpl,
+    });
+    assert.equal(urls.length, 5, "four fixture pages plus one standings call");
+    assert.equal(fresh.finalOrder.length, 20);
+    assert.equal(fresh.finalOrder[0], 0);
+  } finally {
+    rmSync(cacheDir, { recursive: true, force: true });
+  }
+});
+
+test("a failed or invalid archive source leaves the existing archive byte-identical (#68 AC2)", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "history-archive-atomic-"));
+  try {
+    const archivePath = join(dir, "archive.json");
+    const original = '{"preserved":true}\n';
+    writeFileSync(archivePath, original);
+    const cacheDir = join(dir, "cache");
+    mkdirSync(cacheDir, { recursive: true });
+    const seasons = [{ season: "2099/00", compSeasonId: 999 }];
+
+    const failingFetch = async () => ({ ok: false, status: 503, json: async () => ({}) });
+    await assert.rejects(
+      () =>
+        refreshHistoryArchive({
+          archivePath,
+          seasons,
+          cacheDir,
+          fetchImpl: failingFetch,
+          fetchMissingOnly: false,
+        }),
+      /request failed: 503/,
+    );
+    assert.equal(readFileSync(archivePath, "utf8"), original);
+
+    const invalidPayload = seasonPayload(drawnOpener);
+    invalidPayload.content.pop();
+    const invalidFetch = async (url) => {
+      if (url.includes("/standings?")) {
+        return { ok: true, json: async () => ({}) };
+      }
+      const page = Number(new URL(url).searchParams.get("page"));
+      return {
+        ok: true,
+        json: async () => ({
+          pageInfo: { page, numPages: 4, pageSize: 100, numEntries: 379 },
+          content: invalidPayload.content.slice(page * 100, page * 100 + 100),
+        }),
+      };
+    };
+    await assert.rejects(
+      () =>
+        refreshHistoryArchive({
+          archivePath,
+          seasons,
+          cacheDir: join(dir, "cache-invalid"),
+          fetchImpl: invalidFetch,
+          fetchMissingOnly: false,
+        }),
+      /expected 380 matches, found 379/,
+    );
+    assert.equal(readFileSync(archivePath, "utf8"), original);
+
+    // Existing archived seasons are reused without calling the feed.
+    const archive = JSON.parse(
+      readFileSync(join(REPO_ROOT, "scripts/lib/history-archive.json"), "utf8"),
+    );
+    let calls = 0;
+    const next = await buildArchiveEntries({
+      seasons: [{ season: "2019/20", compSeasonId: 274 }],
+      cacheDir,
+      existing: archive,
+      fetchMissingOnly: true,
+      fetchImpl: async () => {
+        calls += 1;
+        throw new Error("no fetch");
+      },
+    });
+    assert.equal(calls, 0);
+    assert.deepEqual(next[274], archive[274]);
+    assert.equal(serialiseArchive(next).length > 0, true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("same-round ranking uses club name after points, goal difference and goals for (#68)", () => {
+  const allDraws = seasonPayload(() => [0, 0]);
+  const table = buildSameRoundTable(allDraws, {
+    season: "2099/00",
+    matchesPlayed: 1,
+  });
+  const expectedNames = Array.from(
+    { length: 20 },
+    (_, index) => `Club ${index}`,
+  ).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+  assert.deepEqual(table.map((row) => row.club), expectedNames);
+  assert.ok(table.every((row) => row.points === 1 && row.goalDifference === 0));
+});
+
+test("density boundaries are inclusive at 3 and 6 points, and median handles even/odd (#68 AC3)", () => {
+  assert.equal(median([]), null);
+  assert.equal(median([3]), 3);
+  assert.equal(median([1, 3]), 2);
+  assert.equal(median([1, 2, 3]), 2);
+  assert.equal(median([1, 2, 3, 4]), 2.5);
+
+  const points = [
+    25, 24, 23, 22, 21, 20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 10, 10,
+    9, 5,
+  ];
+  const table = points.map((value, index) => ({
+    position: index + 1,
+    club: `Club ${index + 1}`,
+    points: value,
+    goalsFor: 0,
+    goalsAgainst: 0,
+  }));
+  const density = densityFromTable(table);
+  assert.equal(density.rank18Points, 10);
+  assert.equal(density.gap, 5, "17th minus 20th");
+  // Differences to 18th among places 1-17 include 0,0,1,2,3 (3 inclusive)
+  // and 4,5,6 (6 inclusive) up to 15.
+  assert.equal(density.clubsWithin3, 5);
+  assert.equal(density.clubsWithin6, 8);
+
+  // Ranking the same rows by the same tie-break keeps the density.
+  assert.equal(densityFromTable(rankSameRoundRows(table)).clubsWithin3, 5);
+});
+
+test("density aggregate reports median, matching seasons and suppresses record claims on gaps (#68 AC3)", () => {
+  const tableForGap = (rank20) =>
+    Array.from({ length: 20 }, (_, index) => ({
+      club: `Club ${index + 1}`,
+      points: index === 19 ? rank20 : 30 - Math.floor(index / 2),
+      goalsFor: 0,
+      goalsAgainst: 0,
+    }));
+  // rank17 = 22, rank20 = 20 -> gap 2.
+  const currentTable = tableForGap(20);
+  assert.equal(densityFromTable(rankSameRoundRows(currentTable)).gap, 2);
+
+  const seasonDensities = [
+    { season: "2000/01", gap: 5, clubsWithin3: 4, clubsWithin6: 6 },
+    { season: "2001/02", gap: 7, clubsWithin3: 3, clubsWithin6: 5 },
+    { season: "2002/03", gap: 2, clubsWithin3: 2, clubsWithin6: 4 },
+    { season: "2003/04", gap: 2, clubsWithin3: 1, clubsWithin6: 3 },
+  ];
+  const complete = buildDensityHistory({
+    seasonDensities,
+    currentTable,
+    coverageComplete: true,
+  });
+  assert.equal(complete.medianGap, 3.5, "even count averages the middle pair");
+  assert.equal(complete.matchingCount, 2);
+  assert.deepEqual(complete.matchingSeasons, ["2002/03", "2003/04"]);
+  assert.equal(complete.recordKind, "shared");
+  assert.equal(complete.shared, true);
+
+  const incomplete = buildDensityHistory({
+    seasonDensities,
+    currentTable,
+    coverageComplete: false,
+  });
+  assert.equal(incomplete.recordKind, null, "no record claim with coverage gaps");
+  assert.equal(incomplete.coverageComplete, false);
+
+  const singleMatch = buildDensityHistory({
+    seasonDensities: seasonDensities.slice(2, 3).map((entry) => ({ ...entry, gap: 2 })),
+    currentTable,
+    coverageComplete: true,
+  });
+  assert.equal(singleMatch.matchingCount, 1);
+  assert.equal(singleMatch.recordKind, "shared", "one matching completed season is a shared record");
+  assert.equal(singleMatch.shared, true);
+
+  const tighter = buildDensityHistory({
+    seasonDensities: seasonDensities.slice(0, 2),
+    currentTable,
+    coverageComplete: true,
+  });
+  assert.equal(tighter.matchingCount, 0);
+  assert.equal(tighter.recordKind, "new");
+  assert.equal(tighter.shared, false);
+});
+
+test("official final order wins over raw points after a points deduction (#68 AC5)", () => {
+  const payload = seasonPayload(() => [1, 0]);
+  // Raw points put Club 1 at the top; the official table places that same
+  // club 18th (a deduction). finalPosition/relegated follow the official order.
+  const order = payload.finalOrder.filter((id) => id !== 1);
+  order.splice(17, 0, 1);
+  payload.finalOrder = order;
+  const table = buildSeasonTable(payload, {
+    season: "2099/00",
+    stageGameweek: 38,
+  });
+  const byClub = new Map(table.map((row) => [row.club, row]));
+  assert.equal(byClub.get("Club 1").stagePosition, 2);
+  assert.equal(byClub.get("Club 1").pointsAtStage, 114);
+  assert.equal(byClub.get("Club 1").finalPosition, 18);
+  assert.equal(byClub.get("Club 1").relegated, true);
+  assert.equal(table.filter((row) => row.relegated).length, 3);
+  const safe = byClub.get(table.find((row) => row.finalPosition === 17).club);
+  assert.equal(safe.relegated, false);
+  assert.ok(safe.pointsAtStage < byClub.get("Club 1").pointsAtStage);
+});
+
+test("same-position and halfway history stay separate from the current round (#68 AC4)", () => {
+  const renamed = (renames) => {
+    const payload = seasonPayload(drawnOpener);
+    for (const fixture of payload.content) {
+      for (const side of fixture.teams) {
+        if (renames[side.team.id]) side.team.name = renames[side.team.id];
+      }
+    }
+    return payload;
+  };
+  const predecessor = renamed({});
+  const current = renamed({ 5: "Promoted FC" });
+  const next = renamed({ 5: "Promoted FC", 6: "New Boys" });
+
+  const halfway = buildHalfwayHistory({
+    seasonSeasons: [
+      { season: "2098/99", compSeasonId: 1, payload: predecessor },
+      { season: "2099/00", compSeasonId: 2, payload: current },
+      { season: "2100/01", compSeasonId: 3, payload: next },
+    ],
+    currentPoints: 57,
+    currentPosition: 1,
+    coverageComplete: true,
+  });
+  assert.equal(halfway.matchesPlayed, 19);
+  assert.equal(halfway.stage, 19);
+  assert.equal(halfway.promoted.count, 2);
+  assert.deepEqual(
+    halfway.promoted.clubs.map((club) => `${club.season}:${club.club}`).sort(),
+    ["2099/00:Promoted FC", "2100/01:New Boys"],
+  );
+  assert.equal(halfway.established.count, 16);
+  assert.equal(halfway.unknownExcluded, 9, "1995/96-like missing predecessor excluded");
+  assert.deepEqual(halfway.seasonsWithoutPredecessor, ["2098/99"]);
+  assert.ok(
+    halfway.unknownClubs.every((club) => club.season === "2098/99"),
+    "unknown status is excluded from the promoted/established split",
+  );
+
+  const history = buildHistory({
+    stageGameweek: 1,
+    matchesPlayed: 1,
+    currentSeason: "2101/02",
+    current: { club: "Club 0", pointsAtStage: 1, position: 10 },
+    seasons: [
+      { season: "2098/99", compSeasonId: 1, payload: predecessor },
+      { season: "2099/00", compSeasonId: 2, payload: current },
+      { season: "2100/01", compSeasonId: 3, payload: next },
+    ],
+  });
+  assert.equal(history.stageGameweek, 1);
+  assert.equal(history.halfway.matchesPlayed, 19);
+  assert.equal(history.halfway.reference.points, 1);
+  assert.equal(history.samePosition.matchesPlayed, 1);
+  assert.equal(history.samePosition.position, 10);
+  assert.equal(history.samePosition.count, 3, "separate same-position sample at the selected stage");
+  assert.ok(
+    history.samePosition.clubs.every((club) => club.position === 10),
+  );
+  assert.ok(
+    history.halfway.promoted.clubs.every((club) => club.pointsAtStage === 57),
+    "halfway rows always come from match 19, never the selected round",
+  );
 });

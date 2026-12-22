@@ -18,10 +18,106 @@ export interface HistoryTableRow {
   stagePosition: number;
 }
 
+export interface HistorySameRoundRow {
+  position: number;
+  club: string;
+  points: number;
+  played?: number;
+  goalDifference?: number;
+  goalsFor?: number;
+  goalsAgainst?: number;
+  relegated?: boolean;
+}
+
+export interface HistoryDensityValues {
+  gap: number;
+  rank17Points: number;
+  rank18Points: number;
+  rank20Points: number;
+  clubsWithin3: number;
+  clubsWithin6: number;
+}
+
 export interface HistorySeason {
   season: string;
   compSeasonId: number;
   table: HistoryTableRow[];
+  sameRound?: HistorySameRoundRow[];
+  density?: HistoryDensityValues;
+}
+
+export interface HistoryCoverage {
+  expected: number;
+  included: number;
+  from: string | null;
+  to: string | null;
+  missing: string[];
+  complete: boolean;
+}
+
+export interface HistoryDensity {
+  current: HistoryDensityValues | null;
+  seasons: Array<HistoryDensityValues & { season: string }>;
+  medianGap: number | null;
+  minimumGap?: number | null;
+  medianClubsWithin3?: number | null;
+  medianClubsWithin6?: number | null;
+  matchingSeasons: string[];
+  matchingCount: number;
+  shared?: boolean;
+  tightest?: boolean;
+  recordKind?: "shared" | "new" | null;
+  coverageComplete?: boolean;
+}
+
+export interface HistorySamePositionClub {
+  season: string;
+  club: string;
+  pointsAtStage: number;
+  position: number;
+  finalPosition: number;
+  relegated: boolean;
+}
+
+export interface HistorySamePosition {
+  position: number;
+  stageGameweek?: number;
+  matchesPlayed?: number;
+  count: number;
+  relegated: number;
+  survived: number;
+  clubs: HistorySamePositionClub[];
+}
+
+export interface HistoryHalfwayClub {
+  season: string;
+  compSeasonId?: number;
+  club: string;
+  pointsAtStage: number;
+  position: number;
+  samePoints?: boolean;
+  samePosition?: boolean;
+  finalPosition: number | null;
+  relegated: boolean | null;
+}
+
+export interface HistoryHalfwayGroup {
+  count: number;
+  relegated: number;
+  survived: number;
+  clubs: HistoryHalfwayClub[];
+}
+
+export interface HistoryHalfway {
+  matchesPlayed: number;
+  stage?: number;
+  reference: { points: number; position: number };
+  promoted: HistoryHalfwayGroup;
+  established: HistoryHalfwayGroup;
+  unknownExcluded: number;
+  unknownClubs?: HistoryHalfwayClub[];
+  seasonsWithoutPredecessor?: string[];
+  coverageComplete?: boolean;
 }
 
 export interface HistoryLineClub {
@@ -50,16 +146,20 @@ export interface HistoryData {
   previous?: HistoryData;
   stageGameweek: number;
   currentSeason?: string;
+  coverage?: HistoryCoverage;
   window: string[];
   seasons: HistorySeason[];
   lines: HistoryLine[];
+  density?: HistoryDensity;
+  samePosition?: HistorySamePosition;
+  halfway?: HistoryHalfway;
   current: HistoryCurrent;
 }
 
 export const history = raw as HistoryData;
 
-function text(value: number | string | undefined): string {
-  return value === undefined ? "" : String(value);
+function text(value: number | string | null | undefined): string {
+  return value === undefined || value === null ? "" : String(value);
 }
 
 /** The selected snapshot's own points and match count (`FormEntry`/`SnapshotData`). */
@@ -212,6 +312,26 @@ export function historyFacts(data: HistoryData = history): Record<string, string
   const exceptions = exceptionRows(data, line);
   const bestSurvivor = bestSurvivorFor(data, line);
 
+  const density = data.density;
+  const samePosition = data.samePosition;
+  const halfway = data.halfway;
+  const coverage = data.coverage;
+  const fullTable = data.seasons.find((season) => season.table.length === 20);
+  const clubsPerSeason = fullTable?.table.length ?? 20;
+  const relegationPlaces =
+    fullTable?.table.filter((row) => row.relegated).length ?? 3;
+  const safePosition = clubsPerSeason - relegationPlaces;
+  const relegationPosition = safePosition + 1;
+  const bottomPosition = clubsPerSeason;
+  const topPosition = 1;
+  const unitedGapToSafe =
+    density?.current && data.current
+      ? Math.max(
+          0,
+          density.current.rank17Points - data.current.pointsAtStage,
+        )
+      : null;
+
   const bottomFacts = (suffix: string, row: HistoryTableRow | undefined) => ({
     [`historyLastBottomClub${suffix}`]: row?.club ?? "",
     [`historyLastBottomPoints${suffix}`]: text(row?.roundPoints ?? row?.pointsAtStage),
@@ -274,5 +394,40 @@ export function historyFacts(data: HistoryData = history): Record<string, string
       ? ordinal(bestSurvivor.finalPosition)
       : "",
     historyBestSurvivorFinalPosition: text(bestSurvivor?.finalPosition),
+
+    historyCoverageIncluded: text(coverage?.included),
+    historyCoverageExpected: text(coverage?.expected),
+    historyCoverageFrom: coverage?.from ?? "",
+    historyCoverageTo: coverage?.to ?? "",
+    historyCoverageMissing: (coverage?.missing ?? []).join(", "),
+    historyTopPosition: text(topPosition),
+    historySafePosition: text(safePosition),
+    historyRelegationPosition: text(relegationPosition),
+    historyBottomPosition: text(bottomPosition),
+    historyDensityThreshold3: "3",
+    historyDensityThreshold6: "6",
+    historyDensityGap: text(density?.current?.gap),
+    historyDensityMedian: text(density?.medianGap),
+    historyDensityMatchingCount: text(density?.matchingCount),
+    historyDensityMatchingSeasons: (density?.matchingSeasons ?? []).join(", "),
+    historyDensityCount3: text(density?.current?.clubsWithin3),
+    historyDensityCount6: text(density?.current?.clubsWithin6),
+    historyUnitedGapToSafe: text(unitedGapToSafe),
+
+    historySamePositionCount: text(samePosition?.count),
+    historySamePositionRelegated: text(samePosition?.relegated),
+    historySamePositionSurvived: text(samePosition?.survived),
+    historySamePositionPosition: text(samePosition?.position ?? data.current.position),
+
+    historyHalfwayMatches: text(halfway?.matchesPlayed),
+    historyHalfwayReferencePoints: text(halfway?.reference?.points),
+    historyHalfwayReferencePosition: text(halfway?.reference?.position),
+    historyHalfwayPromotedCount: text(halfway?.promoted?.count),
+    historyHalfwayPromotedRelegated: text(halfway?.promoted?.relegated),
+    historyHalfwayPromotedSurvived: text(halfway?.promoted?.survived),
+    historyHalfwayEstablishedCount: text(halfway?.established?.count),
+    historyHalfwayEstablishedRelegated: text(halfway?.established?.relegated),
+    historyHalfwayEstablishedSurvived: text(halfway?.established?.survived),
+    historyHalfwayUnknownExcluded: text(halfway?.unknownExcluded),
   };
 }

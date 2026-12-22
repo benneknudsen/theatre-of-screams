@@ -16,6 +16,7 @@ import {
   viewedStatus,
 } from "./match-notes.ts";
 import type { Simulation } from "./simulation.ts";
+import { archiveSummary } from "./season-facts.ts";
 import type { Status } from "./status.ts";
 
 /** Explicit MD15 fixture: lost 1–2 at Crystal Palace, still 19th on 11. */
@@ -698,4 +699,21 @@ test("simulationNote names its own cutoff gameweek", () => {
   });
 
   assert.ok(note.includes("Matchday 15"), note);
+});
+
+test("position and archive notes state the facts once without replaying the match (#77)", () => {
+  const draw = drawStatus();
+  const note = positionNote(draw);
+  const summary = archiveSummary(draw);
+
+  assert.match(note, /after \d+ matches/);
+  assert.ok(note.includes("after 16 matches"), note);
+  assert.ok(!note.includes("defeat"), note);
+  assert.ok(!note.includes("leaves United"), note);
+
+  assert.ok(summary.includes("United are"), summary);
+  assert.ok(summary.includes("points after"), summary);
+  assert.ok(!summary.includes("defeat"), summary);
+  assert.ok(!summary.includes("leaves United"), summary);
+  assert.ok(!summary.includes("behind"), summary);
 });

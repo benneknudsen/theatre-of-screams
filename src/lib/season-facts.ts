@@ -5,7 +5,7 @@ import {
   type ManagerRecord,
   type Status,
 } from "./status.ts";
-import { dropZoneCaption, safetyPhrase } from "./league-table.ts";
+import { dropZoneCaption } from "./league-table.ts";
 import {
   formatProbability,
   formatProbabilityPoints,
@@ -570,23 +570,7 @@ function resultPhrases(status: Status): ResultPhrases | null {
 
 /** The present-day drop-zone sentence, every fact read from the pipeline. */
 export function archiveSummary(status: Status): string {
-  const result = resultPhrases(status);
-  const belowRow = status.table.current.find((row) => row.position === 18);
-  const safety = safetyPhrase({
-    position: status.position,
-    points: status.points,
-    safetyPosition: status.safety.position,
-    safetyTeam: shortClubName(status.safety.team),
-    safetyPoints: status.safety.points,
-    belowPosition: belowRow?.position,
-    belowTeam: belowRow ? shortClubName(belowRow.club) : undefined,
-    belowPoints: belowRow?.points,
-  });
-  const lead = result
-    ? `The ${result.score} ${result.archive} leaves United`
-    : "United are";
-
-  return `${dropZoneCaption(status.gameweek)}. ${lead} ${ordinal(status.position)} on ${status.points} points, ${safety}.`;
+  return `${dropZoneCaption(status.gameweek)}. United are ${ordinal(status.position)} on ${status.points} points after ${status.played} matches.`;
 }
 
 export function revalidationAnnouncement(status: Status): string {

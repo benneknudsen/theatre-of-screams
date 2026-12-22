@@ -207,7 +207,7 @@ const draw: Status = {
 test("archiveSummary names the defeat that was actually played", () => {
   assert.equal(
     archiveSummary(defeat),
-    "Matchday 15 standings · the bottom six. The 2–1 defeat at Crystal Palace leaves United 19th on 11 points, 2 points behind 17th-placed Sunderland.",
+    "Matchday 15 standings · the bottom six. United are 19th on 11 points after 15 matches.",
   );
   assert.equal(
     revalidationAnnouncement(defeat),
@@ -218,7 +218,7 @@ test("archiveSummary names the defeat that was actually played", () => {
 test("archiveSummary names the win that was actually played", () => {
   assert.equal(
     archiveSummary(win),
-    "Matchday 14 standings · the bottom six. The 3–1 win over Coventry leaves United 19th on 11 points, one point behind 17th-placed Ipswich.",
+    "Matchday 14 standings · the bottom six. United are 19th on 11 points after 14 matches.",
   );
   assert.equal(
     revalidationAnnouncement(win),
@@ -229,7 +229,7 @@ test("archiveSummary names the win that was actually played", () => {
 test("archiveSummary names the draw that was actually played", () => {
   assert.equal(
     archiveSummary(draw),
-    "Matchday 16 standings · the bottom six. The 1–1 draw with Brentford leaves United 19th on 12 points, 2 points behind 17th-placed Sunderland.",
+    "Matchday 16 standings · the bottom six. United are 19th on 12 points after 16 matches.",
   );
   assert.equal(
     revalidationAnnouncement(draw),

@@ -181,9 +181,6 @@ export default function Home() {
                       {copy.screams.observedTitle}
                     </h3>
                   </div>
-                  <p className="max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
-                    {copy.screams.observedNote}
-                  </p>
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {groupedScreamStats.observed.map(([value, label], index) => (
@@ -216,9 +213,6 @@ export default function Home() {
                       {copy.screams.modelledTitle}
                     </h3>
                   </div>
-                  <p className="max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
-                    {copy.screams.modelledNote}
-                  </p>
                 </div>
                 <div className="mt-5 grid gap-4 sm:grid-cols-2">
                   {groupedScreamStats.modelled.map(([value, label], index) => (

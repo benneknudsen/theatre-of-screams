@@ -125,7 +125,6 @@
       "eyebrow": "Observed history · not a projection",
       "comparison": "In {{historySeasonCount}} completed seasons ({{historyWindowStart}}–{{historyWindowEnd}}), {{historyRelegated}} of {{historyClubsAtOrBelow}} clubs at or below {{historyPointsLine}} points after {{historyStage}} matches went down — after matchday {{historyRound}}.",
       "bestSurvivor": "Best survivor: {{historyBestSurvivorClub}} in {{historyBestSurvivorSeason}} finished {{historyBestSurvivorFinalOrdinal}}.",
-      "note": "Recorded from completed seasons — not the model forecast.",
       "link": "Jump to the full comparison"
     },
     "density": {
@@ -160,11 +159,9 @@
     "intro": "Observed facts, modelled projections and the advisory path to survival — a season that borders on football fiction.",
     "observedEyebrow": "Observed facts",
     "observedTitle": "Verified record",
-    "observedNote": "Verified against the Premier League feed and United's match record.",
     "observedTag": "Observed",
     "modelledEyebrow": "Model projections",
     "modelledTitle": "Modelled estimates",
-    "modelledNote": "Simulated and illustrative estimates — not observed results.",
     "modelledTag": "Modelled",
     "rescueEyebrow": "The road to safety · advisory",
     "rescueTitle": "What survival takes",

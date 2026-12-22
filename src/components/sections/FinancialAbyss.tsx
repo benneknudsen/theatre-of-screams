@@ -114,17 +114,17 @@ export function FinancialAbyss() {
             </div>
 
             <div className="lg:text-right">
-              <span className="type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
+              <span className="type-mono text-xs text-[var(--audit-secondary)]">
                 {copy.finance.summary}
               </span>
               <p className="mt-3 type-display text-[clamp(4.5rem,9vw,8.5rem)] leading-[0.8] whitespace-nowrap text-[var(--audit-alarm)] tabular-nums">
                 {formatMillions(total)}
               </p>
-              <p className="mt-3 type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
+              <p className="mt-3 type-mono text-xs text-[var(--audit-secondary)]">
                 {formatFullMillions(total)} modelled
               </p>
               {hasResultRelief ? (
-                <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--audit-positive-border)] bg-[var(--audit-positive-bg)] px-3 py-1 text-[0.6875rem] font-bold text-[var(--audit-positive)] type-mono">
+                <p className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-[var(--audit-positive-border)] bg-[var(--audit-positive-bg)] px-3 py-1 text-xs font-bold text-[var(--audit-positive)] type-mono">
                   <span aria-hidden="true">↑</span>{" "}
                   {formatRelief(relief)} Exposure Relief
                 </p>
@@ -134,7 +134,7 @@ export function FinancialAbyss() {
 
           <div className="mt-10 grid gap-6 border-y border-[var(--audit-border)] py-5 lg:grid-cols-[minmax(280px,0.7fr)_1fr] lg:items-center">
             {hasResultRelief ? (
-              <p className="rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-4 text-[0.6875rem] leading-snug text-[var(--audit-secondary)] type-mono">
+              <p className="rounded-[18px] border border-[var(--audit-border)] bg-[var(--audit-surface)] p-4 text-xs leading-snug text-[var(--audit-secondary)] type-mono">
                 Category split pending — the brief supplies the net total only.
               </p>
             ) : (
@@ -155,7 +155,7 @@ export function FinancialAbyss() {
                         setScenario(option.id);
                         setHasCompared(true);
                       }}
-                      className={`min-h-11 rounded-[14px] px-3 py-2.5 text-left text-[0.6875rem] leading-snug transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--audit-alarm)] type-mono ${
+                      className={`min-h-11 rounded-[14px] px-3 py-2.5 text-left text-xs leading-snug transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--audit-alarm)] type-mono ${
                         isActive
                           ? "bg-[var(--audit-text)] text-[var(--audit-bg)]"
                           : "text-[var(--audit-secondary)] hover:bg-[var(--audit-elevated)] hover:text-[var(--audit-text)]"
@@ -199,7 +199,7 @@ export function FinancialAbyss() {
                     <h3 className="max-w-[25ch] text-base leading-snug text-[var(--audit-text)] normal-case">
                       {category.label}
                     </h3>
-                    <span className="type-mono text-[0.6875rem] text-[var(--audit-tertiary)]">
+                    <span className="type-mono text-xs text-[var(--audit-tertiary)]">
                       A.{String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -235,7 +235,7 @@ export function FinancialAbyss() {
                 <span className="block type-display text-[clamp(3rem,5vw,5rem)] leading-[0.9] text-[var(--audit-text)]">
                   {figure.value}
                 </span>
-                <span className="mt-3 block type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
+                <span className="mt-3 block type-mono text-xs text-[var(--audit-secondary)]">
                   {figure.label}
                 </span>
               </div>

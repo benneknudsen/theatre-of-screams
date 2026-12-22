@@ -109,7 +109,7 @@ export function MobileSectionNav() {
                     setOpen(false);
                     scrollToSection(section.id);
                   }}
-                  className={`grid min-h-11 grid-cols-[28px_1fr] items-center gap-2 rounded-sm px-3 py-2 text-[11px] leading-[1.35] hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] motion-safe:transition-colors motion-safe:duration-[var(--duration-fast)] motion-safe:ease-[var(--ease-enter)] type-mono ${
+                  className={`grid min-h-11 grid-cols-[28px_1fr] items-center gap-2 rounded-sm px-3 py-2 text-xs leading-[1.35] hover:bg-surface-elevated hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--focus)] motion-safe:transition-colors motion-safe:duration-[var(--duration-fast)] motion-safe:ease-[var(--ease-enter)] type-mono ${
                     isActive ? "font-bold text-ink" : "text-ink-tertiary"
                   }`}
                 >

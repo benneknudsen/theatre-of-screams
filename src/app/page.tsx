@@ -250,7 +250,7 @@ export default function Home() {
               <Colophon />
               <a
                 href="#section-collapse"
-                className="mt-6 inline-flex min-h-11 items-center rounded-full border border-hairline px-4 text-[11px] font-bold text-ink transition-colors duration-[var(--duration-fast)] hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono"
+                className="mt-6 inline-flex min-h-11 items-center rounded-full border border-hairline px-4 text-xs font-bold text-ink transition-colors duration-[var(--duration-fast)] hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono"
               >
                 Back to the barometer
               </a>

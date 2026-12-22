@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 
 import simulationRaw from "../data/simulation.json" with { type: "json" };
@@ -1687,5 +1687,132 @@ test("page renders MobileSectionNav right after StickySectionRail", () => {
   assert.ok(mobileAt > railAt, "MobileSectionNav renders after StickySectionRail");
   assert.ok(
     page.includes('import { MobileSectionNav } from "@/components/layout/MobileSectionNav"'),
+  );
+});
+
+// ---------------------------------------------------------------------------
+// Readability floor and WCAG AA contrast (#75)
+// ---------------------------------------------------------------------------
+
+function loadRootTokens(): Record<string, string> {
+  const css = readSource("docs/design/tokens.css");
+  const rootMatch = css.match(/:root\s*\{([^}]*)\}/);
+  assert.ok(rootMatch, "tokens.css has a :root block");
+  const tokens: Record<string, string> = {};
+  for (const match of rootMatch[1].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
+    tokens[match[1]] = match[2].trim();
+  }
+  return tokens;
+}
+
+function hexToken(tokens: Record<string, string>, name: string): string {
+  const value = tokens[name];
+  assert.ok(value, `tokens.css :root defines ${name}`);
+  assert.match(
+    value,
+    /^#[0-9a-fA-F]{6}$/,
+    `${name} is a 6-digit hex colour: ${value}`,
+  );
+  return value;
+}
+
+function relativeLuminance(hex: string): number {
+  const channels = [1, 3, 5].map((offset) => {
+    const channel = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928
+      ? channel / 12.92
+      : Math.pow((channel + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const a = relativeLuminance(foreground);
+  const b = relativeLuminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+test("light-theme text and accent tokens meet WCAG AA 4.5:1 (#75)", () => {
+  const tokens = loadRootTokens();
+  const pairs: [string, string[]][] = [
+    [
+      "--text-tertiary",
+      ["--bg-canvas", "--bg-surface", "--bg-surface-elevated"],
+    ],
+    [
+      "--text-secondary",
+      ["--bg-canvas", "--bg-surface", "--bg-surface-elevated", "--accent-soft"],
+    ],
+    ["--accent-gold", ["--bg-canvas", "--bg-surface", "--bg-surface-elevated"]],
+    ["--accent-alarm", ["--bg-canvas", "--bg-surface", "--accent-soft"]],
+    [
+      "--audit-tertiary",
+      ["--audit-bg", "--audit-surface", "--audit-elevated"],
+    ],
+  ];
+
+  for (const [foregroundName, backgroundNames] of pairs) {
+    const foreground = hexToken(tokens, foregroundName);
+    for (const backgroundName of backgroundNames) {
+      const background = hexToken(tokens, backgroundName);
+      const ratio = contrastRatio(foreground, background);
+      assert.ok(
+        ratio >= 4.5,
+        `${foregroundName} ${foreground} on ${backgroundName} ${background} is ${ratio.toFixed(2)}:1, below 4.5:1`,
+      );
+    }
+  }
+
+  const micro = tokens["--type-micro"];
+  assert.ok(micro, "tokens.css :root defines --type-micro");
+  const rem = micro.match(/^([0-9.]+)rem$/);
+  assert.ok(rem, `--type-micro is a rem value: ${micro}`);
+  assert.ok(
+    Number(rem[1]) >= 0.75,
+    `--type-micro is ${micro}, below 0.75rem`,
+  );
+});
+
+function collectTsxFiles(dir: string): string[] {
+  const files: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = dir + "/" + entry.name;
+    if (entry.isDirectory()) {
+      files.push(...collectTsxFiles(path));
+    } else if (entry.isFile() && entry.name.endsWith(".tsx")) {
+      files.push(path);
+    }
+  }
+  return files;
+}
+
+test("no informative text class or CSS font-size sits below 12px / 0.75rem (#75)", () => {
+  const violations: string[] = [];
+  const classPattern = /text-\[([0-9]*\.?[0-9]+)(px|rem)\]/g;
+
+  for (const file of collectTsxFiles(ROOT.pathname + "src")) {
+    const source = readFileSync(file, "utf8");
+    for (const match of source.matchAll(classPattern)) {
+      const sizePx =
+        match[2] === "rem" ? Number(match[1]) * 16 : Number(match[1]);
+      if (sizePx < 12) {
+        violations.push(
+          `${file.replace(ROOT.pathname, "")}: ${match[0]} (${sizePx}px)`,
+        );
+      }
+    }
+  }
+
+  const css = readSource("src/app/globals.css");
+  for (const match of css.matchAll(/font-size\s*:\s*([0-9]*\.?[0-9]+)rem/g)) {
+    if (Number(match[1]) < 0.75) {
+      violations.push(`src/app/globals.css: font-size: ${match[1]}rem`);
+    }
+  }
+
+  assert.deepEqual(
+    violations,
+    [],
+    `text below 12px / 0.75rem:\n${violations.join("\n")}`,
   );
 });

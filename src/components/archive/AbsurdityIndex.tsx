@@ -22,7 +22,7 @@ export function AbsurdityIndex() {
         <h2 className="type-display text-2xl text-ink sm:text-3xl">
           The absurdity index
         </h2>
-        <p className="type-mono text-[10px] text-ink-tertiary">
+        <p className="type-mono text-xs text-ink-tertiary">
           Premier League results · site projections
         </p>
       </header>

@@ -21,7 +21,7 @@ const CHART_SCALE = CHART_WIDTH / MAX_PPG;
 const LABEL_STYLE: CSSProperties = {
   fill: "var(--text-secondary)",
   fontFamily: "var(--font-mono)",
-  fontSize: 11,
+  fontSize: 12,
   letterSpacing: "0.04em",
   textTransform: "uppercase",
 };
@@ -36,7 +36,7 @@ const VALUE_STYLE: CSSProperties = {
 const AXIS_STYLE: CSSProperties = {
   fill: "var(--text-tertiary)",
   fontFamily: "var(--font-mono)",
-  fontSize: 9,
+  fontSize: 12,
 };
 
 function barStyle(ratio: number): CSSProperties {
@@ -114,9 +114,9 @@ export function SurvivalMountain({ className }: { className?: string }) {
       </p>
 
       {isPresentDay ? (
-        <p className="mt-4">
+        <p className="mt-4 flex flex-wrap items-center gap-2">
           <TrendBadge trend={paceTrend} tone={paceTone} />
-          {baseline !== null && requiredPpg !== null && <span className="ml-2 text-xs">{copy.history.previousPace} · {formatPpg(baseline)} PPG</span>}
+          {baseline !== null && requiredPpg !== null && <span className="text-xs">{copy.history.previousPace} · {formatPpg(baseline)} PPG</span>}
         </p>
       ) : null}
 

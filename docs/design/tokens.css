@@ -13,7 +13,7 @@
   --font-body: "DM Sans", sans-serif;
   --font-mono: "Space Mono", monospace;
 
-  --type-micro: 0.6875rem;
+  --type-micro: 0.75rem;
   --type-label: 0.75rem;
   --type-small: 0.875rem;
   --type-body: 1rem;
@@ -64,12 +64,12 @@
   --bg-header: rgba(250, 247, 239, 0.92);
   --text-primary: #4B0F18;
   --text-secondary: #78585E;
-  --text-tertiary: #8B6E74;
+  --text-tertiary: #7A5D63;
   --border-hairline: rgba(75, 15, 24, 0.16);
   --border-active: rgba(75, 15, 24, 0.42);
-  --accent-alarm: #C92118;
+  --accent-alarm: #C21F16;
   --accent-alarm-strong: #DA291C;
-  --accent-gold: #966B08;
+  --accent-gold: #8E6407;
   --accent-soft: #F3DEDA;
   --selection-bg: #4B0F18;
   --selection-text: #FAF7EF;

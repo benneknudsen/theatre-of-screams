@@ -126,7 +126,7 @@ export function StickySectionRail() {
                     event.preventDefault();
                     scrollToSection(section.id);
                   }}
-                  className={`grid min-h-11 grid-cols-[26px_1fr] items-start gap-2 rounded-sm py-2.5 text-[10px] leading-[1.45] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono ${
+                  className={`grid min-h-11 grid-cols-[26px_1fr] items-start gap-2 rounded-sm py-2.5 text-xs leading-[1.45] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono ${
                     isActive ? "font-bold text-ink" : "text-ink-tertiary"
                   }`}
                 >

@@ -91,7 +91,7 @@ export function ClockOfDespair({ className }: { className?: string }) {
       <div className="flex items-center justify-between gap-3">
         <p className="type-eyebrow">{clockEyebrow(viewed)}</p>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[0.625rem] font-bold tracking-wider uppercase type-mono ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-bold tracking-wider uppercase type-mono ${
             victorySecured
               ? "border-positive text-positive"
               : "border-alarm text-alarm"
@@ -110,7 +110,7 @@ export function ClockOfDespair({ className }: { className?: string }) {
 
       <div className="mt-6 border-t border-hairline pt-4">
         <p
-          className={`type-mono text-[0.6875rem] font-bold ${
+          className={`type-mono text-xs font-bold ${
             victorySecured ? "text-positive" : "text-alarm"
           }`}
         >

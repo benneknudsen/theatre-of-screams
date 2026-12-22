@@ -59,7 +59,7 @@ export function CompanyYouKeep() {
         <h3 className="type-display text-2xl text-ink sm:text-3xl">
           {copy.history.title}
         </h3>
-        <p className="type-mono text-[10px] text-ink-tertiary">
+        <p className="type-mono text-xs text-ink-tertiary">
           <a href="https://www.premierleague.com/en/tables/premier-league">Historical results · Premier League tables ↗</a>
         </p>
       </header>
@@ -112,7 +112,7 @@ export function CompanyYouKeep() {
               <p className="mt-2">
                 {fillTemplate(copy.history.samePosition.line, COPY_FACTS)}
               </p>
-              <p className="mt-2 type-mono text-[10px] text-ink-tertiary">
+              <p className="mt-2 type-mono text-xs text-ink-tertiary">
                 {copy.history.samePosition.note}
               </p>
             </section>
@@ -134,7 +134,7 @@ export function CompanyYouKeep() {
                   {fillTemplate(copy.history.halfway.excluded, COPY_FACTS)}
                 </p>
               ) : null}
-              <p className="mt-2 type-mono text-[10px] text-ink-tertiary">
+              <p className="mt-2 type-mono text-xs text-ink-tertiary">
                 {fillTemplate(copy.history.halfway.note, COPY_FACTS)}
               </p>
             </section>

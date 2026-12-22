@@ -36,7 +36,7 @@ export function LossWaterfall({
 }) {
   return (
     <div className="mt-8 border border-[var(--audit-border)] bg-[var(--audit-surface)] p-5 sm:p-6">
-      <h3 className="type-mono text-[0.6875rem] text-[var(--audit-secondary)]">
+      <h3 className="type-mono text-xs text-[var(--audit-secondary)]">
         {copy.finance.chartLabel}
       </h3>
 

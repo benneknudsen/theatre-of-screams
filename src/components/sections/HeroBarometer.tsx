@@ -351,14 +351,14 @@ export function HeroBarometer() {
 
           <Gauge probability={probability} />
 
-          <p className="mt-1 text-center text-[0.6875rem] tracking-[0.08em] text-ink-secondary type-mono">
+          <p className="mt-1 text-center text-xs tracking-[0.08em] text-ink-secondary type-mono">
             {copy.hero.probability}
           </p>
 
           {relegationTrend ? (
             <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
               <TrendBadge trend={relegationTrend} />
-              <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+              <p className="text-center text-xs leading-relaxed text-ink-secondary type-mono">
                 {probabilityTrendNote(
                   relegationTrend,
                   BASELINE_PROBABILITY,
@@ -366,25 +366,25 @@ export function HeroBarometer() {
                 )}
               </p>
               {isPresentDay && simulation.round ? (
-                <p className="text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+                <p className="text-center text-xs leading-relaxed text-ink-secondary type-mono">
                   {fillTemplate(simulation.round.bottom === null ? copy.hero.roundDecompositionNoBottom : copy.hero.roundDecomposition, COPY_FACTS)}
                 </p>
               ) : null}
             </div>
           ) : (
-            <p className="mt-2 border-t border-hairline pt-4 text-center text-[0.6875rem] leading-relaxed text-ink-secondary type-mono">
+            <p className="mt-2 border-t border-hairline pt-4 text-center text-xs leading-relaxed text-ink-secondary type-mono">
               10,000 simulated seasons · seeded, so the number can be replayed
             </p>
           )}
 
           <div className="mt-4 border-t border-hairline pt-4">
-            <p className="text-[0.625rem] uppercase tracking-[0.18em] text-ink-tertiary type-mono">
+            <p className="text-xs uppercase tracking-[0.18em] text-ink-tertiary type-mono">
               Reference · published supercomputers
             </p>
             <dl className="mt-2 flex items-baseline justify-between gap-3">
               {modelReferences.models.map((reference) => (
                 <div key={reference.name} className="flex items-baseline gap-2">
-                  <dt className="text-[0.6875rem] text-ink-secondary type-mono">
+                  <dt className="text-xs text-ink-secondary type-mono">
                     {reference.name.replace(" supercomputer", "")}
                   </dt>
                   <dd className="text-[0.8125rem] font-semibold tabular-nums text-ink type-mono">
@@ -393,7 +393,7 @@ export function HeroBarometer() {
                 </div>
               ))}
             </dl>
-            <p className="mt-2 text-[0.625rem] leading-relaxed text-ink-tertiary">
+            <p className="mt-2 text-xs leading-relaxed text-ink-tertiary">
               <a className="underline" href={modelReferences.url}>{fillTemplate(copy.hero.referenceDate, COPY_FACTS)}</a>
             </p>
           </div>

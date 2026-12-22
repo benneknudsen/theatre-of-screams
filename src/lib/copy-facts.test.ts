@@ -625,7 +625,7 @@ test("simulationRuns is the run count, formatted per language (#22 round 2)", ()
   const da = copyFile("copy.da.json") as { hero: Record<string, string> };
   assert.equal(
     fillTemplate(da.hero.simulations, daFacts),
-    "Opta // Simuleringer: 10.000",
+    "Poisson // Simuleringer: 10.000",
   );
 });
 

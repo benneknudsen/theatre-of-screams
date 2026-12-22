@@ -148,25 +148,25 @@ export function ClubFinances() {
             <tr className="border-b border-[var(--audit-border-strong)]">
               <th
                 scope="col"
-                className="py-2 pr-4 type-mono text-[0.6875rem] font-bold text-[var(--audit-secondary)]"
+                className="py-2 pr-4 type-mono text-xs font-bold text-[var(--audit-secondary)]"
               >
                 {FINANCES_COPY.metricLabel}
               </th>
               <th
                 scope="col"
-                className="py-2 pr-4 type-mono text-[0.6875rem] font-bold text-[var(--audit-secondary)]"
+                className="py-2 pr-4 type-mono text-xs font-bold text-[var(--audit-secondary)]"
               >
                 {FINANCES_COPY.valueLabel}
               </th>
               <th
                 scope="col"
-                className="py-2 pr-4 type-mono text-[0.6875rem] font-bold text-[var(--audit-secondary)]"
+                className="py-2 pr-4 type-mono text-xs font-bold text-[var(--audit-secondary)]"
               >
                 {FINANCES_COPY.periodLabel}
               </th>
               <th
                 scope="col"
-                className="py-2 type-mono text-[0.6875rem] font-bold text-[var(--audit-secondary)]"
+                className="py-2 type-mono text-xs font-bold text-[var(--audit-secondary)]"
               >
                 {FINANCES_COPY.sourceLabel}
               </th>

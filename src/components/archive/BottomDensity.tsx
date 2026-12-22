@@ -52,7 +52,7 @@ export function BottomDensity() {
           <p>{fillTemplate(copy.history.density.sharedLine, COPY_FACTS)}</p>
         ) : null}
         <p className="text-ink">{recordLine}</p>
-        <p className="type-mono text-[10px] text-ink-tertiary">
+        <p className="type-mono text-xs text-ink-tertiary">
           {coverageLine}
         </p>
       </div>
@@ -61,7 +61,7 @@ export function BottomDensity() {
           {fillTemplate(copy.history.density.unitedLine, COPY_FACTS)}
         </p>
       </div>
-      <p className="mt-3 max-w-[74ch] type-mono text-[10px] leading-relaxed text-ink-tertiary">
+      <p className="mt-3 max-w-[74ch] type-mono text-xs leading-relaxed text-ink-tertiary">
         {fillTemplate(copy.history.density.source, COPY_FACTS)}
       </p>
     </article>

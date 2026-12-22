@@ -142,7 +142,7 @@ function FixtureRow({
       <div>
         <span className="block font-semibold text-ink">{result}</span>
         <span className="mt-1 block text-sm text-ink-secondary">{venue}</span>
-        <span className="mt-1 block text-[0.625rem] text-ink-tertiary type-mono">
+        <span className="mt-1 block text-xs text-ink-tertiary type-mono">
           {tag}
         </span>
       </div>
@@ -174,7 +174,7 @@ function FixturePolarity({ className }: { className?: string }) {
           <h3 className="mt-3 text-3xl text-ink">Fixture Polarity</h3>
         </div>
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.625rem] font-bold whitespace-nowrap type-mono ${riskTone}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-bold whitespace-nowrap type-mono ${riskTone}`}
         >
           <span aria-hidden="true">●</span>
           {isPresentDay ? "Elevated" : "Critical"}

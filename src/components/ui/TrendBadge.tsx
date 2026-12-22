@@ -26,7 +26,7 @@ export function TrendBadge({
 }) {
   return (
     <span
-      className={`inline-flex w-max max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-[0.6875rem] leading-normal font-bold whitespace-nowrap type-mono ${TONE_CLASS[tone]} ${className ?? ""}`}
+      className={`inline-flex w-max max-w-full items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs leading-normal font-bold whitespace-nowrap type-mono ${TONE_CLASS[tone]} ${className ?? ""}`}
     >
       <span aria-hidden="true">{ARROW[trend.direction]}</span>
       <span>

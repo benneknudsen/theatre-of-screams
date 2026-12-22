@@ -114,12 +114,12 @@ export function Header() {
         <span className="grid h-8 w-[42px] flex-none place-items-center bg-ink text-sm font-extrabold tracking-[0.03em] text-canvas type-display">
           MUN
         </span>
-        <span className="hidden truncate text-[10px] leading-tight tracking-[0.03em] text-ink-secondary type-mono md:block">
+        <span className="hidden truncate text-xs leading-tight tracking-[0.03em] text-ink-secondary type-mono md:block">
           The Theatre of Screams // 2026–27 Archive
         </span>
       </Link>
 
-      <div className="hidden flex-none items-center gap-2 whitespace-nowrap text-[10px] leading-tight text-ink-secondary type-mono xl:flex">
+      <div className="hidden flex-none items-center gap-2 whitespace-nowrap text-xs leading-tight text-ink-secondary type-mono xl:flex">
         <span
           aria-hidden="true"
           className={`h-1.5 w-1.5 rounded-full ${
@@ -146,7 +146,7 @@ export function Header() {
               aria-label={option.ariaLabel}
               aria-pressed={isActive}
               onClick={() => setMode(option.mode)}
-              className={`inline-flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-[10px] font-bold leading-none whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:h-7 sm:gap-1.5 sm:rounded-[10px] sm:px-3 sm:text-[11px] ${
+              className={`inline-flex h-7 items-center justify-center gap-1 rounded-[8px] px-2 text-xs font-bold leading-none whitespace-nowrap transition-[color,background-color,box-shadow,transform] duration-[var(--duration-fast)] ease-[var(--ease-enter)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] active:scale-[0.96] sm:h-7 sm:gap-1.5 sm:rounded-[10px] sm:px-3 sm:text-xs ${
                 isActive
                   ? "bg-surface text-ink shadow-[0_1px_4px_var(--shadow-color)]"
                   : "text-ink-secondary hover:bg-surface/60 hover:text-ink"
@@ -185,7 +185,7 @@ export function Header() {
         ) : (
           <Sun aria-hidden="true" className="h-4 w-4" strokeWidth={1.7} />
         )}
-        <span className="hidden whitespace-nowrap text-[10px] font-bold type-mono lg:inline">
+        <span className="hidden whitespace-nowrap text-xs font-bold type-mono lg:inline">
           {themeLabel}
         </span>
       </button>

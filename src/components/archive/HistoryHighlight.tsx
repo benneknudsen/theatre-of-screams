@@ -69,13 +69,13 @@ export function HistoryHighlight() {
                 <FactText text={bestSurvivorLine} />
               </p>
             ) : null}
-            <p className="mt-3 type-mono text-[10px] text-ink-tertiary">
+            <p className="mt-3 type-mono text-xs text-ink-tertiary">
               {copy.history.highlight.note}
             </p>
           </div>
           <a
             href="#company-you-keep"
-            className="inline-flex min-h-11 shrink-0 items-center self-start rounded-full border border-hairline px-4 text-center text-[11px] font-bold text-ink transition-colors duration-[var(--duration-fast)] hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono"
+            className="inline-flex min-h-11 shrink-0 items-center self-start rounded-full border border-hairline px-4 text-center text-xs font-bold text-ink transition-colors duration-[var(--duration-fast)] hover:bg-surface-elevated focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono"
           >
             {copy.history.highlight.link}
           </a>

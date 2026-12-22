@@ -9,6 +9,7 @@ import {
   formatFullMillions,
   formatMillions,
   formatRelief,
+  largestLossId,
   scenarioValue,
   type AbyssScenario,
 } from "@/components/abyss/LossWaterfall";
@@ -60,6 +61,7 @@ export function FinancialAbyss() {
   const effectiveScenario: AbyssScenario = hasResultRelief
     ? "relegation"
     : scenario;
+  const largestId = largestLossId(losses, effectiveScenario);
   const total = SCENARIO_TOTALS[effectiveScenario] - relief;
 
   const scenarioName =
@@ -184,13 +186,13 @@ export function FinancialAbyss() {
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {losses.map((category, index) => {
               const value = scenarioValue(category, effectiveScenario);
-              const isBroadcast = category.id === "broadcast";
+              const isLargest = category.id === largestId;
 
               return (
                 <article
                   key={category.id}
                   className={`flex min-h-[208px] flex-col rounded-[18px] border border-[var(--audit-border)] p-5 transition-colors duration-[var(--duration-fast)] hover:border-[var(--audit-border-strong)] sm:p-6 ${
-                    isBroadcast
+                    isLargest
                       ? "bg-[var(--audit-elevated)] sm:col-span-2 lg:col-span-4"
                       : "bg-[var(--audit-surface)] lg:col-span-2"
                   }`}
@@ -203,10 +205,19 @@ export function FinancialAbyss() {
                       A.{String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
-                  <strong className="my-6 block type-mono text-[clamp(1.4rem,2.5vw,2.15rem)] leading-none font-bold tracking-[0.005em] whitespace-nowrap text-[var(--audit-alarm)]">
-                    {formatFullMillions(value)}
+                  <strong
+                    className={`mt-6 block type-mono text-[clamp(1.4rem,2.5vw,2.15rem)] leading-none font-bold tracking-[0.005em] whitespace-nowrap ${
+                      isLargest
+                        ? "text-[var(--audit-gold)]"
+                        : "text-[var(--audit-alarm)]"
+                    }`}
+                  >
+                    {formatMillions(value)}
                   </strong>
-                  <p className="mt-auto text-sm leading-relaxed text-[var(--audit-secondary)]">
+                  <p className="mt-2 type-mono text-xs text-[var(--audit-secondary)]">
+                    {formatFullMillions(value)}
+                  </p>
+                  <p className="mt-auto pt-6 text-sm leading-relaxed text-[var(--audit-secondary)]">
                     {category.detail}
                   </p>
                 </article>

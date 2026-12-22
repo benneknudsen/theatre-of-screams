@@ -1,7 +1,9 @@
 import copy from "../../../docs/design/copy.en.json";
 import type { AbyssScenario, LossCategory } from "@/lib/principal-losses";
+import { largestLossId } from "@/lib/largest-loss";
 
 export type { AbyssScenario, LossCategory };
+export { largestLossId };
 
 export {
   MITIGATION_RELIEF,
@@ -34,22 +36,42 @@ export function LossWaterfall({
   categories: LossCategory[];
   scenario: AbyssScenario;
 }) {
+  const largestId = largestLossId(categories, scenario);
+
   return (
     <div className="mt-8 border border-[var(--audit-border)] bg-[var(--audit-surface)] p-5 sm:p-6">
       <h3 className="type-mono text-xs text-[var(--audit-secondary)]">
         {copy.finance.chartLabel}
       </h3>
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[var(--audit-secondary)]">
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-2.5 shrink-0"
+            style={{ background: "var(--audit-gold)" }}
+          />
+          Largest loss
+        </span>
+        <span className="inline-flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="inline-block h-2.5 w-2.5 shrink-0"
+            style={{ background: "var(--audit-alarm)" }}
+          />
+          Other losses
+        </span>
+      </div>
 
       <div
         role="img"
-        aria-label={`${categories.length} categories of projected revenue losses`}
+        aria-label={`${categories.length} categories of projected revenue losses; gold marks the largest loss`}
         className="mt-6 grid gap-4"
       >
         {categories.map((category) => {
           const value = scenarioValue(category, scenario);
           const scale = Math.min(1, Math.abs(value) / ABSOLUTE_SCALE_MILLIONS);
           const fill =
-            category.id === "broadcast"
+            category.id === largestId
               ? "var(--audit-gold)"
               : "var(--audit-alarm)";
 

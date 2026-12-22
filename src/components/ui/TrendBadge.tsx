@@ -1,6 +1,5 @@
 import type { TrendIndicator } from "@/types/snapshot";
-
-type TrendTone = "positive" | "negative" | "neutral";
+import type { TrendTone } from "@/lib/trend-tone";
 
 const TONE_CLASS: Record<TrendTone, string> = {
   positive:
@@ -17,11 +16,11 @@ const ARROW: Record<TrendIndicator["direction"], string> = {
 
 export function TrendBadge({
   trend,
-  tone = "positive",
+  tone,
   className,
 }: {
   trend: TrendIndicator;
-  tone?: TrendTone;
+  tone: TrendTone;
   className?: string;
 }) {
   return (

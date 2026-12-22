@@ -21,6 +21,8 @@ import {
 } from "@/lib/match-notes";
 import { probabilityTrendNote } from "@/lib/season-facts";
 import { ordinal, status } from "@/lib/status";
+import { trendTone } from "@/lib/trend-tone";
+import { GAUGE_LABELS } from "@/lib/gauge-labels";
 import { TrendBadge } from "@/components/ui/TrendBadge";
 import type { TrendIndicator } from "@/types/snapshot";
 
@@ -29,6 +31,7 @@ const BASELINE_PROBABILITY = previousSimulation.relegationProbability;
 const GAUGE_CENTER = 170;
 const GAUGE_RADIUS = 143;
 const GAUGE_INNER_RADIUS = 118;
+const GAUGE_LABEL_RADIUS = 176;
 const TICK_COUNT = 60;
 
 const TICK_FRACTIONS = Array.from(
@@ -43,6 +46,39 @@ function polarPoint(radius: number, fraction: number) {
     x: (GAUGE_CENTER + Math.cos(angle) * radius).toFixed(2),
     y: (GAUGE_CENTER + Math.sin(angle) * radius).toFixed(2),
   };
+}
+
+function GaugeLabel({ fraction, label }: { fraction: number; label: string }) {
+  if (fraction === 0) {
+    return (
+      <text x={120} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">0</text>
+    );
+  }
+  if (fraction === 1) {
+    return (
+      <text x={220} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">100%</text>
+    );
+  }
+  if (fraction === 0.5) {
+    return (
+      <text x={170} y={343} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">50%</text>
+    );
+  }
+
+  const point = polarPoint(GAUGE_LABEL_RADIUS, fraction);
+  return (
+    <text
+      x={Number(point.x)}
+      y={Number(point.y)}
+      textAnchor="middle"
+      dominantBaseline="central"
+      fontSize={12}
+      fontFamily="var(--font-mono)"
+      fill="var(--text-secondary)"
+    >
+      {label}
+    </text>
+  );
 }
 
 const TICKER_REPEATS = 6;
@@ -201,9 +237,9 @@ function Gauge({ probability }: { probability: number }) {
           );
         })}
       </g>
-      <text x={120} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">0</text>
-      <text x={220} y={6} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">100%</text>
-      <text x={170} y={343} textAnchor="middle" fontSize={12} fontFamily="var(--font-mono)" fill="var(--text-secondary)">50%</text>
+      {GAUGE_LABELS.map(({ fraction, label }) => (
+        <GaugeLabel key={fraction} fraction={fraction} label={label} />
+      ))}
       <circle
         cx={marker.x}
         cy={marker.y}
@@ -267,7 +303,10 @@ function StatBento({
         <p className={`type-stat text-5xl tabular-nums ${toneClass}`}>{value}</p>
         {trend ? (
           <p className="mt-3">
-            <TrendBadge trend={trend} />
+            <TrendBadge
+              trend={trend}
+              tone={trendTone("current-position", trend.direction)}
+            />
           </p>
         ) : null}
         <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{note}</p>
@@ -365,7 +404,10 @@ export function HeroBarometer() {
 
           {relegationTrend ? (
             <div className="mt-2 flex flex-col items-center gap-2 border-t border-hairline pt-4">
-              <TrendBadge trend={relegationTrend} />
+              <TrendBadge
+                trend={relegationTrend}
+                tone={trendTone("relegation-probability", relegationTrend.direction)}
+              />
               <p className="text-center text-xs leading-relaxed text-ink-secondary type-mono">
                 {probabilityTrendNote(
                   relegationTrend,

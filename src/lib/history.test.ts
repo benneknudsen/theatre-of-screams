@@ -749,7 +749,17 @@ test("both languages follow the selected match count and keep Christmas outcomes
       assert.match(note, /25[. ]/);
       assert.match(note, /West Brom.*Sunderland.*Leicester.*Wolves/);
       assert.doesNotMatch(note, /2026\/27|%|\{\{/);
-      assert.match(fillTemplate(templates.target, facts), /40.*West Ham.*42.*2002\/03/);
+      const targetPoints = simulation.snapshots.current.rescueTarget?.points;
+      assert.ok(targetPoints, "committed simulation carries the current rescue target");
+      const targetLine = fillTemplate(templates.target, facts);
+      assert.ok(
+        targetLine.startsWith(
+          `${targetPoints} ${name === "copy.en.json" ? "points" : "point"}`,
+        ),
+        targetLine,
+      );
+      assert.match(targetLine, /(advisory rescue target|vejledende redningsmål)/);
+      assert.match(targetLine, /West Ham.*42.*2002\/03/);
     }
   }
 });
@@ -1362,6 +1372,32 @@ test("rescue copy follows the selected snapshot and labels missing forecasts (#6
   assert.equal(previousFacts.rescueTarget, String(previousTarget.points));
   assert.equal(previousFacts.rescuePointsNeeded, String(previousPath.pointsNeeded));
   assert.equal(previousFacts.rescueRemaining, String(previousPath.remainingMatches));
+  assert.equal(previousFacts.rescueRequiredPpg, previousPath.requiredPpg?.toFixed(2));
+  assert.equal(previousFacts.rescueCurrentPpg, previousPath.currentPpg?.toFixed(2));
+  assert.equal(previousFacts.targetPoints, String(previousTarget.points));
+
+  for (const [label, selectedFacts, path, target] of [
+    ["current", currentFacts, currentPath, currentTarget],
+    ["previous", previousFacts, previousPath, previousTarget],
+  ] as const) {
+    assert.equal(selectedFacts.targetPoints, String(target.points));
+    assert.ok(
+      selectedFacts.requiredPaceLine.includes(`${target.points} points`),
+      `${label}: ${selectedFacts.requiredPaceLine}`,
+    );
+    assert.ok(
+      selectedFacts.requiredPaceLine.includes(
+        `${path.pointsNeeded} needed`,
+      ),
+      `${label}: ${selectedFacts.requiredPaceLine}`,
+    );
+    assert.ok(
+      selectedFacts.requiredPaceLine.includes(
+        `${path.requiredPpg?.toFixed(2)} PPG from ${path.remainingMatches} fixtures`,
+      ),
+      `${label}: ${selectedFacts.requiredPaceLine}`,
+    );
+  }
 
   for (const name of ["copy.en.json", "copy.da.json"] as const) {
     const copy = copyFile(name) as {

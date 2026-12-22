@@ -51,8 +51,9 @@ const COPY_FACTS = copyFacts(status, simulation);
 
 function BreakingRibbon() {
   const { mode } = useSnapshot();
+  const facts = copyFacts(status, simulation, "en-GB", undefined, undefined, mode);
   const items = (mode === "current" ? copy.ribbonPost : copy.ribbon).map(
-    (item) => fillTemplate(item, COPY_FACTS),
+    (item) => fillTemplate(item, facts),
   );
 
   return (

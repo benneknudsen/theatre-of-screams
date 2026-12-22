@@ -3,7 +3,6 @@
 import { copyFacts, fillTemplate } from "@/lib/copy-facts";
 import { simulation } from "@/lib/simulation";
 import copy from "../../../docs/design/copy.en.json";
-import { requiredPpgFor } from "@/lib/data-transformer";
 import { status } from "@/lib/status";
 import type { CSSProperties } from "react";
 import { useSnapshot } from "@/context/SnapshotContext";
@@ -11,6 +10,7 @@ import { TrendBadge } from "@/components/ui/TrendBadge";
 import {
   fixtureCountLabel,
   requiredPaceTrend,
+  rescuePath,
   survivalBlock,
 } from "@/lib/season-facts";
 
@@ -48,12 +48,12 @@ function barStyle(ratio: number): CSSProperties {
   };
 }
 
-function formatPpg(value: number) {
-  return value.toFixed(2);
+function formatPpg(value: number | null) {
+  return value === null ? "—" : value.toFixed(2);
 }
 
 export function SurvivalMountain({ className }: { className?: string }) {
-  const { data, isPresentDay } = useSnapshot();
+  const { data, isPresentDay, mode } = useSnapshot();
   const {
     currentPpg,
     played,
@@ -63,11 +63,16 @@ export function SurvivalMountain({ className }: { className?: string }) {
     survivalTarget,
   } = data;
 
-  const currentRatio = Math.min(1, currentPpg / MAX_PPG);
+  const currentRatio =
+    currentPpg === null ? 0 : Math.min(1, currentPpg / MAX_PPG);
   const requiredRatio =
     requiredPpg === null ? 0 : Math.min(1, requiredPpg / MAX_PPG);
   const previous = status.form.previous;
-  const baseline = requiredPpgFor(previous.points, previous.played);
+  const baseline = rescuePath({
+    target: simulation.snapshots.previous.rescueTarget?.points,
+    points: previous.points,
+    played: previous.played,
+  }).requiredPpg;
   const paceTrend =
     requiredPpg === null || baseline === null
       ? { direction: "flat" as const, value: "—", label: "No fixtures remaining" }
@@ -75,7 +80,7 @@ export function SurvivalMountain({ className }: { className?: string }) {
   const requiredLabel = requiredPpg === null ? "—" : `${formatPpg(requiredPpg)} PPG`;
   const requiredAria =
     requiredPpg === null
-      ? "no required pace, no fixtures remaining"
+      ? "no required pace available"
       : `${formatPpg(requiredPpg)} required points per game`;
   const paceTone =
     paceTrend.direction === "down"
@@ -83,22 +88,28 @@ export function SurvivalMountain({ className }: { className?: string }) {
       : paceTrend.direction === "up"
         ? "negative"
         : "neutral";
-  const survival = survivalBlock({
-    points: data.points,
-    pointsNeeded,
-    remainingFixtures,
-    survivalTarget,
-  });
+  const survival =
+    survivalTarget !== null && pointsNeeded !== null
+      ? survivalBlock({
+          points: data.points,
+          pointsNeeded,
+          remainingFixtures,
+          survivalTarget,
+        })
+      : null;
+  const facts = copyFacts(status, simulation, "en-GB", undefined, undefined, mode);
 
   return (
     <article
       className={`bento-card flex flex-col p-6 sm:p-8 ${className ?? ""}`}
     >
-      <p className="type-eyebrow">The 40-Point Mountain</p>
+      <p className="type-eyebrow">The Survival Mountain</p>
       <h3 className="mt-3 text-3xl text-ink">Pace Against Survival</h3>
       <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
         {remainingFixtures > 0
-          ? `Current output against the pace needed from the remaining ${fixtureCountLabel(remainingFixtures)}.`
+          ? survivalTarget !== null
+            ? `Current output against the advisory pace needed from the remaining ${fixtureCountLabel(remainingFixtures)}.`
+            : "No forecast is available for this round, so no advisory pace is shown."
           : `The season is complete · ${played + remainingFixtures} fixtures played.`}
       </p>
 
@@ -193,24 +204,36 @@ export function SurvivalMountain({ className }: { className?: string }) {
 
       <div className="mt-4 flex items-end justify-between gap-4 border-t border-hairline pt-4">
         <div>
-          <p className="type-eyebrow">{survival.eyebrow}</p>
-          <p className="type-stat mt-1 text-4xl text-gold tabular-nums">
-            {survival.value}
-          </p>
-          {survival.sentence ? (
-            <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
-              {survival.sentence}
+          {survival ? (
+            <>
+              <p className="type-eyebrow">{survival.eyebrow}</p>
+              <p className="type-stat mt-1 text-4xl text-gold tabular-nums">
+                {survival.value}
+              </p>
+              {survival.sentence ? (
+                <p className="mt-1 text-sm leading-relaxed text-ink-secondary">
+                  {survival.sentence}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className="max-w-[34ch] text-sm leading-relaxed text-ink-secondary">
+              {copy.screams.rescueMissing}
             </p>
-          ) : null}
+          )}
         </div>
         <div className="text-right">
           <p className="type-eyebrow">Fixtures left</p>
           <p className="type-mono mt-1 text-sm text-ink tabular-nums">
-            {remainingFixtures} · Target {survivalTarget}
+            {survivalTarget !== null
+              ? `${remainingFixtures} · Target ${survivalTarget}`
+              : remainingFixtures}
           </p>
         </div>
       </div>
-    <a className="mt-4 block text-sm underline" href="https://www.premierleague.com/en/news/3932287">{fillTemplate(copy.history.target, copyFacts(status, simulation))}</a>
+    {survivalTarget !== null ? (
+      <a className="mt-4 block text-sm underline" href="https://www.premierleague.com/en/news/3932287">{fillTemplate(copy.history.target, facts)}</a>
+    ) : null}
     </article>
   );
 }

@@ -36,6 +36,7 @@
     "Last three points: {{previousLastWinDate}} · {{previousLastWinLine}}",
     "{{previousFirstThreeConceded}} goals conceded in the manager's first three matches",
     "{{previousProbability}}% chance of relegation",
+    "{{requiredPaceLine}}",
     "{{previousSafetyPhrase}} in {{previousOrdinalPosition}}",
     "Bottom club: {{previousBottomPhrase}}",
     "{{previousReliefLabel}}"
@@ -117,7 +118,7 @@
     "christmasTitle": "Bottom at Christmas",
     "christmas": "In 1992/93–2025/26, {{christmasDown}} of {{christmasCount}} teams bottom on 25 December (UK time) went down. The survivors were {{christmasFirstThree}} and {{christmasLast}}.",
     "previousPace": "Previous snapshot",
-    "target": "{{targetPoints}} points is a target. West Ham went down with 42 in 2002/03.",
+    "target": "{{targetPoints}} points is the advisory rescue target — model-derived, not a guarantee. West Ham went down with 42 in 2002/03.",
     "mismatch": "History covers the latest completed round only; the comparison is hidden for this snapshot.",
     "noComparable": "No comparable clubs sit at or below this points line in the completed seasons.",
     "highlight": {

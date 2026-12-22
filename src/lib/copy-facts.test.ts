@@ -20,6 +20,8 @@ import {
   grossExposure,
   probabilityTrend,
   probabilityTrendNote,
+  rescuePath,
+  survivalBlock,
 } from "./season-facts.ts";
 import type { FormEntry, Status, StatusTableRow } from "./status.ts";
 import type { Simulation } from "./simulation.ts";
@@ -388,6 +390,58 @@ function md16Status(): Status {
   });
 }
 
+const FORM_MD16_SURVIVAL = formEntry({
+  played: 16,
+  points: 11,
+  won: 2,
+  drawn: 5,
+  lost: 9,
+  goalsFor: 21,
+  goalsAgainst: 35,
+  lastFive: [
+    {
+      gameweek: 16,
+      opponent: "Arsenal",
+      atHome: false,
+      score: "2-3",
+      goalsFor: 2,
+      goalsAgainst: 3,
+      outcome: "L",
+    },
+  ],
+  lastWin: {
+    gameweek: 14,
+    opponent: "Coventry City",
+    atHome: true,
+    score: "3-1",
+    kickoff: 1796488500000,
+  },
+  winlessRun: 2,
+  concededLastThree: 6,
+  manager: {
+    firstGameweek: 11,
+    matches: 6,
+    points: 3,
+    conceded: 16,
+    firstThree: { points: 0, conceded: 10 },
+  },
+});
+
+/** MD16 status on eleven points after sixteen matches, previous MD15 on eleven. */
+function md16SurvivalStatus(): Status {
+  return {
+    ...md15Status(),
+    gameweek: 16,
+    previousGameweek: 15,
+    played: 16,
+    points: 11,
+    form: {
+      previous: FORM_MD15,
+      current: FORM_MD16_SURVIVAL,
+    },
+  };
+}
+
 function simulationFixture(
   previousThrough: number,
   currentThrough: number,
@@ -396,16 +450,23 @@ function simulationFixture(
   delta: number,
   round?: Simulation["round"],
 ): Simulation {
-  const snapshot = (throughGameweek: number, relegationProbability: number) => ({
-    throughGameweek,
-    matchesPlayed: throughGameweek * 10,
-    remainingFixtures: 380 - throughGameweek * 10,
-    pointsAtCutoff: 11,
-    positionAtCutoff: 19,
-    relegationProbability,
-    expectedPoints: 41.7,
-    meanPosition: 16.04,
-  });
+  const snapshot = (throughGameweek: number, relegationProbability: number) => {
+    const rescueTarget =
+      throughGameweek >= 16
+        ? { points: 39, median: 38, runs: 10000 }
+        : { points: 40, median: 39, runs: 10000 };
+    return {
+      throughGameweek,
+      matchesPlayed: throughGameweek * 10,
+      remainingFixtures: 380 - throughGameweek * 10,
+      pointsAtCutoff: 11,
+      positionAtCutoff: 19,
+      relegationProbability,
+      expectedPoints: 41.7,
+      meanPosition: 16.04,
+      rescueTarget,
+    };
+  };
 
   return {
     model: {
@@ -701,6 +762,184 @@ test("copyFacts follows the MD16 win fixture", () => {
   assert.equal(md16Facts.played, "16");
   assert.equal(md16Facts.points, "14");
   assert.equal(md16Facts.lastScore, "0–2");
+});
+
+test("MD16 current and MD15 previous share one snapshot rescue target across ticker, mountain and 05 (#72)", () => {
+  const status16 = md16SurvivalStatus();
+  const simulation16 = md16Simulation();
+  const en = copyFile("copy.en.json") as {
+    ribbon: string[];
+    ribbonPost: string[];
+    history: Record<string, string>;
+    screams: Record<string, string>;
+  };
+  const da = copyFile("copy.da.json") as {
+    ribbon: string[];
+    ribbonPost: string[];
+    history: Record<string, string>;
+    screams: Record<string, string>;
+  };
+
+  const currentFacts = copyFacts(
+    status16,
+    simulation16,
+    "en-GB",
+    undefined,
+    undefined,
+    "current",
+  );
+  assert.equal(currentFacts.rescueTarget, "39");
+  assert.equal(currentFacts.rescuePointsNeeded, "28");
+  assert.equal(currentFacts.rescueRemaining, "22");
+  assert.equal(currentFacts.rescueRequiredPpg, "1.27");
+  assert.equal(currentFacts.rescueCurrentPpg, "0.69");
+  assert.equal(
+    currentFacts.requiredPaceLine,
+    "Advisory rescue target (model-derived, no guarantee): 39 points · 28 needed · 1.27 PPG from 22 fixtures",
+  );
+  assert.equal(currentFacts.targetPoints, "39");
+
+  const currentPath = rescuePath({ target: 39, points: 11, played: 16 });
+  assert.deepEqual(
+    survivalBlock({
+      points: status16.points,
+      pointsNeeded: currentPath.pointsNeeded ?? -1,
+      remainingFixtures: currentPath.remainingMatches,
+      survivalTarget: currentPath.target ?? -1,
+    }),
+    { eyebrow: "Points still required", value: 28, sentence: null },
+  );
+  assert.equal(
+    fillTemplate(en.screams.rescueReady, currentFacts),
+    "The advisory target is 39 points. United need 28 more from 22 matches — 1.27 points per match, against 0.69 so far.",
+  );
+  assert.equal(fillTemplate(da.screams.rescueReady, currentFacts), "Det vejledende mål er 39 point. United mangler 28 point i 22 kampe — 1.27 point pr. kamp mod 0.69 hidtil.");
+  assert.ok(
+    fillTemplate(en.history.target, currentFacts).startsWith(
+      "39 points is the advisory rescue target",
+    ),
+  );
+  assert.ok(
+    fillTemplate(da.history.target, currentFacts).startsWith(
+      "39 point er det vejledende redningsmål",
+    ),
+  );
+
+  const previousFacts = copyFacts(
+    status16,
+    simulation16,
+    "en-GB",
+    undefined,
+    undefined,
+    "previous",
+  );
+  assert.equal(previousFacts.rescueTarget, "40");
+  assert.equal(previousFacts.rescuePointsNeeded, "29");
+  assert.equal(previousFacts.rescueRemaining, "23");
+  assert.equal(previousFacts.rescueRequiredPpg, "1.26");
+  assert.equal(previousFacts.rescueCurrentPpg, "0.73");
+  assert.equal(
+    previousFacts.requiredPaceLine,
+    "Advisory rescue target (model-derived, no guarantee): 40 points · 29 needed · 1.26 PPG from 23 fixtures",
+  );
+  assert.equal(previousFacts.targetPoints, "40");
+
+  const previousPath = rescuePath({ target: 40, points: 11, played: 15 });
+  assert.deepEqual(
+    survivalBlock({
+      points: status16.form.previous.points,
+      pointsNeeded: previousPath.pointsNeeded ?? -1,
+      remainingFixtures: previousPath.remainingMatches,
+      survivalTarget: previousPath.target ?? -1,
+    }),
+    { eyebrow: "Points still required", value: 29, sentence: null },
+  );
+  assert.equal(
+    fillTemplate(en.screams.rescueReady, previousFacts),
+    "The advisory target is 40 points. United need 29 more from 23 matches — 1.26 points per match, against 0.73 so far.",
+  );
+  assert.equal(fillTemplate(da.screams.rescueReady, previousFacts), "Det vejledende mål er 40 point. United mangler 29 point i 23 kampe — 1.26 point pr. kamp mod 0.73 hidtil.");
+  assert.ok(
+    fillTemplate(en.history.target, previousFacts).startsWith(
+      "40 points is the advisory rescue target",
+    ),
+  );
+
+  for (const ribbon of [en.ribbonPost, da.ribbonPost]) {
+    assert.ok(
+      ribbon.some((line) => line.includes("{{requiredPaceLine}}")),
+      "current ribbon carries the selected required pace line",
+    );
+  }
+  for (const ribbon of [en.ribbon, da.ribbon]) {
+    assert.ok(
+      ribbon.some((line) => line.includes("{{requiredPaceLine}}")),
+      "previous ribbon carries the selected required pace line",
+    );
+  }
+
+  const hero = readFileSync(
+    ROOT.pathname + "src/components/sections/HeroBarometer.tsx",
+    "utf8",
+  );
+  assert.ok(
+    hero.includes('copyFacts(status, simulation, "en-GB", undefined, undefined, mode)'),
+    "the hero ticker reads facts for the selected snapshot mode",
+  );
+  const mountain = readFileSync(
+    ROOT.pathname + "src/components/radar/SurvivalMountain.tsx",
+    "utf8",
+  );
+  for (const needle of [
+    "rescuePath({",
+    "survivalBlock({",
+    "copyFacts(status, simulation, \"en-GB\", undefined, undefined, mode)",
+    "copy.history.target",
+  ]) {
+    assert.ok(mountain.includes(needle), `SurvivalMountain needs ${needle}`);
+  }
+});
+
+test("a missing rescue forecast is explicit in the ticker and mountain, never a guessed target (#72)", () => {
+  const missing = JSON.parse(JSON.stringify(md16Simulation())) as Simulation;
+  delete missing.snapshots.current.rescueTarget;
+  delete missing.snapshots.previous.rescueTarget;
+
+  for (const mode of ["current", "previous"] as const) {
+    const missingFacts = copyFacts(
+      md16SurvivalStatus(),
+      missing,
+      "en-GB",
+      undefined,
+      undefined,
+      mode,
+    );
+    assert.equal(
+      missingFacts.requiredPaceLine,
+      "No advisory rescue target forecast for this round — no required pace shown",
+    );
+    assert.equal(missingFacts.rescueTarget, "");
+    assert.equal(missingFacts.targetPoints, "");
+    assert.equal(missingFacts.rescueRequiredPpg, "");
+  }
+});
+
+test("a reached advisory target reads as met without negative points (#72)", () => {
+  const facts = copyFacts(
+    {
+      ...md16SurvivalStatus(),
+      points: 45,
+      form: {
+        previous: { ...FORM_MD15, points: 44, played: 30 },
+        current: { ...FORM_MD16_SURVIVAL, points: 45, played: 30 },
+      },
+    },
+    md16Simulation(),
+  );
+  assert.equal(facts.rescuePointsNeeded, "0");
+  assert.equal(facts.rescueRequiredPpg, "0.00");
+  assert.ok(facts.requiredPaceLine.includes("39 points — met"), facts.requiredPaceLine);
+  assert.ok(!facts.requiredPaceLine.includes("-"), facts.requiredPaceLine);
 });
 
 test("copyFacts provides every required placeholder key on every fixture", () => {
@@ -1222,7 +1461,7 @@ test("at season end no pace sentence reads 0.00 PPG from 0 fixtures (AC54)", () 
   // Mid-season the pace line still carries the real required pace.
   assert.equal(
     facts.requiredPaceLine,
-    "Required survival pace: 1.26 PPG from 23 fixtures",
+    "Advisory rescue target (model-derived, no guarantee): 40 points · 29 needed · 1.26 PPG from 23 fixtures",
   );
 });
 
@@ -1414,7 +1653,7 @@ test("one fixture remaining is singular in every pace sentence (AC71)", () => {
 
   assert.equal(
     oneFacts.requiredPaceLine,
-    "Required survival pace: 3.00 PPG from 1 fixture",
+    "Advisory rescue target (model-derived, no guarantee): 40 points · 3 needed · 3.00 PPG from 1 fixture",
   );
   assert.ok(!oneFacts.requiredPaceLine.includes("1 fixtures"));
 });

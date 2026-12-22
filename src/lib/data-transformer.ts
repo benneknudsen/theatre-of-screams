@@ -1,13 +1,15 @@
+import raw from "../data/simulation.json" with { type: "json" };
 import type { MatchResult, StandingsResponse } from "@/lib/types/premier-league";
 import type {
   MatchWin,
   SnapshotData,
   SnapshotMode,
 } from "@/types/snapshot";
-import { previousNextMatch } from "./season-facts.ts";
+import { previousNextMatch, rescuePath } from "./season-facts.ts";
+import type { Simulation } from "./simulation.ts";
 import { status, type FormEntry } from "./status.ts";
 
-export const SURVIVAL_TARGET = 40;
+const COMMITTED_SIMULATION = raw as Simulation;
 export const TOTAL_FIXTURES = 38;
 
 const MS_PER_DAY = 86_400_000;
@@ -101,29 +103,21 @@ function daysBetween(fromISO: string, toISO: string): number {
   return Math.max(0, Math.round((to - from) / MS_PER_DAY));
 }
 
-/**
- * Points per game still required over the fixtures left, or null when there
- * are none: dividing by zero remaining fixtures must never surface as
- * Infinity on the page.
- */
-export function requiredPpgFor(points: number, played: number): number | null {
-  const remainingFixtures = TOTAL_FIXTURES - played;
-  if (remainingFixtures <= 0) return null;
-  const pointsNeeded = Math.max(0, SURVIVAL_TARGET - points);
-  return roundToTwo(pointsNeeded / remainingFixtures);
-}
-
 function computeSnapshotData(
   baseline: SnapshotBaseline,
   source: "live" | "snapshot",
+  simulation: Simulation,
 ): SnapshotData {
-  const remainingFixtures = TOTAL_FIXTURES - baseline.played;
-  const pointsNeeded = Math.max(0, SURVIVAL_TARGET - baseline.points);
-  // A snapshot before the season's first match has played nothing:
-  // dividing by zero matches must never surface as NaN.
-  const currentPpg =
-    baseline.played > 0 ? roundToTwo(baseline.points / baseline.played) : 0;
-  const requiredPpg = requiredPpgFor(baseline.points, baseline.played);
+  const selectedSnapshot =
+    baseline.mode === "previous"
+      ? simulation.snapshots.previous
+      : simulation.snapshots.current;
+  const rescue = rescuePath({
+    target: selectedSnapshot?.rescueTarget?.points,
+    points: baseline.points,
+    played: baseline.played,
+    totalMatches: TOTAL_FIXTURES,
+  });
   const daysSinceLastWin = baseline.lastWin
     ? daysBetween(baseline.lastWin.date, baseline.referenceDate)
     : 0;
@@ -140,13 +134,15 @@ function computeSnapshotData(
     goalsFor: baseline.goalsFor,
     goalsAgainst: baseline.goalsAgainst,
     goalDifference: baseline.goalsFor - baseline.goalsAgainst,
-    survivalTarget: SURVIVAL_TARGET,
-    remainingFixtures,
-    pointsNeeded,
-    currentPpg,
-    requiredPpg,
+    survivalTarget: rescue.target,
+    remainingFixtures: rescue.remainingMatches,
+    pointsNeeded: rescue.pointsNeeded,
+    currentPpg: rescue.currentPpg,
+    requiredPpg: rescue.requiredPpg,
     ppgGap:
-      requiredPpg === null ? null : roundToTwo(requiredPpg - currentPpg),
+      rescue.requiredPpg !== null && rescue.currentPpg !== null
+        ? roundToTwo(rescue.requiredPpg - rescue.currentPpg)
+        : null,
     daysSinceLastWin,
     droughtBroken: baseline.lastWin !== null && daysSinceLastWin === 0,
     lastWinMargin: baseline.lastWin?.margin ?? 0,
@@ -156,10 +152,12 @@ function computeSnapshotData(
   };
 }
 
-export function buildSnapshotData(): Record<SnapshotMode, SnapshotData> {
+export function buildSnapshotData(
+  simulation: Simulation = COMMITTED_SIMULATION,
+): Record<SnapshotMode, SnapshotData> {
   return {
-    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot"),
-    current: computeSnapshotData(CURRENT_BASELINE, "snapshot"),
+    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot", simulation),
+    current: computeSnapshotData(CURRENT_BASELINE, "snapshot", simulation),
   };
 }
 
@@ -217,13 +215,14 @@ function baselineFromStandings(
 export function transformSnapshotData(
   input: SnapshotTransformInput = {},
   source: "live" | "snapshot" = "snapshot",
+  simulation: Simulation = COMMITTED_SIMULATION,
 ): Record<SnapshotMode, SnapshotData> {
   const currentBaseline = input.standings
     ? baselineFromStandings(input.standings, input.results)
     : CURRENT_BASELINE;
 
   return {
-    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot"),
-    current: computeSnapshotData(currentBaseline, source),
+    previous: computeSnapshotData(PREVIOUS_BASELINE, "snapshot", simulation),
+    current: computeSnapshotData(currentBaseline, source, simulation),
   };
 }

@@ -8,6 +8,7 @@ import {
   previousNextMatch,
   reliefLabelFor,
   rescuePath,
+  type RescuePath,
 } from "./season-facts.ts";
 import {
   SCENARIO_TOTALS,
@@ -45,7 +46,6 @@ import {
  * components resolve their strings with `fillTemplate`.
  */
 
-const SURVIVAL_TARGET = 40;
 const TOTAL_FIXTURES = 38;
 const TOTAL_TEAMS = 20;
 const RELEGATION_PLACES = 3;
@@ -148,11 +148,24 @@ function outcomeTag(outcome: OutcomeWord): string {
   return "Another defeat";
 }
 
-function requiredPpg(points: number, played: number): number | null {
-  const remaining = TOTAL_FIXTURES - played;
-  return remaining > 0
-    ? Math.max(0, SURVIVAL_TARGET - points) / remaining
-    : null;
+function requiredPaceLineFor(rescue: RescuePath): string {
+  if (rescue.remainingMatches <= 0) return SEASON_COMPLETE;
+  if (
+    !rescue.hasForecast ||
+    rescue.target === null ||
+    rescue.pointsNeeded === null
+  ) {
+    return "No advisory rescue target forecast for this round — no required pace shown";
+  }
+  if (rescue.targetReached) {
+    return `Advisory rescue target: ${rescue.target} points — met · no more points required from ${fixtureCountLabel(rescue.remainingMatches)}`;
+  }
+  const required =
+    rescue.requiredPpg === null ? "—" : `${rescue.requiredPpg.toFixed(2)} PPG`;
+  if (rescue.impossible) {
+    return `Advisory rescue target (model-derived, no guarantee): ${rescue.target} points is out of reach · ${rescue.pointsNeeded} needed from ${fixtureCountLabel(rescue.remainingMatches)} at ${required}`;
+  }
+  return `Advisory rescue target (model-derived, no guarantee): ${rescue.target} points · ${rescue.pointsNeeded} needed · ${required} from ${fixtureCountLabel(rescue.remainingMatches)}`;
 }
 
 function lastWinMatch(entry: FormEntry): MatchLike | null {
@@ -228,9 +241,7 @@ export function copyFacts(
     belowPoints: previousBelowRow?.points,
   });
 
-  const requiredPpgValue = requiredPpg(status.points, status.played);
   const round = simulation.round;
-  const remainingFixturesValue = Math.max(0, TOTAL_FIXTURES - status.played);
 
   const previousNext = previousNextMatch(status);
 
@@ -287,10 +298,7 @@ export function copyFacts(
 
     // Full pace sentences, so the season-complete case can replace the
     // sentence instead of rendering a pace from 0 fixtures (AC54).
-    requiredPaceLine:
-      remainingFixturesValue > 0 && requiredPpgValue !== null
-        ? `Required survival pace: ${requiredPpgValue.toFixed(2)} PPG from ${fixtureCountLabel(remainingFixturesValue)}`
-        : SEASON_COMPLETE,
+    requiredPaceLine: requiredPaceLineFor(rescue),
 
     // Simulated-season count from the run itself (`model.runs` in
     // simulation.json, written by simulate-season.mjs), formatted for the
@@ -372,7 +380,8 @@ export function copyFacts(
 
     // Audited FY2025 balance-sheet figures (Form 20-F), not match facts:
     // they live here so copy files carry no amounts of their own.
-    targetPoints: String(SURVIVAL_TARGET),
+    targetPoints:
+      rescue.hasForecast && rescue.target !== null ? String(rescue.target) : "",
     christmasCount: String(christmas.lastSeason - christmas.firstSeason + 1),
     christmasDown: String(christmas.lastSeason - christmas.firstSeason + 1 - christmas.survivors.length),
     christmasFirstThree: christmas.survivors.slice(0, -1).join(", "),

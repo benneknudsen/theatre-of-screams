@@ -556,6 +556,20 @@ test("path to survival: target 39, 11 points after 16 matches gives 28 on 22, 1.
   assert.equal(path.currentPpg?.toFixed(2), "0.69");
 });
 
+test("previous snapshot target 40 from 11 points after 15 gives 29 on 23, 1.26 vs 0.73 (#72)", () => {
+  const path = rescuePath({ target: 40, points: 11, played: 15 });
+  assert.equal(path.hasForecast, true);
+  assert.equal(path.target, 40);
+  assert.equal(path.pointsNeeded, 29);
+  assert.equal(path.remainingMatches, 23);
+  assert.equal(path.requiredPpg, 1.26);
+  assert.equal(path.currentPpg, 0.73);
+  assert.equal(path.targetReached, false);
+  assert.equal(path.impossible, false);
+  assert.equal(path.requiredPpg?.toFixed(2), "1.26");
+  assert.equal(path.currentPpg?.toFixed(2), "0.73");
+});
+
 test("rescue path guards zero games, zero played, reached, impossible and missing forecasts (#68 AC7)", () => {
   const seasonOver = rescuePath({ target: 39, points: 30, played: 38 });
   assert.equal(seasonOver.remainingMatches, 0);

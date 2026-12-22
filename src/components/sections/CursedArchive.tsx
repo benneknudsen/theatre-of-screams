@@ -84,7 +84,7 @@ export function CursedArchive() {
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             <article className="bento-card p-5 sm:p-6">
               <p className="type-stat text-4xl text-alarm tabular-nums">
-                {data.currentPpg.toFixed(2)}
+                {data.currentPpg === null ? "—" : data.currentPpg.toFixed(2)}
               </p>
               <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
                 Current points per game after {data.played} matches.

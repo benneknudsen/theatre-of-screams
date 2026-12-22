@@ -123,7 +123,11 @@
     "noComparable": "Ingen sammenlignelige klubber ligger på eller under denne pointlinje i de afsluttede sæsoner.",
     "highlight": {
       "eyebrow": "Observeret historik · ikke en prognose",
-      "comparison": "I {{historySeasonCount}} afsluttede sæsoner ({{historyWindowStart}}–{{historyWindowEnd}}) rykkede {{historyRelegated}} af {{historyClubsAtOrBelow}} klubber på eller under {{historyPointsLine}} point efter {{historyStage}} kampe ned — efter spillerunde {{historyRound}}.",
+      "books": "Historikbøgerne",
+      "comparison": "Det vil sige {{historyRelegated}} af {{historyClubsAtOrBelow}} klubber.",
+      "rateLabel": "af klubberne på eller under {{historyPointsLine}} point efter {{historyStage}} kampe rykkede ned",
+      "rateScope": "{{historySeasonCount}} afsluttede sæsoner, {{historyWindowStart}}–{{historyWindowEnd}}",
+      "rateNote": "Observeret historik — ikke modellens prognose.",
       "bestSurvivor": "Bedste overlever: {{historyBestSurvivorClub}} ({{historyBestSurvivorSeason}}), sluttede på {{historyBestSurvivorFinalPosition}}. pladsen.",
       "link": "Hop til den fulde sammenligning"
     },

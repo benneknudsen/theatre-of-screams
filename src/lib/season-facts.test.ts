@@ -17,6 +17,7 @@ import {
   probabilityTrend,
   probabilityTrendNote,
   reliefLabelFor,
+  rescuePath,
   requiredPaceTrend,
   revalidationAnnouncement,
   seasonRecord,
@@ -807,11 +808,21 @@ test("one remaining fixture is singular everywhere (AC71)", () => {
   assert.equal(fixtureCountLabel(23), "23 fixtures");
 });
 
-test("Arsenal changed the displayed requirement by 0.06 PPG", async () => {
-  const { requiredPpgFor } = await import("./data-transformer.ts");
-  const before = requiredPpgFor(11, 15);
-  const after = requiredPpgFor(11, 16);
-  assert.equal(before, 1.26);
-  assert.equal(after, 1.32);
-  assert.equal(requiredPaceTrend(after, before).value, "+0.06");
+test("the snapshot's advisory target sets the displayed requirement (#72)", () => {
+  const before = rescuePath({ target: 40, points: 11, played: 15 });
+  const after = rescuePath({ target: 39, points: 11, played: 16 });
+  assert.equal(before.requiredPpg, 1.26);
+  assert.equal(after.requiredPpg, 1.27);
+  assert.equal(
+    before.requiredPpg,
+    Math.round((29 / 23) * 100) / 100,
+  );
+  assert.equal(
+    after.requiredPpg,
+    Math.round((28 / 22) * 100) / 100,
+  );
+  assert.equal(
+    requiredPaceTrend(after.requiredPpg ?? 0, before.requiredPpg ?? 0).value,
+    "+0.01",
+  );
 });

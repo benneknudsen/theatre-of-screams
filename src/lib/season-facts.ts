@@ -367,8 +367,8 @@ function roundToHundredth(value: number): number {
 }
 
 /**
- * The path to the advisory rescue target, separate from the 40-point model
- * and the relegation probability. Guards: missing target (no guessed numbers),
+ * The path to the advisory rescue target, separate from the relegation
+ * probability. Guards: missing target (no guessed numbers),
  * zero remaining matches (no division), zero matches played (no division),
  * negative requirements (target reached -> 0), and impossible targets
  * (points needed greater than 3 * remaining matches).

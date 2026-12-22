@@ -36,6 +36,7 @@
     "Seneste tre point: {{previousLastWinDate}} · {{previousLastWinLine}}",
     "{{previousFirstThreeConceded}} indkasserede mål i managerens første tre kampe",
     "{{previousProbability}}% risiko for nedrykning",
+    "{{requiredPaceLine}}",
     "{{previousSafetyPhrase}} på {{previousPosition}}. pladsen",
     "Bund: {{previousBottomPhrase}}",
     "{{previousReliefLabel}}"
@@ -117,7 +118,7 @@
     "christmasTitle": "Sidst i julen",
     "christmas": "I 1992/93–2025/26 rykkede {{christmasDown}} af {{christmasCount}} bundhold den 25. december (britisk tid) ned. Disse hold klarede sig: {{christmasFirstThree}} og {{christmasLast}}.",
     "previousPace": "Forrige opgørelse",
-    "target": "{{targetPoints}} point er et mål. West Ham rykkede ned med 42 i 2002/03.",
+    "target": "{{targetPoints}} point er det vejledende redningsmål — modelafledt, ikke en garanti. West Ham rykkede ned med 42 i 2002/03.",
     "mismatch": "Historikken dækker kun den senest afsluttede runde; sammenligningen er skjult for dette øjebliksbillede.",
     "noComparable": "Ingen sammenlignelige klubber ligger på eller under denne pointlinje i de afsluttede sæsoner.",
     "highlight": {

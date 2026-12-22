@@ -5,10 +5,7 @@ import test from "node:test";
 import simulationRaw from "../data/simulation.json" with { type: "json" };
 import { absurdFacts } from "./absurd-facts.ts";
 import { copyFacts, fillTemplate } from "./copy-facts.ts";
-import {
-  requiredPpgFor,
-  transformSnapshotData,
-} from "./data-transformer.ts";
+import { transformSnapshotData } from "./data-transformer.ts";
 import { splitFactNumbers } from "./fact-tokens.ts";
 import { dropZoneRows } from "./league-table.ts";
 import { roundSumsToDelta } from "./round-decomposition.ts";
@@ -16,6 +13,7 @@ import type { Simulation } from "./simulation.ts";
 import {
   managerPpgFor,
   previousNextMatch,
+  rescuePath,
   showNextFixture,
 } from "./season-facts.ts";
 import { resultLine, status, type FormEntry, type Status } from "./status.ts";
@@ -414,11 +412,41 @@ test("transformSnapshotData keeps each committed last result in its own perspect
 });
 
 test("with no fixtures left the required pace is null, never Infinity (AC37)", () => {
-  assert.equal(requiredPpgFor(11, 38), null);
-  assert.equal(requiredPpgFor(11, 39), null);
-  assert.equal(requiredPpgFor(40, 38), null);
-  assert.equal(requiredPpgFor(11, 15), 1.26);
-  assert.ok(Number.isFinite(requiredPpgFor(11, 15) ?? Number.NaN));
+  for (const target of [39, 40]) {
+    const seasonOver = rescuePath({ target, points: 11, played: 38 });
+    assert.equal(seasonOver.remainingMatches, 0);
+    assert.equal(seasonOver.requiredPpg, null);
+    assert.equal(rescuePath({ target, points: 11, played: 39 }).requiredPpg, null);
+  }
+  assert.equal(rescuePath({ target: 39, points: 11, played: 16 }).requiredPpg, 1.27);
+  const previous = rescuePath({ target: 40, points: 11, played: 15 });
+  assert.equal(previous.requiredPpg, 1.26);
+  assert.ok(Number.isFinite(previous.requiredPpg ?? Number.NaN));
+});
+
+test("snapshot data derives target, points needed and pace from its own rescueTarget (#72)", () => {
+  const snapshots = transformSnapshotData();
+
+  for (const mode of ["previous", "current"] as const) {
+    if (mode === "previous" && !previousSnapshotApplies(status)) continue;
+    const form = status.form[mode];
+    const target = simulation.snapshots[mode].rescueTarget?.points;
+    const path = rescuePath({
+      target,
+      points: form.points,
+      played: form.played,
+    });
+    const snapshot = snapshots[mode];
+
+    assert.equal(snapshot.survivalTarget, path.target);
+    assert.equal(snapshot.pointsNeeded, path.pointsNeeded);
+    assert.equal(snapshot.requiredPpg, path.requiredPpg);
+    assert.equal(snapshot.remainingFixtures, path.remainingMatches);
+    assert.equal(snapshot.currentPpg, path.currentPpg);
+    assert.equal(snapshot.ppgGap, path.requiredPpg !== null && path.currentPpg !== null
+      ? Math.round((path.requiredPpg - path.currentPpg) * 100) / 100
+      : null);
+  }
 });
 
 test("the committed absurd facts are at least five distinct, number-led sentences that reassemble", () => {

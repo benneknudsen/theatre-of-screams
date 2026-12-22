@@ -12,7 +12,7 @@ import { status } from "@/lib/status";
  * The advisory road to survival in section 05. It always reads the selected
  * snapshot (current or previous) and shows an explicit missing-forecast
  * message rather than guessing when that snapshot has no rescue target.
- * It never touches the relegation probability or the 40-point model.
+ * It never touches the relegation probability or the fixed-point model.
  */
 export function SurvivalPath() {
   const { isPresentDay } = useSnapshot();

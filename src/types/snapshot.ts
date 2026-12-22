@@ -43,10 +43,10 @@ export interface SnapshotData {
   goalsFor: number;
   goalsAgainst: number;
   goalDifference: number;
-  survivalTarget: number;
+  survivalTarget: number | null;
   remainingFixtures: number;
-  pointsNeeded: number;
-  currentPpg: number;
+  pointsNeeded: number | null;
+  currentPpg: number | null;
   requiredPpg: number | null;
   ppgGap: number | null;
   daysSinceLastWin: number;

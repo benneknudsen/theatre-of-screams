@@ -28,14 +28,17 @@ import type {
   SnapshotMode,
 } from "@/types/snapshot";
 
-const SNAPSHOT_DATA = buildSnapshotData();
-const COPY_FACTS = copyFacts(status, simulation);
+const SNAPSHOT_DATA = buildSnapshotData(simulation);
+const COPY_FACTS: Record<SnapshotMode, Record<string, string>> = {
+  previous: copyFacts(status, simulation, "en-GB", undefined, undefined, "previous"),
+  current: copyFacts(status, simulation, "en-GB", undefined, undefined, "current"),
+};
 
 const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   previous: {
     mode: "previous",
-    announcement: fillTemplate(copy.snapshots.previous.announcement, COPY_FACTS),
-    headerStatus: fillTemplate(copy.snapshots.previous.headerStatus, COPY_FACTS),
+    announcement: fillTemplate(copy.snapshots.previous.announcement, COPY_FACTS.previous),
+    headerStatus: fillTemplate(copy.snapshots.previous.headerStatus, COPY_FACTS.previous),
     heroLead: eraLeadFor(status.form.previous),
     metrics: [
       {
@@ -57,8 +60,8 @@ const SNAPSHOT_CONTENT: Record<SnapshotMode, SnapshotContent> = {
   },
   current: {
     mode: "current",
-    announcement: fillTemplate(copy.snapshots.current.announcement, COPY_FACTS),
-    headerStatus: fillTemplate(copy.snapshots.current.headerStatus, COPY_FACTS),
+    announcement: fillTemplate(copy.snapshots.current.announcement, COPY_FACTS.current),
+    headerStatus: fillTemplate(copy.snapshots.current.headerStatus, COPY_FACTS.current),
     heroLead: leadFor(status),
     metrics: [
       {

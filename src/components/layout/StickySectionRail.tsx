@@ -1,15 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { getLenis } from "./SmoothScroll";
-
-const SECTIONS = [
-  { id: "section-collapse", index: "01", label: "The Collapse" },
-  { id: "section-radar", index: "02", label: "Crisis Radar" },
-  { id: "section-abyss", index: "03", label: "The Abyss" },
-  { id: "section-table", index: "04", label: "The Drop Zone" },
-  { id: "section-screams", index: "05", label: "Stats & records" },
-] as const;
+import { useEffect, useRef, useState } from "react";
+import { SECTION_NAV as SECTIONS, resolveActiveSection } from "@/lib/section-nav";
+import { scrollToSection } from "./section-scroll";
 
 export function StickySectionRail() {
   const [activeId, setActiveId] = useState<string>(SECTIONS[0].id);
@@ -26,17 +19,12 @@ export function StickySectionRail() {
       frame = 0;
 
       const readingLine = window.innerHeight * 0.42;
-      let currentId: string = SECTIONS[0].id;
-
-      for (const section of SECTIONS) {
+      const tops = SECTIONS.map((section) => {
         const element = document.getElementById(section.id);
+        return element ? element.getBoundingClientRect().top : null;
+      });
 
-        if (element && element.getBoundingClientRect().top <= readingLine) {
-          currentId = section.id;
-        }
-      }
-
-      setActiveId(currentId);
+      setActiveId(resolveActiveSection(SECTIONS, tops, readingLine).id);
 
       const scrollable =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -87,36 +75,6 @@ export function StickySectionRail() {
     };
   }, []);
 
-  const handleNavigate = (
-    event: MouseEvent<HTMLAnchorElement>,
-    sectionId: string,
-  ) => {
-    event.preventDefault();
-
-    const target = document.getElementById(sectionId);
-
-    if (!target) {
-      return;
-    }
-
-    const lenis = getLenis();
-
-    if (lenis) {
-      lenis.scrollTo(target, { duration: 1.1 });
-    } else {
-      const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)",
-      ).matches;
-
-      target.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-        block: "start",
-      });
-    }
-
-    window.history.replaceState(null, "", `#${sectionId}`);
-  };
-
   return (
     <>
       <div
@@ -164,7 +122,10 @@ export function StickySectionRail() {
                   key={section.id}
                   href={`#${section.id}`}
                   aria-current={isActive ? "true" : undefined}
-                  onClick={(event) => handleNavigate(event, section.id)}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    scrollToSection(section.id);
+                  }}
                   className={`grid min-h-11 grid-cols-[26px_1fr] items-start gap-2 rounded-sm py-2.5 text-[10px] leading-[1.45] transition-colors duration-[var(--duration-fast)] ease-[var(--ease-enter)] hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--focus)] type-mono ${
                     isActive ? "font-bold text-ink" : "text-ink-tertiary"
                   }`}

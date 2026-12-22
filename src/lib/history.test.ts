@@ -14,6 +14,11 @@ import {
   type HistorySnapshot,
 } from "./history.ts";
 import { groupScreamStats, rescuePath, type StatRow } from "./season-facts.ts";
+import {
+  SECTION_NAV,
+  resolveActiveSection,
+  type SectionNavEntry,
+} from "./section-nav.ts";
 import type { Simulation } from "./simulation.ts";
 import { status } from "./status.ts";
 
@@ -1126,14 +1131,14 @@ test("the highlight anchor targets company-you-keep and the rail says Stats & re
   assert.ok(company.includes('id="company-you-keep"'));
   assert.ok(company.includes("scroll-mt-[var(--chrome-offset)]"));
 
-  const rail = readFileSync(
-    ROOT.pathname + "src/components/layout/StickySectionRail.tsx",
+  const sectionNav = readFileSync(
+    ROOT.pathname + "src/lib/section-nav.ts",
     "utf8",
   );
   assert.ok(
-    rail.includes('{ id: "section-screams", index: "05", label: "Stats & records" }'),
+    sectionNav.includes('{ id: "section-screams", index: "05", label: "Stats & records" }'),
   );
-  assert.ok(!rail.includes('label: "Screams"'));
+  assert.ok(!sectionNav.includes('label: "Screams"'));
 
   const page = readFileSync(ROOT.pathname + "src/app/page.tsx", "utf8");
   const hero = page.indexOf("<HeroBarometer />");
@@ -1561,4 +1566,126 @@ test("rescue copy omits the current rate before any match is played (#68)", () =
       assert.ok(!resolved.includes("  "), `${name} ${key}: ${resolved}`);
     }
   }
+});
+
+function readSource(path: string): string {
+  return readFileSync(ROOT.pathname + path, "utf8");
+}
+
+test("SECTION_NAV holds the five section entries in order", () => {
+  const entries: readonly SectionNavEntry[] = SECTION_NAV;
+
+  assert.deepEqual(entries, [
+    { id: "section-collapse", index: "01", label: "The Collapse" },
+    { id: "section-radar", index: "02", label: "Crisis Radar" },
+    { id: "section-abyss", index: "03", label: "The Abyss" },
+    { id: "section-table", index: "04", label: "The Drop Zone" },
+    { id: "section-screams", index: "05", label: "Stats & records" },
+  ]);
+  assert.equal(new Set(entries.map((entry) => entry.id)).size, 5);
+});
+
+test("resolveActiveSection picks the last section at or above the reading line", () => {
+  const tops = [100, 300, 600, 900, 1200];
+
+  assert.deepEqual(resolveActiveSection(SECTION_NAV, tops, 50), SECTION_NAV[0]);
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 99).id, "section-collapse");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 100).id, "section-collapse");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 299).id, "section-collapse");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 300).id, "section-radar");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 900).id, "section-table");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 1199).id, "section-table");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 1200).id, "section-screams");
+  assert.equal(resolveActiveSection(SECTION_NAV, tops, 5000).id, "section-screams");
+});
+
+test("resolveActiveSection skips sections the DOM could not measure", () => {
+  assert.equal(
+    resolveActiveSection(SECTION_NAV, [null, null, null, null, null], 500).id,
+    "section-collapse",
+  );
+  assert.equal(
+    resolveActiveSection(SECTION_NAV, [null, 120, null, null, null], 130).id,
+    "section-radar",
+  );
+});
+
+test("section-scroll owns the shared Lenis and reduced-motion jump", () => {
+  const scroll = readSource("src/components/layout/section-scroll.ts");
+
+  assert.ok(scroll.includes('import { getLenis } from "./SmoothScroll"'));
+  assert.ok(scroll.includes("export function scrollToSection(sectionId: string)"));
+  assert.ok(scroll.includes("getLenis()"));
+  assert.ok(scroll.includes("lenis.scrollTo(target, { duration: 1.1 })"));
+  assert.ok(scroll.includes('"(prefers-reduced-motion: reduce)"'));
+  assert.ok(scroll.includes("target.scrollIntoView"));
+  assert.ok(scroll.includes("window.history.replaceState(null, \"\", `#${sectionId}`)"));
+});
+
+test("MobileSectionNav is a mobile-only 44px trigger with a five-link panel", () => {
+  const mobile = readSource("src/components/layout/MobileSectionNav.tsx");
+
+  assert.ok(mobile.includes('"use client"'));
+  assert.ok(mobile.includes("from \"@/lib/section-nav\""));
+  assert.ok(mobile.includes("SECTION_NAV"));
+  assert.ok(mobile.includes("resolveActiveSection"));
+  assert.ok(mobile.includes('from "./section-scroll"'));
+  assert.ok(mobile.includes("scrollToSection(section.id)"));
+  assert.ok(!mobile.includes("getLenis"));
+  assert.ok(!mobile.includes("lenis.scrollTo"));
+  assert.ok(!mobile.includes("scrollIntoView"));
+
+  assert.ok(mobile.includes("min-[1100px]:hidden"));
+  assert.ok(mobile.includes("h-11 w-11"));
+  assert.ok(mobile.includes("aria-expanded={open}"));
+  assert.ok(mobile.includes('aria-controls="mobile-section-nav-panel"'));
+  assert.ok(mobile.includes("aria-label={`Archive sections — active: §${active.index} ${active.label}`}"));
+  assert.ok(mobile.includes("focus-visible:outline"));
+  assert.ok(mobile.includes("min-h-11"));
+  assert.ok(mobile.includes("text-ink"));
+  assert.ok(mobile.includes("text-alarm"));
+  assert.ok(mobile.includes("<List"));
+  assert.ok(mobile.includes("motion-safe:"));
+
+  assert.ok(mobile.includes("SECTION_NAV.map((section) =>"));
+  assert.ok(mobile.includes("href={`#${section.id}`}"));
+  assert.equal((mobile.match(/href=/g) ?? []).length, 1);
+
+  assert.ok(mobile.includes('event.key === "Escape"'));
+  assert.ok(mobile.includes("buttonRef.current?.focus()"));
+  assert.ok(mobile.includes('"pointerdown"'));
+  assert.ok(mobile.includes('querySelector<HTMLAnchorElement>("a")?.focus()'));
+  assert.ok(mobile.includes("setOpen(false)"));
+});
+
+test("StickySectionRail uses the shared nav data and scroll helper", () => {
+  const rail = readSource("src/components/layout/StickySectionRail.tsx");
+
+  assert.ok(rail.includes("SECTION_NAV as SECTIONS"));
+  assert.ok(rail.includes('from "@/lib/section-nav"'));
+  assert.ok(rail.includes("resolveActiveSection"));
+  assert.ok(rail.includes('import { scrollToSection } from "./section-scroll"'));
+  assert.ok(rail.includes("scrollToSection(section.id)"));
+  assert.ok(!rail.includes("getLenis"));
+  assert.ok(!rail.includes("lenis.scrollTo"));
+  assert.ok(!rail.includes("prefers-reduced-motion"));
+  assert.ok(!rail.includes('id: "section-collapse"'));
+  assert.ok(!rail.includes('label: "Stats & records"'));
+  assert.ok(!rail.includes("handleNavigate"));
+
+  assert.ok(rail.includes("min-[1100px]:block"));
+  assert.ok(rail.includes("min-[1100px]:hidden"));
+  assert.ok(rail.includes("mobile-progress"));
+});
+
+test("page renders MobileSectionNav right after StickySectionRail", () => {
+  const page = readSource("src/app/page.tsx");
+  const railAt = page.indexOf("<StickySectionRail />");
+  const mobileAt = page.indexOf("<MobileSectionNav />");
+
+  assert.ok(railAt >= 0, "StickySectionRail renders");
+  assert.ok(mobileAt > railAt, "MobileSectionNav renders after StickySectionRail");
+  assert.ok(
+    page.includes('import { MobileSectionNav } from "@/components/layout/MobileSectionNav"'),
+  );
 });

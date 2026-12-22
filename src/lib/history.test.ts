@@ -9,6 +9,7 @@ import {
   history,
   historyFacts,
   historyHighlight,
+  historyRelegationRate,
   historySnapshotMatches,
   type HistoryData,
   type HistorySnapshot,
@@ -846,22 +847,26 @@ test("historyHighlight shows one observed point and its best survivor (AC1, AC2)
       history: { highlight: Record<string, string> };
     };
     const comparison = fillTemplate(copy.history.highlight.comparison, facts);
+    const rateLabel = fillTemplate(copy.history.highlight.rateLabel, facts);
+    const rateScope = fillTemplate(copy.history.highlight.rateScope, facts);
     const survivor = fillTemplate(copy.history.highlight.bestSurvivor, facts);
     assert.ok(!comparison.includes("{{") && !comparison.includes("undefined"));
     assert.ok(!survivor.includes("{{") && !survivor.includes("undefined"));
-    assert.ok(comparison.includes("2019/20") && comparison.includes("2021/22"), comparison);
+    assert.doesNotMatch(comparison, /completed seasons|after \d+ matches|efter \d+ kampe/i);
+    assert.ok(!comparison.includes("after matchday") && !comparison.includes("efter spillerunde"));
+    assert.ok(rateScope.includes("2019/20") && rateScope.includes("2021/22"), rateScope);
     assert.ok(survivor.includes("Gamma") && survivor.includes("2020/21"), survivor);
     if (name === "copy.en.json") {
       assert.ok(comparison.includes("3 of 6"), comparison);
-      assert.ok(comparison.includes("6 points"), comparison);
-      assert.ok(comparison.includes("after 10 matches"), comparison);
-      assert.ok(comparison.includes("after matchday 10"), comparison);
+      assert.ok(rateLabel.includes("6 points"), rateLabel);
+      assert.ok(rateLabel.includes("after 10 matches"), rateLabel);
+      assert.ok(!comparison.includes("after matchday"), comparison);
       assert.ok(survivor.includes("9th"), survivor);
     } else {
       assert.ok(comparison.includes("3 af 6"), comparison);
-      assert.ok(comparison.includes("6 point"), comparison);
-      assert.ok(comparison.includes("efter 10 kampe"), comparison);
-      assert.ok(comparison.includes("efter spillerunde 10"), comparison);
+      assert.ok(rateLabel.includes("6 point"), rateLabel);
+      assert.ok(rateLabel.includes("efter 10 kampe"), rateLabel);
+      assert.ok(!comparison.includes("efter spillerunde"), comparison);
       assert.ok(survivor.includes("9. pladsen"), survivor);
     }
   }
@@ -877,6 +882,124 @@ test("historyHighlight shows one observed point and its best survivor (AC1, AC2)
   assert.ok(!component.includes("copy.history.highlight.note"));
   assert.ok(component.includes("copy.history.highlight.eyebrow"));
   assert.ok(component.includes("highlight.bestSurvivor"));
+});
+
+test("historyRelegationRate rounds observed relegation rates and rejects a zero denominator (#89)", () => {
+  assert.equal(historyRelegationRate({ relegated: 32, clubsAtOrBelow: 45 }), 71);
+  assert.equal(historyRelegationRate({ relegated: 1, clubsAtOrBelow: 3 }), 33);
+  assert.equal(historyRelegationRate({ relegated: 2, clubsAtOrBelow: 3 }), 67);
+  assert.equal(historyRelegationRate({ relegated: 0, clubsAtOrBelow: 45 }), 0);
+  assert.equal(historyRelegationRate({ relegated: 32, clubsAtOrBelow: 0 }), null);
+  assert.equal(historyRelegationRate(null), null);
+  assert.equal(historyRelegationRate(undefined), null);
+
+  const present = historyHighlight(history, {
+    played: history.matchesPlayed ?? history.stageGameweek,
+    points: history.current.pointsAtStage,
+  });
+  assert.ok(present, "committed present history yields a highlight");
+  assert.equal(
+    historyRelegationRate(present),
+    Math.round((present.relegated / present.clubsAtOrBelow) * 100),
+  );
+
+  assert.ok(history.previous, "committed history carries the previous snapshot");
+  const previous = historyHighlight(history.previous, {
+    played: history.previous.matchesPlayed ?? history.previous.stageGameweek,
+    points: history.previous.current.pointsAtStage,
+  });
+  assert.ok(previous, "committed previous history yields a highlight");
+  assert.equal(
+    historyRelegationRate(previous),
+    Math.round((previous.relegated / previous.clubsAtOrBelow) * 100),
+  );
+});
+
+test("history highlight shows the observed rate with dedicated copy in both languages (#89)", () => {
+  const en = copyFile("copy.en.json") as {
+    history: { highlight: Record<string, string> };
+  };
+  const da = copyFile("copy.da.json") as {
+    history: { highlight: Record<string, string> };
+  };
+  assert.deepEqual(
+    Object.keys(en.history.highlight),
+    Object.keys(da.history.highlight),
+    "copy.en.json and copy.da.json share the same highlight keys in order",
+  );
+
+  const keys = ["books", "rateLabel", "rateScope", "rateNote"] as const;
+  for (const key of keys) {
+    for (const [name, copy] of [["copy.en.json", en], ["copy.da.json", da]] as const) {
+      const value = copy.history.highlight[key];
+      assert.equal(typeof value, "string", `${name}: history.highlight.${key}`);
+      assert.ok(
+        value.trim().length > 0,
+        `${name}: history.highlight.${key} must not be empty`,
+      );
+      assert.ok(
+        !/\d/.test(value),
+        `${name}: history.highlight.${key} must use placeholders, not digits: ${value}`,
+      );
+    }
+  }
+  assert.match(en.history.highlight.rateLabel, /\{\{historyPointsLine\}\}/);
+  assert.match(en.history.highlight.rateLabel, /\{\{historyStage\}\}/);
+  assert.match(en.history.highlight.rateScope, /\{\{historySeasonCount\}\}/);
+  assert.match(en.history.highlight.rateScope, /\{\{historyWindowStart\}\}/);
+  assert.match(en.history.highlight.rateScope, /\{\{historyWindowEnd\}\}/);
+  assert.match(en.history.highlight.rateNote, /not the model forecast/i);
+  assert.match(da.history.highlight.rateNote, /ikke modellens prognose/i);
+
+  const facts = historyFacts(highlightFixture());
+  for (const [name, copy] of [["copy.en.json", en], ["copy.da.json", da]] as const) {
+    for (const key of ["comparison", ...keys]) {
+      const line = fillTemplate(copy.history.highlight[key], facts);
+      assert.ok(
+        !line.includes("{{") && !line.includes("undefined"),
+        `${name}: history.highlight.${key}: ${line}`,
+      );
+    }
+  }
+
+  const committedFacts = historyFacts(history);
+  const committedEn = fillTemplate(en.history.highlight.comparison, committedFacts);
+  const committedDa = fillTemplate(da.history.highlight.comparison, committedFacts);
+  assert.ok(committedEn.includes("32 of 45"), committedEn);
+  assert.ok(committedDa.includes("32 af 45"), committedDa);
+  for (const line of [committedEn, committedDa]) {
+    assert.doesNotMatch(line, /completed seasons|after \d+ matches|efter \d+ kampe/i, line);
+    assert.ok(!line.includes("after matchday") && !line.includes("efter spillerunde"), line);
+  }
+  assert.doesNotMatch(committedEn, /1995\/96|2025\/26|31 completed seasons/i, committedEn);
+  assert.doesNotMatch(committedDa, /1995\/96|2025\/26|31 afsluttede sæsoner/i, committedDa);
+
+  const component = readFileSync(
+    ROOT.pathname + "src/components/archive/HistoryHighlight.tsx",
+    "utf8",
+  );
+  for (const needle of [
+    "historyRelegationRate",
+    "copy.history.highlight.books",
+    "copy.history.highlight.rateLabel",
+    "copy.history.highlight.rateScope",
+    "copy.history.highlight.rateNote",
+  ]) {
+    assert.ok(component.includes(needle), `HistoryHighlight needs ${needle}`);
+  }
+  assert.ok(component.includes("type-stat"), "rate renders with type-stat");
+  assert.ok(component.includes("text-gold"), "rate uses the gold tone");
+  assert.ok(!component.includes("text-alarm"), "rate is not the alarm red signal");
+  assert.doesNotMatch(
+    component,
+    /\b\d+(?:[.,]\d+)?\s*%/,
+    "HistoryHighlight has no hardcoded percentage",
+  );
+  assert.doesNotMatch(
+    component,
+    /41[.,]1/,
+    "HistoryHighlight does not hardcode the model forecast",
+  );
 });
 
 test("historyHighlight hides zero comparable clubs and omits zero survivors cleanly (AC2)", () => {
@@ -1085,6 +1208,11 @@ test("the previous-round view follows history.previous and hides mismatches (AC4
   };
   assert.ok(
     fillTemplate(en.history.highlight.comparison, previousFacts).includes(
+      "1 of 2",
+    ),
+  );
+  assert.ok(
+    fillTemplate(en.history.highlight.rateLabel, previousFacts).includes(
       "after 9 matches",
     ),
   );

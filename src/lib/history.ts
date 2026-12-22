@@ -265,6 +265,18 @@ export function historyHighlight(
 }
 
 /**
+ * Rounded share of comparable clubs that went down, derived from the
+ * highlight's own counts. Null when there is no denominator or no
+ * highlight, so the component never renders a rate from missing data.
+ */
+export function historyRelegationRate(
+  highlight: Pick<HistoryHighlight, "relegated" | "clubsAtOrBelow"> | null | undefined,
+): number | null {
+  if (!highlight || highlight.clubsAtOrBelow <= 0) return null;
+  return Math.round((highlight.relegated / highlight.clubsAtOrBelow) * 100);
+}
+
+/**
  * The exception season is the window season with the most clubs at or
  * below the line that stayed up — the earliest such season on a tie — so
  * the counter-example is picked by the data, not by a remembered club.

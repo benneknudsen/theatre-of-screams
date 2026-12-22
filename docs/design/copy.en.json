@@ -123,7 +123,11 @@
     "noComparable": "No comparable clubs sit at or below this points line in the completed seasons.",
     "highlight": {
       "eyebrow": "Observed history · not a projection",
-      "comparison": "In {{historySeasonCount}} completed seasons ({{historyWindowStart}}–{{historyWindowEnd}}), {{historyRelegated}} of {{historyClubsAtOrBelow}} clubs at or below {{historyPointsLine}} points after {{historyStage}} matches went down — after matchday {{historyRound}}.",
+      "books": "The History Books",
+      "comparison": "That is {{historyRelegated}} of {{historyClubsAtOrBelow}} clubs.",
+      "rateLabel": "of clubs at or below {{historyPointsLine}} points after {{historyStage}} matches went down",
+      "rateScope": "{{historySeasonCount}} completed seasons, {{historyWindowStart}}–{{historyWindowEnd}}",
+      "rateNote": "Observed history — not the model forecast.",
       "bestSurvivor": "Best survivor: {{historyBestSurvivorClub}} in {{historyBestSurvivorSeason}} finished {{historyBestSurvivorFinalOrdinal}}.",
       "link": "Jump to the full comparison"
     },

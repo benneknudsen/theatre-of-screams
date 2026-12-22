@@ -117,6 +117,25 @@
     "christmasTitle": "Sidst i julen",
     "christmas": "I 1992/93–2025/26 rykkede {{christmasDown}} af {{christmasCount}} bundhold den 25. december (britisk tid) ned. Disse hold klarede sig: {{christmasFirstThree}} og {{christmasLast}}.",
     "previousPace": "Forrige opgørelse",
-    "target": "{{targetPoints}} point er et mål. West Ham rykkede ned med 42 i 2002/03."
+    "target": "{{targetPoints}} point er et mål. West Ham rykkede ned med 42 i 2002/03.",
+    "mismatch": "Historikken dækker kun den senest afsluttede runde; sammenligningen er skjult for dette øjebliksbillede.",
+    "noComparable": "Ingen sammenlignelige klubber ligger på eller under denne pointlinje i de afsluttede sæsoner.",
+    "highlight": {
+      "eyebrow": "Observeret historik · ikke en prognose",
+      "comparison": "I {{historySeasonCount}} afsluttede sæsoner ({{historyWindowStart}}–{{historyWindowEnd}}) rykkede {{historyRelegated}} af {{historyClubsAtOrBelow}} klubber på eller under {{historyPointsLine}} point efter {{historyStage}} kampe ned — efter spillerunde {{historyRound}}.",
+      "bestSurvivor": "Bedste overlever: {{historyBestSurvivorClub}} ({{historyBestSurvivorSeason}}), sluttede på {{historyBestSurvivorFinalPosition}}. pladsen.",
+      "note": "Kun afsluttede sæsoner — ikke modellens prognose.",
+      "link": "Hop til den fulde sammenligning"
+    }
+  },
+  "screams": {
+    "observedEyebrow": "Observerede fakta",
+    "observedTitle": "Verificeret facit",
+    "observedNote": "Verificeret mod Premier League-feedet og Uniteds kampfacit.",
+    "observedTag": "Observeret",
+    "modelledEyebrow": "Modellens prognoser",
+    "modelledTitle": "Modellerede skøn",
+    "modelledNote": "Simulerede og illustrative skøn — ikke observerede resultater.",
+    "modelledTag": "Modelleret"
   }
 }

@@ -8,7 +8,7 @@ const SECTIONS = [
   { id: "section-radar", index: "02", label: "Crisis Radar" },
   { id: "section-abyss", index: "03", label: "The Abyss" },
   { id: "section-table", index: "04", label: "The Drop Zone" },
-  { id: "section-screams", index: "05", label: "Screams" },
+  { id: "section-screams", index: "05", label: "Stats & records" },
 ] as const;
 
 export function StickySectionRail() {

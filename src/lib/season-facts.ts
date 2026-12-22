@@ -207,6 +207,26 @@ export function probabilityTrendNote(
 
 export type StatRow = [string, string];
 
+/**
+ * Split the six scream-stat rows without touching their values: the four
+ * observed facts (last result, points, conceded in the manager's last
+ * three, season record) render apart from the two model projections
+ * (simulated relegation chance, modelled exposure). Order inside each
+ * group follows the input rows.
+ */
+export function groupScreamStats(rows: StatRow[]): {
+  observed: StatRow[];
+  modelled: StatRow[];
+} {
+  const observed: StatRow[] = [];
+  const modelled: StatRow[] = [];
+  rows.forEach((row, index) => {
+    if (index === 3 || index === 5) modelled.push(row);
+    else observed.push(row);
+  });
+  return { observed, modelled };
+}
+
 /** "2 W · 5 D · 7 L" from one snapshot's record. */
 export function seasonRecord(entry: FormEntry): string {
   return `${entry.won} W · ${entry.drawn} D · ${entry.lost} L`;

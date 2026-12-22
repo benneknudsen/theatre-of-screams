@@ -3,6 +3,7 @@
 import copy from "../../docs/design/copy.en.json";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
+import { MobileSectionNav } from "@/components/layout/MobileSectionNav";
 import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
@@ -138,6 +139,7 @@ export default function Home() {
   return (
     <div className="site-shell min-h-dvh">
       <StickySectionRail />
+      <MobileSectionNav />
 
       <main className="pt-[var(--chrome-offset)] min-[1100px]:pl-[calc(var(--rail-width)+var(--space-16))]">
         <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--page-gutter)]">

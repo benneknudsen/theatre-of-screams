@@ -1900,3 +1900,61 @@ test("section 05 shows a snapshot KPI line and folds method notes (#79)", () => 
     "ScreamStatCard takes no number prop",
   );
 });
+
+// ---------------------------------------------------------------------------
+// Desktop grid fill at 1440px (#80)
+// ---------------------------------------------------------------------------
+
+test("desktop grids fill their rows and width (#80)", () => {
+  const abyss = readSource("src/components/sections/FinancialAbyss.tsx");
+  assert.ok(
+    abyss.includes("lg:grid-cols-3"),
+    "03 detail grid has 3 desktop columns",
+  );
+  assert.ok(
+    abyss.includes("lg:col-span-3"),
+    "largest 03 card spans the full desktop row",
+  );
+  assert.ok(
+    !abyss.includes("lg:grid-cols-6"),
+    "03 detail grid no longer leaves an empty sixth column",
+  );
+  assert.ok(
+    abyss.includes("lg:grid-cols-[minmax(0,1fr)_auto]"),
+    "A.01 splits into a left title/detail column and a right amount column at lg",
+  );
+  assert.ok(
+    abyss.includes("lg:col-start-2") && abyss.includes("lg:text-right"),
+    "A.01 amounts align right in the second desktop column",
+  );
+
+  const clock = readSource("src/components/radar/ClockOfDespair.tsx");
+  assert.ok(
+    clock.includes("lg:flex-1 lg:items-stretch"),
+    "02 countdown pills grow to fill the stretched clock card",
+  );
+
+  const hero = readSource("src/components/sections/HeroBarometer.tsx");
+  const statStart = hero.indexOf("function StatBento");
+  const heroStart = hero.indexOf("export function HeroBarometer");
+  assert.ok(statStart >= 0 && heroStart > statStart, "StatBento is defined");
+  const statBento = hero.slice(statStart, heroStart);
+  assert.match(
+    statBento,
+    /\blg:(?:flex-row|text-6xl)\b/,
+    "StatBento uses the desktop width",
+  );
+
+  const radar = readSource("src/components/sections/CrisisRadar.tsx");
+  const radarGridStart = radar.indexOf("grid gap-4 lg:grid-cols-12");
+  assert.ok(radarGridStart >= 0, "02 bento grid exists");
+  const radarGrid = radar.slice(radarGridStart);
+  const spans = [
+    ...radarGrid.matchAll(/<[A-Z]\w+\s+className="lg:col-span-(\d+)"/g),
+  ].map((match) => match[1]);
+  assert.equal(spans.length, 4, "02 bento grid has four col-span cards");
+  assert.ok(
+    radarGrid.includes("items-start") || spans.join("/") !== "7/5/5/7",
+    "02 bento cards either change col-spans or align to content",
+  );
+});

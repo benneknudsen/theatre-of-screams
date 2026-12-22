@@ -243,10 +243,10 @@ export function CrisisRadar() {
       </header>
 
       <div className="relative z-[1] grid gap-4 lg:grid-cols-12">
-        <ClockOfDespair className="lg:col-span-7" />
-        <SurvivalMountain className="lg:col-span-5" />
-        <ManagerBenchmark className="lg:col-span-5" />
-        <FixturePolarity className="lg:col-span-7" />
+        <ClockOfDespair className="lg:col-span-5" />
+        <SurvivalMountain className="lg:col-span-7" />
+        <ManagerBenchmark className="lg:col-span-7" />
+        <FixturePolarity className="lg:col-span-5" />
       </div>
     </section>
   );

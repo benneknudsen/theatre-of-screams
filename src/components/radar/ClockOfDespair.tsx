@@ -20,12 +20,12 @@ function ClockPills({ units }: { units: ClockUnit[] }) {
   return (
     <div
       aria-hidden="true"
-      className="mt-8 grid grid-cols-4 gap-2 sm:gap-3"
+      className="mt-8 grid grid-cols-4 gap-2 sm:gap-3 lg:flex-1 lg:items-stretch"
     >
       {units.map((unit) => (
         <div
           key={unit.label}
-          className="rounded-[12px] bg-[var(--bg-surface-elevated)] px-2 py-4 text-center"
+          className="flex flex-col justify-center rounded-[12px] bg-[var(--bg-surface-elevated)] px-2 py-4 text-center"
         >
           <p className="type-stat text-3xl text-ink tabular-nums sm:text-4xl">
             {unit.value}
@@ -108,7 +108,7 @@ export function ClockOfDespair({ className }: { className?: string }) {
 
       <ClockPills units={units} />
 
-      <div className="mt-6 border-t border-hairline pt-4">
+      <div className="mt-6 border-t border-hairline pt-4 lg:mt-auto">
         <p
           className={`type-mono text-xs font-bold ${
             victorySecured ? "text-positive" : "text-alarm"

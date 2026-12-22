@@ -104,7 +104,7 @@ export function positionNote(status: Status): string {
     return `${position} in the table after ${status.played} matches.`;
   }
 
-  return `${position}. The ${homeFirstScore(status.lastMatch)} ${phrase} leaves United ${safetyGapText(status)}.`;
+  return `${position}. ${safetyGapText(status)} after ${status.played} matches.`;
 }
 
 /** Points sentence: what the latest match yielded, and the running total. */

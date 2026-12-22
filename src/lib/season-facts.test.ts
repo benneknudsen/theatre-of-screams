@@ -27,6 +27,7 @@ import {
   survivalBlock,
 } from "./season-facts.ts";
 import { formatProbability } from "./probability-format.ts";
+import { safetyPhrase } from "./league-table.ts";
 import type { FormEntry, Status } from "./status.ts";
 
 /** The MD13 snapshot: winless, eight points, last win at home to Ipswich. */
@@ -371,7 +372,7 @@ test("previousStats shows the manager's first three, not the last three (AC13)",
 test("the archive and revalidation prose is derived from status", () => {
   assert.equal(
     archiveSummary(winStatus()),
-    "Matchday 14 standings · the bottom six. The 3–1 win over Coventry leaves United 19th on 11 points, one point behind 17th-placed Ipswich.",
+    "Matchday 14 standings · the bottom six. United are 19th on 11 points after 14 matches.",
   );
   assert.equal(
     revalidationAnnouncement(winStatus()),
@@ -386,7 +387,7 @@ test("the archive and revalidation prose is derived from status", () => {
 test("the archive and revalidation prose follows a defeat", () => {
   assert.equal(
     archiveSummary(defeatStatus()),
-    "Matchday 15 standings · the bottom six. The 2–1 defeat at Crystal Palace leaves United 19th on 11 points, 2 points behind 17th-placed Sunderland.",
+    "Matchday 15 standings · the bottom six. United are 19th on 11 points after 15 matches.",
   );
   assert.equal(
     revalidationAnnouncement(defeatStatus()),
@@ -411,23 +412,27 @@ test("exposureFor is net while the Coventry relief still applies (AC25)", () => 
   assert.equal(exposureFor(defeatStatus().form.current), "£308M");
 });
 
-test("behind the line the archive names the points behind safety (AC21a)", () => {
-  const summary = archiveSummary(defeatStatus());
+test("behind the line the safety phrase names the points behind safety (AC21a)", () => {
+  const summary = safetyPhrase({
+    position: 19,
+    points: 11,
+    safetyPosition: 17,
+    safetyTeam: "Sunderland",
+    safetyPoints: 13,
+  });
 
   assert.ok(summary.includes("2 points behind 17th-placed Sunderland"), summary);
   assert.ok(!summary.includes("level with"), summary);
 });
 
-test("above the line the archive reads clear of safety, never level (AC21b)", () => {
-  const above: Status = {
-    ...defeatStatus(),
+test("above the line the safety phrase reads clear of safety, never level (AC21b)", () => {
+  const summary = safetyPhrase({
     position: 16,
     points: 14,
-    pointsFromSafety: 0,
-    safety: { position: 17, team: "Sunderland", points: 13, gap: 0 },
-  };
-
-  const summary = archiveSummary(above);
+    safetyPosition: 17,
+    safetyTeam: "Sunderland",
+    safetyPoints: 13,
+  });
 
   assert.ok(summary.includes("one point clear of 17th-placed Sunderland"), summary);
   assert.ok(!summary.includes("level with"), summary);
@@ -435,13 +440,13 @@ test("above the line the archive reads clear of safety, never level (AC21b)", ()
 });
 
 test("level on points reads as level on points with the safety club (AC21c)", () => {
-  const level: Status = {
-    ...defeatStatus(),
-    pointsFromSafety: 0,
-    safety: { position: 17, team: "Sunderland", points: 11, gap: 0 },
-  };
-
-  const summary = archiveSummary(level);
+  const summary = safetyPhrase({
+    position: 19,
+    points: 11,
+    safetyPosition: 17,
+    safetyTeam: "Sunderland",
+    safetyPoints: 11,
+  });
 
   assert.ok(
     summary.includes("level on points with 17th-placed Sunderland"),
@@ -450,16 +455,14 @@ test("level on points reads as level on points with the safety club (AC21c)", ()
   assert.ok(!summary.includes("level behind"), summary);
 });
 
-test("when safety is United itself the archive does not name United as the opponent (AC32)", () => {
-  const selfSafety: Status = {
-    ...defeatStatus(),
+test("when safety is United itself the safety phrase does not name United as the opponent (AC32)", () => {
+  const summary = safetyPhrase({
     position: 17,
     points: 13,
-    pointsFromSafety: 0,
-    safety: { position: 17, team: "Manchester United", points: 13, gap: 0 },
-  };
-
-  const summary = archiveSummary(selfSafety);
+    safetyPosition: 17,
+    safetyTeam: "Manchester United",
+    safetyPoints: 13,
+  });
 
   assert.ok(summary.includes("above the line"), summary);
   assert.ok(!summary.includes("17th-placed Manchester United"), summary);

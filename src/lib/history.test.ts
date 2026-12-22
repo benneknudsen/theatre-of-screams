@@ -872,7 +872,7 @@ test("historyHighlight shows one observed point and its best survivor (AC1, AC2)
   assert.ok(component.includes("if (!selected || !highlight) return null;"));
   assert.ok(component.includes("copy.history.highlight.comparison"));
   assert.ok(component.includes("copy.history.highlight.bestSurvivor"));
-  assert.ok(component.includes("copy.history.highlight.note"));
+  assert.ok(!component.includes("copy.history.highlight.note"));
   assert.ok(component.includes("copy.history.highlight.eyebrow"));
   assert.ok(component.includes("highlight.bestSurvivor"));
 });
@@ -1176,15 +1176,15 @@ test("section 05 separates the four observed facts from the two model projection
   for (const key of [
     "observedEyebrow",
     "observedTitle",
-    "observedNote",
     "observedTag",
     "modelledEyebrow",
     "modelledTitle",
-    "modelledNote",
     "modelledTag",
   ]) {
     assert.ok(page.includes(`copy.screams.${key}`), `page renders screams.${key}`);
   }
+  assert.ok(!page.includes("copy.screams.observedNote"));
+  assert.ok(!page.includes("copy.screams.modelledNote"));
   assert.ok(page.includes("groupedScreamStats.observed.map"));
   assert.ok(page.includes("groupedScreamStats.modelled.map"));
 });
@@ -1195,18 +1195,15 @@ test("new highlight and section-05 copy exist in both languages without numeric 
       "eyebrow",
       "comparison",
       "bestSurvivor",
-      "note",
       "link",
     ],
     history: ["mismatch", "noComparable"],
     screams: [
       "observedEyebrow",
       "observedTitle",
-      "observedNote",
       "observedTag",
       "modelledEyebrow",
       "modelledTitle",
-      "modelledNote",
       "modelledTag",
     ],
   } as const;
@@ -1224,6 +1221,9 @@ test("new highlight and section-05 copy exist in both languages without numeric 
     for (const key of newKeys.screams) {
       assert.equal(typeof copy.screams[key], "string", `${name}: screams.${key}`);
     }
+    assert.equal(copy.history.highlight.note, undefined, `${name}: history.highlight.note removed`);
+    assert.equal(copy.screams.observedNote, undefined, `${name}: screams.observedNote removed`);
+    assert.equal(copy.screams.modelledNote, undefined, `${name}: screams.modelledNote removed`);
     const values = [
       ...newKeys.historyHighlight.map((key) => copy.history.highlight[key]),
       ...newKeys.history.map((key) => String(copy.history[key])),

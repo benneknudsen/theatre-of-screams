@@ -125,7 +125,6 @@
       "eyebrow": "Observeret historik · ikke en prognose",
       "comparison": "I {{historySeasonCount}} afsluttede sæsoner ({{historyWindowStart}}–{{historyWindowEnd}}) rykkede {{historyRelegated}} af {{historyClubsAtOrBelow}} klubber på eller under {{historyPointsLine}} point efter {{historyStage}} kampe ned — efter spillerunde {{historyRound}}.",
       "bestSurvivor": "Bedste overlever: {{historyBestSurvivorClub}} ({{historyBestSurvivorSeason}}), sluttede på {{historyBestSurvivorFinalPosition}}. pladsen.",
-      "note": "Kun afsluttede sæsoner — ikke modellens prognose.",
       "link": "Hop til den fulde sammenligning"
     },
     "density": {
@@ -160,11 +159,9 @@
     "intro": "Observerede fakta, modellerede skøn og den vejledende vej til overlevelse — en sæson, der grænser til fodboldfiktion.",
     "observedEyebrow": "Observerede fakta",
     "observedTitle": "Verificeret facit",
-    "observedNote": "Verificeret mod Premier League-feedet og Uniteds kampfacit.",
     "observedTag": "Observeret",
     "modelledEyebrow": "Modellens prognoser",
     "modelledTitle": "Modellerede skøn",
-    "modelledNote": "Simulerede og illustrative skøn — ikke observerede resultater.",
     "modelledTag": "Modelleret",
     "rescueEyebrow": "Vejen til overlevelse · vejledende",
     "rescueTitle": "Det kræver overlevelse",

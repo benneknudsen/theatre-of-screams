@@ -1,16 +1,19 @@
 "use client";
 
+import copy from "../../docs/design/copy.en.json";
 import { useSnapshot } from "@/context/SnapshotContext";
 import { StickySectionRail } from "@/components/layout/StickySectionRail";
 import { HeroBarometer } from "@/components/sections/HeroBarometer";
 import { CrisisRadar } from "@/components/sections/CrisisRadar";
 import { FinancialAbyss } from "@/components/sections/FinancialAbyss";
 import { CursedArchive } from "@/components/sections/CursedArchive";
+import { HistoryHighlight } from "@/components/archive/HistoryHighlight";
 import { COLOPHON } from "@/lib/colophon";
 import { modelProse } from "@/lib/model-facts";
 import {
   currentStats,
   exposureFor,
+  groupScreamStats,
   previousStats,
 } from "@/lib/season-facts";
 import { status } from "@/lib/status";
@@ -86,6 +89,7 @@ export default function Home() {
         relegation.value,
         exposureFor(status.form.previous),
       );
+  const groupedScreamStats = groupScreamStats(screamStats);
 
   return (
     <div className="site-shell min-h-dvh">
@@ -94,6 +98,8 @@ export default function Home() {
       <main className="pt-[var(--chrome-offset)] min-[1100px]:pl-[calc(var(--rail-width)+var(--space-16))]">
         <div className="mx-auto w-full max-w-[var(--content-max)] px-[var(--page-gutter)]">
           <HeroBarometer />
+
+          <HistoryHighlight />
 
           <CrisisRadar />
 
@@ -113,29 +119,104 @@ export default function Home() {
               intro="Four facts verified against the Premier League feed, plus two modelled projections — a season that borders on football fiction."
             />
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {screamStats.map(([value, label], index) => (
-                <article
-                  key={label}
-                  className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6"
-                >
+            <div className="mt-10 space-y-10">
+              <section aria-labelledby="screams-observed-title">
+                <div className="flex flex-col gap-3 border-t border-hairline pt-5 sm:flex-row sm:items-end sm:justify-between">
                   <div>
-                    <p
-                      className={`type-stat text-4xl sm:text-5xl ${
-                        index % 3 === 0 ? "text-alarm" : "text-ink"
-                      }`}
+                    <p className="type-eyebrow text-gold">
+                      {copy.screams.observedEyebrow}
+                    </p>
+                    <h3
+                      id="screams-observed-title"
+                      className="type-display mt-2 text-2xl text-ink sm:text-3xl"
                     >
-                      {value}
-                    </p>
-                    <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
-                      {label}
-                    </p>
+                      {copy.screams.observedTitle}
+                    </h3>
                   </div>
-                  <span className="type-eyebrow">
-                    §{String(index + 1).padStart(2, "0")}
-                  </span>
-                </article>
-              ))}
+                  <p className="max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
+                    {copy.screams.observedNote}
+                  </p>
+                </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {groupedScreamStats.observed.map(([value, label], index) => (
+                    <article
+                      key={label}
+                      className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6"
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`type-stat text-4xl sm:text-5xl ${
+                            index === 0 ? "text-alarm" : "text-ink"
+                          }`}
+                        >
+                          {value}
+                        </p>
+                        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                          {label}
+                        </p>
+                        <p className="mt-3 type-eyebrow text-gold">
+                          {copy.screams.observedTag}
+                        </p>
+                      </div>
+                      <span className="type-eyebrow shrink-0">
+                        §{String(index + 1).padStart(2, "0")}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              </section>
+
+              <section
+                aria-labelledby="screams-modelled-title"
+                className="rounded-[18px] border border-hairline bg-surface-elevated p-5 sm:p-6"
+              >
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                  <div>
+                    <p className="type-eyebrow text-alarm">
+                      {copy.screams.modelledEyebrow}
+                    </p>
+                    <h3
+                      id="screams-modelled-title"
+                      className="type-display mt-2 text-2xl text-ink sm:text-3xl"
+                    >
+                      {copy.screams.modelledTitle}
+                    </h3>
+                  </div>
+                  <p className="max-w-[48ch] text-sm leading-relaxed text-ink-secondary">
+                    {copy.screams.modelledNote}
+                  </p>
+                </div>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {groupedScreamStats.modelled.map(([value, label], index) => (
+                    <article
+                      key={label}
+                      className="bento-card flex items-start justify-between gap-4 p-5 sm:p-6"
+                    >
+                      <div className="min-w-0">
+                        <p
+                          className={`type-stat text-4xl sm:text-5xl ${
+                            index === 0 ? "text-alarm" : "text-ink"
+                          }`}
+                        >
+                          {value}
+                        </p>
+                        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">
+                          {label}
+                        </p>
+                        <p className="mt-3 type-eyebrow text-alarm">
+                          {copy.screams.modelledTag}
+                        </p>
+                      </div>
+                      <span className="type-eyebrow shrink-0">
+                        §
+                        {String(
+                          groupedScreamStats.observed.length + index + 1,
+                        ).padStart(2, "0")}
+                      </span>
+                    </article>
+                  ))}
+                </div>
+              </section>
             </div>
 
             <footer className="mt-14 border-t border-hairline pt-8">

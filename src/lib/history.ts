@@ -62,6 +62,108 @@ function text(value: number | string | undefined): string {
   return value === undefined ? "" : String(value);
 }
 
+/** The selected snapshot's own points and match count (`FormEntry`/`SnapshotData`). */
+export interface HistorySnapshot {
+  played: number;
+  points: number;
+}
+
+export interface HistorySurvivor {
+  season: string;
+  club: string;
+  finalPosition: number;
+}
+
+export interface HistoryHighlight {
+  line: HistoryLine;
+  clubsAtOrBelow: number;
+  relegated: number;
+  survived: number;
+  bestSurvivor: HistorySurvivor | null;
+}
+
+/**
+ * Whether the history file describes the snapshot the page is showing:
+ * both its match count and its points total must match. A mismatch means
+ * the comparison belongs to another round and must be hidden, not shown
+ * against the wrong snapshot.
+ */
+export function historySnapshotMatches(
+  data: HistoryData | null | undefined,
+  snapshot: HistorySnapshot | null | undefined,
+): boolean {
+  if (!data || !snapshot) return false;
+  return (
+    (data.matchesPlayed ?? data.stageGameweek) === snapshot.played &&
+    data.current.pointsAtStage === snapshot.points
+  );
+}
+
+function comparableRows(
+  data: HistoryData,
+  line: HistoryLine,
+): HistoryTableRow[] {
+  return data.seasons.flatMap((season) =>
+    season.table.filter((row) => row.pointsAtStage <= line.pointsLine),
+  );
+}
+
+/**
+ * The best survivor at or below the line: lowest final position wins, and
+ * the earliest season on a tie. Null when every comparable club went down.
+ */
+function bestSurvivorFor(
+  data: HistoryData,
+  line: HistoryLine | undefined,
+): HistorySurvivor | null {
+  if (!line) return null;
+  const survivors = data.seasons.flatMap((season) =>
+    season.table
+      .filter((row) => row.pointsAtStage <= line.pointsLine && !row.relegated)
+      .map((row) => ({
+        season: season.season,
+        club: row.club,
+        finalPosition: row.finalPosition,
+      })),
+  );
+  survivors.sort((a, b) => {
+    if (a.finalPosition !== b.finalPosition) {
+      return a.finalPosition - b.finalPosition;
+    }
+    if (a.season !== b.season) return a.season < b.season ? -1 : 1;
+    if (a.club !== b.club) return a.club < b.club ? -1 : 1;
+    return 0;
+  });
+  return survivors[0] ?? null;
+}
+
+/**
+ * One compact observable historical point for the selected snapshot, or
+ * null when the history does not match that snapshot or when no club in
+ * the completed seasons reached the line. The counts are recomputed from
+ * the season tables so the highlight always agrees with the data itself.
+ */
+export function historyHighlight(
+  data: HistoryData | null | undefined,
+  snapshot: HistorySnapshot | null | undefined,
+): HistoryHighlight | null {
+  if (!data || !snapshot || !historySnapshotMatches(data, snapshot)) {
+    return null;
+  }
+  const line = data.lines.find((entry) => entry.pointsLine === snapshot.points);
+  if (!line) return null;
+  const rows = comparableRows(data, line);
+  if (rows.length === 0) return null;
+  const relegated = rows.filter((row) => row.relegated).length;
+  return {
+    line,
+    clubsAtOrBelow: rows.length,
+    relegated,
+    survived: rows.length - relegated,
+    bestSurvivor: bestSurvivorFor(data, line),
+  };
+}
+
 /**
  * The exception season is the window season with the most clubs at or
  * below the line that stayed up — the earliest such season on a tie — so
@@ -108,6 +210,7 @@ export function historyFacts(data: HistoryData = history): Record<string, string
   // stage and still stay up, and at later stages it does (F4).
   const relegatedAmongBottom = bottomRows.filter((row) => row.relegated).length;
   const exceptions = exceptionRows(data, line);
+  const bestSurvivor = bestSurvivorFor(data, line);
 
   const bottomFacts = (suffix: string, row: HistoryTableRow | undefined) => ({
     [`historyLastBottomClub${suffix}`]: row?.club ?? "",
@@ -164,5 +267,12 @@ export function historyFacts(data: HistoryData = history): Record<string, string
     historyExceptionSeasonCount: text(exceptions.length),
     ...exceptionFacts("A", exceptions[0]),
     ...exceptionFacts("B", exceptions[1]),
+
+    historyBestSurvivorSeason: bestSurvivor?.season ?? "",
+    historyBestSurvivorClub: bestSurvivor?.club ?? "",
+    historyBestSurvivorFinalOrdinal: bestSurvivor
+      ? ordinal(bestSurvivor.finalPosition)
+      : "",
+    historyBestSurvivorFinalPosition: text(bestSurvivor?.finalPosition),
   };
 }

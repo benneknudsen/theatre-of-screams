@@ -117,6 +117,25 @@
     "christmasTitle": "Bottom at Christmas",
     "christmas": "In 1992/93–2025/26, {{christmasDown}} of {{christmasCount}} teams bottom on 25 December (UK time) went down. The survivors were {{christmasFirstThree}} and {{christmasLast}}.",
     "previousPace": "Previous snapshot",
-    "target": "{{targetPoints}} points is a target. West Ham went down with 42 in 2002/03."
+    "target": "{{targetPoints}} points is a target. West Ham went down with 42 in 2002/03.",
+    "mismatch": "History covers the latest completed round only; the comparison is hidden for this snapshot.",
+    "noComparable": "No comparable clubs sit at or below this points line in the completed seasons.",
+    "highlight": {
+      "eyebrow": "Observed history · not a projection",
+      "comparison": "In {{historySeasonCount}} completed seasons ({{historyWindowStart}}–{{historyWindowEnd}}), {{historyRelegated}} of {{historyClubsAtOrBelow}} clubs at or below {{historyPointsLine}} points after {{historyStage}} matches went down — after matchday {{historyRound}}.",
+      "bestSurvivor": "Best survivor: {{historyBestSurvivorClub}} in {{historyBestSurvivorSeason}} finished {{historyBestSurvivorFinalOrdinal}}.",
+      "note": "Recorded from completed seasons — not the model forecast.",
+      "link": "Jump to the full comparison"
+    }
+  },
+  "screams": {
+    "observedEyebrow": "Observed facts",
+    "observedTitle": "Verified record",
+    "observedNote": "Verified against the Premier League feed and United's match record.",
+    "observedTag": "Observed",
+    "modelledEyebrow": "Model projections",
+    "modelledTitle": "Modelled estimates",
+    "modelledNote": "Simulated and illustrative estimates — not observed results.",
+    "modelledTag": "Modelled"
   }
 }

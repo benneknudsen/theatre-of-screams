@@ -5,7 +5,15 @@ import test from "node:test";
 import simulationRaw from "../data/simulation.json" with { type: "json" };
 import { copyFacts, fillTemplate } from "./copy-facts.ts";
 import { splitFactNumbers } from "./fact-tokens.ts";
-import { history, historyFacts, type HistoryData } from "./history.ts";
+import {
+  history,
+  historyFacts,
+  historyHighlight,
+  historySnapshotMatches,
+  type HistoryData,
+  type HistorySnapshot,
+} from "./history.ts";
+import { groupScreamStats, type StatRow } from "./season-facts.ts";
 import type { Simulation } from "./simulation.ts";
 import { status } from "./status.ts";
 
@@ -710,6 +718,472 @@ test("both languages follow the selected match count and keep Christmas outcomes
       assert.match(note, /West Brom.*Sunderland.*Leicester.*Wolves/);
       assert.doesNotMatch(note, /2026\/27|%|\{\{/);
       assert.match(fillTemplate(templates.target, facts), /40.*West Ham.*42.*2002\/03/);
+    }
+  }
+});
+
+/** Fixed synthetic history: 3 seasons, 6 comparable clubs, 3 survivors. */
+function highlightFixture(): HistoryData {
+  const clubs = [
+    { season: "2019/20", club: "Alpha", pointsAtStage: 4, finalPosition: 15, relegated: false },
+    { season: "2019/20", club: "Beta", pointsAtStage: 6, finalPosition: 18, relegated: true },
+    { season: "2020/21", club: "Gamma", pointsAtStage: 5, finalPosition: 9, relegated: false },
+    { season: "2020/21", club: "Delta", pointsAtStage: 6, finalPosition: 19, relegated: true },
+    { season: "2021/22", club: "Epsilon", pointsAtStage: 3, finalPosition: 9, relegated: false },
+    { season: "2021/22", club: "Zeta", pointsAtStage: 6, finalPosition: 20, relegated: true },
+  ];
+  const seasons = ["2019/20", "2020/21", "2021/22"].map((season, index) => ({
+    season,
+    compSeasonId: index + 1,
+    table: [
+      ...clubs
+        .filter((club) => club.season === season)
+        .map((club, rowIndex) =>
+          row(club.club, club.pointsAtStage, club.finalPosition, club.relegated, 18 + rowIndex),
+        ),
+      row(`Above Line ${season}`, 20, 1, false, 1),
+    ],
+  }));
+  return {
+    stageGameweek: 10,
+    matchesPlayed: 10,
+    currentSeason: "2026/27",
+    window: ["2019/20", "2020/21", "2021/22"],
+    current: { club: "Club X", pointsAtStage: 6, position: 18 },
+    lines: [
+      {
+        pointsLine: 6,
+        clubsAtOrBelow: clubs.length,
+        relegated: 3,
+        survived: 3,
+        clubs: clubs.map(({ season, club, pointsAtStage, finalPosition }) => ({
+          season,
+          club,
+          pointsAtStage,
+          finalPosition,
+        })),
+      },
+    ],
+    seasons,
+  };
+}
+
+test("historyHighlight shows one observed point and its best survivor (AC1, AC2)", () => {
+  const data = highlightFixture();
+  const snapshot: HistorySnapshot = { played: 10, points: 6 };
+  assert.equal(historySnapshotMatches(data, snapshot), true);
+
+  const highlight = historyHighlight(data, snapshot);
+  assert.ok(highlight);
+  assert.equal(highlight.line.pointsLine, 6);
+  assert.equal(highlight.clubsAtOrBelow, 6);
+  assert.equal(highlight.relegated, 3);
+  assert.equal(highlight.survived, 3);
+  // Lowest final position wins; Gamma beats Epsilon on the earliest season.
+  assert.deepEqual(highlight.bestSurvivor, {
+    season: "2020/21",
+    club: "Gamma",
+    finalPosition: 9,
+  });
+
+  const facts = historyFacts(data);
+  assert.equal(facts.historyBestSurvivorSeason, "2020/21");
+  assert.equal(facts.historyBestSurvivorClub, "Gamma");
+  assert.equal(facts.historyBestSurvivorFinalOrdinal, "9th");
+  assert.equal(facts.historyBestSurvivorFinalPosition, "9");
+
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const copy = copyFile(name) as {
+      history: { highlight: Record<string, string> };
+    };
+    const comparison = fillTemplate(copy.history.highlight.comparison, facts);
+    const survivor = fillTemplate(copy.history.highlight.bestSurvivor, facts);
+    assert.ok(!comparison.includes("{{") && !comparison.includes("undefined"));
+    assert.ok(!survivor.includes("{{") && !survivor.includes("undefined"));
+    assert.ok(comparison.includes("2019/20") && comparison.includes("2021/22"), comparison);
+    assert.ok(survivor.includes("Gamma") && survivor.includes("2020/21"), survivor);
+    if (name === "copy.en.json") {
+      assert.ok(comparison.includes("3 of 6"), comparison);
+      assert.ok(comparison.includes("6 points"), comparison);
+      assert.ok(comparison.includes("after 10 matches"), comparison);
+      assert.ok(comparison.includes("after matchday 10"), comparison);
+      assert.ok(survivor.includes("9th"), survivor);
+    } else {
+      assert.ok(comparison.includes("3 af 6"), comparison);
+      assert.ok(comparison.includes("6 point"), comparison);
+      assert.ok(comparison.includes("efter 10 kampe"), comparison);
+      assert.ok(comparison.includes("efter spillerunde 10"), comparison);
+      assert.ok(survivor.includes("9. pladsen"), survivor);
+    }
+  }
+
+  const component = readFileSync(
+    ROOT.pathname + "src/components/archive/HistoryHighlight.tsx",
+    "utf8",
+  );
+  assert.ok(component.includes("historyHighlight(selected, data)"));
+  assert.ok(component.includes("if (!selected || !highlight) return null;"));
+  assert.ok(component.includes("copy.history.highlight.comparison"));
+  assert.ok(component.includes("copy.history.highlight.bestSurvivor"));
+  assert.ok(component.includes("copy.history.highlight.note"));
+  assert.ok(component.includes("copy.history.highlight.eyebrow"));
+  assert.ok(component.includes("highlight.bestSurvivor"));
+});
+
+test("historyHighlight hides zero comparable clubs and omits zero survivors cleanly (AC2)", () => {
+  const noComparable: HistoryData = {
+    stageGameweek: 5,
+    matchesPlayed: 5,
+    currentSeason: "2026/27",
+    window: ["2020/21"],
+    current: { club: "Club X", pointsAtStage: 3, position: 20 },
+    lines: [
+      { pointsLine: 3, clubsAtOrBelow: 0, relegated: 0, survived: 0, clubs: [] },
+    ],
+    seasons: [
+      {
+        season: "2020/21",
+        compSeasonId: 1,
+        table: [row("Only Club", 27, 1, false, 1)],
+      },
+    ],
+  };
+  assert.equal(historyHighlight(noComparable, { played: 5, points: 3 }), null);
+  const emptyFacts = historyFacts(noComparable);
+  assert.equal(emptyFacts.historyClubsAtOrBelow, "0");
+  assert.equal(emptyFacts.historyBestSurvivorSeason, "");
+  assert.equal(emptyFacts.historyBestSurvivorClub, "");
+  assert.equal(emptyFacts.historyBestSurvivorFinalOrdinal, "");
+  assert.equal(emptyFacts.historyBestSurvivorFinalPosition, "");
+  for (const value of Object.values(emptyFacts)) {
+    assert.ok(!value.includes("undefined"), value);
+    assert.ok(!value.includes("{{"), value);
+  }
+
+  const zeroSurvivors: HistoryData = {
+    stageGameweek: 8,
+    matchesPlayed: 8,
+    currentSeason: "2026/27",
+    window: ["2020/21", "2021/22"],
+    current: { club: "Club X", pointsAtStage: 4, position: 20 },
+    lines: [
+      {
+        pointsLine: 4,
+        clubsAtOrBelow: 2,
+        relegated: 2,
+        survived: 0,
+        clubs: [
+          { season: "2020/21", club: "Down A", pointsAtStage: 4, finalPosition: 19 },
+          { season: "2021/22", club: "Down B", pointsAtStage: 4, finalPosition: 20 },
+        ],
+      },
+    ],
+    seasons: [
+      {
+        season: "2020/21",
+        compSeasonId: 1,
+        table: [row("Down A", 4, 19, true, 19), row("High A", 20, 1, false, 1)],
+      },
+      {
+        season: "2021/22",
+        compSeasonId: 2,
+        table: [row("Down B", 4, 20, true, 20), row("High B", 21, 2, false, 2)],
+      },
+    ],
+  };
+  const zero = historyHighlight(zeroSurvivors, { played: 8, points: 4 });
+  assert.ok(zero);
+  assert.equal(zero.clubsAtOrBelow, 2);
+  assert.equal(zero.relegated, 2);
+  assert.equal(zero.survived, 0);
+  assert.equal(zero.bestSurvivor, null);
+
+  const zeroFacts = historyFacts(zeroSurvivors);
+  assert.equal(zeroFacts.historyBestSurvivorSeason, "");
+  assert.equal(zeroFacts.historyBestSurvivorClub, "");
+  assert.equal(zeroFacts.historyBestSurvivorFinalOrdinal, "");
+  assert.equal(zeroFacts.historyBestSurvivorFinalPosition, "");
+
+  const en = copyFile("copy.en.json") as {
+    history: { highlight: Record<string, string> };
+  };
+  const comparison = fillTemplate(en.history.highlight.comparison, zeroFacts);
+  assert.ok(comparison.includes("2 of 2"), comparison);
+  assert.ok(!comparison.includes("{{") && !comparison.includes("undefined"));
+
+  const company = readFileSync(
+    ROOT.pathname + "src/components/archive/CompanyYouKeep.tsx",
+    "utf8",
+  );
+  assert.ok(company.includes("copy.history.noComparable"));
+  const highlightComponent = readFileSync(
+    ROOT.pathname + "src/components/archive/HistoryHighlight.tsx",
+    "utf8",
+  );
+  assert.ok(highlightComponent.includes("bestSurvivorLine ?"));
+});
+
+test("historyHighlight returns null when history and selected snapshot mismatch (AC3)", () => {
+  const data = highlightFixture();
+  const matching: HistorySnapshot = { played: 10, points: 6 };
+  assert.equal(historySnapshotMatches(data, matching), true);
+  assert.ok(historyHighlight(data, matching));
+
+  for (const snapshot of [
+    { played: 11, points: 6 },
+    { played: 10, points: 7 },
+    { played: 9, points: 5 },
+  ]) {
+    assert.equal(historySnapshotMatches(data, snapshot), false, JSON.stringify(snapshot));
+    assert.equal(historyHighlight(data, snapshot), null, JSON.stringify(snapshot));
+  }
+  assert.equal(historyHighlight(data, null), null);
+  assert.equal(historyHighlight(null, matching), null);
+
+  const company = readFileSync(
+    ROOT.pathname + "src/components/archive/CompanyYouKeep.tsx",
+    "utf8",
+  );
+  assert.ok(company.includes("historySnapshotMatches(selected, data)"));
+  assert.ok(company.includes("copy.history.mismatch"));
+  assert.ok(company.includes("!matches ?"));
+  const highlightComponent = readFileSync(
+    ROOT.pathname + "src/components/archive/HistoryHighlight.tsx",
+    "utf8",
+  );
+  assert.ok(highlightComponent.includes("historyHighlight(selected, data)"));
+  assert.ok(highlightComponent.includes("if (!selected || !highlight) return null;"));
+
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const copy = copyFile(name) as {
+      history: { mismatch: string; noComparable: string };
+    };
+    for (const text of [copy.history.mismatch, copy.history.noComparable]) {
+      assert.ok(text.length > 0, `${name} mismatch copy must not be empty`);
+      assert.ok(!text.includes("{{") && !text.includes("undefined"), text);
+    }
+  }
+});
+
+test("the previous-round view follows history.previous and hides mismatches (AC4)", () => {
+  const previousData: HistoryData = {
+    stageGameweek: 9,
+    matchesPlayed: 9,
+    currentSeason: "2026/27",
+    window: ["2020/21"],
+    current: { club: "Club X", pointsAtStage: 5, position: 19 },
+    lines: [
+      {
+        pointsLine: 5,
+        clubsAtOrBelow: 2,
+        relegated: 1,
+        survived: 1,
+        clubs: [
+          { season: "2020/21", club: "Previous Survivor", pointsAtStage: 4, finalPosition: 14 },
+          { season: "2020/21", club: "Previous Down", pointsAtStage: 5, finalPosition: 18 },
+        ],
+      },
+    ],
+    seasons: [
+      {
+        season: "2020/21",
+        compSeasonId: 1,
+        table: [
+          row("Previous Survivor", 4, 14, false, 19),
+          row("Previous Down", 5, 18, true, 20),
+          row("Previous High", 30, 1, false, 1),
+        ],
+      },
+    ],
+  };
+  const currentData: HistoryData = { ...highlightFixture(), previous: previousData };
+
+  const currentHighlight = historyHighlight(currentData, { played: 10, points: 6 });
+  assert.ok(currentHighlight);
+  assert.equal(currentHighlight.bestSurvivor?.club, "Gamma");
+
+  const previousHighlight = historyHighlight(currentData.previous, {
+    played: 9,
+    points: 5,
+  });
+  assert.ok(previousHighlight);
+  assert.equal(previousHighlight.clubsAtOrBelow, 2);
+  assert.equal(previousHighlight.relegated, 1);
+  assert.equal(previousHighlight.survived, 1);
+  assert.deepEqual(previousHighlight.bestSurvivor, {
+    season: "2020/21",
+    club: "Previous Survivor",
+    finalPosition: 14,
+  });
+  assert.equal(
+    historyHighlight(currentData.previous, { played: 10, points: 6 }),
+    null,
+    "previous history must not show against the current snapshot",
+  );
+  assert.equal(
+    historyHighlight(undefined, { played: 9, points: 5 }),
+    null,
+    "missing previous history is hidden",
+  );
+
+  const previousFacts = historyFacts(previousData);
+  assert.equal(previousFacts.historyStage, "9");
+  assert.equal(previousFacts.historyBestSurvivorSeason, "2020/21");
+  assert.equal(previousFacts.historyBestSurvivorClub, "Previous Survivor");
+  assert.equal(previousFacts.historyBestSurvivorFinalOrdinal, "14th");
+  const en = copyFile("copy.en.json") as {
+    history: { highlight: Record<string, string> };
+  };
+  assert.ok(
+    fillTemplate(en.history.highlight.comparison, previousFacts).includes(
+      "after 9 matches",
+    ),
+  );
+  assert.ok(
+    fillTemplate(en.history.highlight.bestSurvivor, previousFacts).includes(
+      "Previous Survivor",
+    ),
+  );
+
+  for (const file of [
+    "src/components/archive/HistoryHighlight.tsx",
+    "src/components/archive/CompanyYouKeep.tsx",
+  ]) {
+    const source = readFileSync(ROOT.pathname + file, "utf8");
+    assert.ok(
+      source.includes("isPresentDay ? history : history.previous"),
+      `${file}: selects history.previous for the previous-round view`,
+    );
+    assert.ok(
+      source.includes("useSnapshot()"),
+      `${file}: reads the selected snapshot`,
+    );
+  }
+  const company = readFileSync(
+    ROOT.pathname + "src/components/archive/CompanyYouKeep.tsx",
+    "utf8",
+  );
+  assert.ok(company.includes("copy.history.mismatch"));
+  assert.ok(company.includes("!matches ?"));
+});
+
+test("the highlight anchor targets company-you-keep and the rail says Stats & records (AC5)", () => {
+  const highlight = readFileSync(
+    ROOT.pathname + "src/components/archive/HistoryHighlight.tsx",
+    "utf8",
+  );
+  assert.equal((highlight.match(/<a\b/g) ?? []).length, 1, "one anchor only");
+  assert.ok(highlight.includes('href="#company-you-keep"'));
+  assert.ok(highlight.includes("focus-visible:outline"));
+  assert.ok(highlight.includes("min-h-11"));
+
+  const company = readFileSync(
+    ROOT.pathname + "src/components/archive/CompanyYouKeep.tsx",
+    "utf8",
+  );
+  assert.ok(company.includes('id="company-you-keep"'));
+  assert.ok(company.includes("scroll-mt-[var(--chrome-offset)]"));
+
+  const rail = readFileSync(
+    ROOT.pathname + "src/components/layout/StickySectionRail.tsx",
+    "utf8",
+  );
+  assert.ok(
+    rail.includes('{ id: "section-screams", index: "05", label: "Stats & records" }'),
+  );
+  assert.ok(!rail.includes('label: "Screams"'));
+
+  const page = readFileSync(ROOT.pathname + "src/app/page.tsx", "utf8");
+  const hero = page.indexOf("<HeroBarometer />");
+  const highlightAt = page.indexOf("<HistoryHighlight />");
+  const radar = page.indexOf("<CrisisRadar />");
+  assert.ok(hero >= 0, "HeroBarometer renders");
+  assert.ok(highlightAt > hero, "HistoryHighlight renders after HeroBarometer");
+  assert.ok(radar > highlightAt, "HistoryHighlight renders before CrisisRadar");
+  assert.ok(page.includes('import { HistoryHighlight } from "@/components/archive/HistoryHighlight"'));
+});
+
+test("section 05 separates the four observed facts from the two model projections (AC6)", () => {
+  const rows: StatRow[] = [
+    ["Last result value", "Last result label"],
+    ["Points value", "Points label"],
+    ["Conceded value", "Conceded label"],
+    ["Simulated value", "Simulated label"],
+    ["Record value", "Record label"],
+    ["Exposure value", "Exposure label"],
+  ];
+  const grouped = groupScreamStats(rows);
+  assert.deepEqual(grouped.observed, [rows[0], rows[1], rows[2], rows[4]]);
+  assert.deepEqual(grouped.modelled, [rows[3], rows[5]]);
+  assert.equal(grouped.observed.length, 4);
+  assert.equal(grouped.modelled.length, 2);
+  assert.deepEqual(
+    [...grouped.observed, ...grouped.modelled].map(([value, label]) => `${value}|${label}`).sort(),
+    rows.map(([value, label]) => `${value}|${label}`).sort(),
+    "grouping must not alter any stat value or label",
+  );
+
+  const page = readFileSync(ROOT.pathname + "src/app/page.tsx", "utf8");
+  assert.ok(page.includes("groupScreamStats(screamStats)"));
+  assert.ok(page.includes("currentStats(") && page.includes("previousStats("));
+  for (const key of [
+    "observedEyebrow",
+    "observedTitle",
+    "observedNote",
+    "observedTag",
+    "modelledEyebrow",
+    "modelledTitle",
+    "modelledNote",
+    "modelledTag",
+  ]) {
+    assert.ok(page.includes(`copy.screams.${key}`), `page renders screams.${key}`);
+  }
+  assert.ok(page.includes("groupedScreamStats.observed.map"));
+  assert.ok(page.includes("groupedScreamStats.modelled.map"));
+});
+
+test("new highlight and section-05 copy exist in both languages without numeric literals (AC7)", () => {
+  const newKeys = {
+    historyHighlight: [
+      "eyebrow",
+      "comparison",
+      "bestSurvivor",
+      "note",
+      "link",
+    ],
+    history: ["mismatch", "noComparable"],
+    screams: [
+      "observedEyebrow",
+      "observedTitle",
+      "observedNote",
+      "observedTag",
+      "modelledEyebrow",
+      "modelledTitle",
+      "modelledNote",
+      "modelledTag",
+    ],
+  } as const;
+  for (const name of ["copy.en.json", "copy.da.json"] as const) {
+    const copy = copyFile(name) as {
+      history: Record<string, unknown> & { highlight: Record<string, string> };
+      screams: Record<string, string>;
+    };
+    for (const key of newKeys.historyHighlight) {
+      assert.equal(typeof copy.history.highlight[key], "string", `${name}: history.highlight.${key}`);
+    }
+    for (const key of newKeys.history) {
+      assert.equal(typeof copy.history[key], "string", `${name}: history.${key}`);
+    }
+    for (const key of newKeys.screams) {
+      assert.equal(typeof copy.screams[key], "string", `${name}: screams.${key}`);
+    }
+    const values = [
+      ...newKeys.historyHighlight.map((key) => copy.history.highlight[key]),
+      ...newKeys.history.map((key) => String(copy.history[key])),
+      ...newKeys.screams.map((key) => copy.screams[key]),
+    ];
+    for (const value of values) {
+      assert.ok(!/\d/.test(value), `${name}: copy must use placeholders, not numbers: ${value}`);
     }
   }
 });

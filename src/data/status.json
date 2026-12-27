@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T18:49:11.959Z",
+  "updatedAt": "2026-12-27T21:10:38.277Z",
   "gameweek": 17,
   "previousGameweek": 16,
   "played": 17,
@@ -431,14 +431,14 @@
       {
         "position": 1,
         "club": "Arsenal",
-        "played": 16,
+        "played": 17,
         "won": 11,
-        "drawn": 4,
+        "drawn": 5,
         "lost": 1,
-        "goalsFor": 28,
-        "goalsAgainst": 14,
+        "goalsFor": 29,
+        "goalsAgainst": 15,
         "goalDifference": 14,
-        "points": 37
+        "points": 38
       },
       {
         "position": 2,
@@ -646,6 +646,18 @@
       },
       {
         "position": 19,
+        "club": "Crystal Palace",
+        "played": 17,
+        "won": 3,
+        "drawn": 4,
+        "lost": 10,
+        "goalsFor": 23,
+        "goalsAgainst": 39,
+        "goalDifference": -16,
+        "points": 13
+      },
+      {
+        "position": 20,
         "club": "Ipswich Town",
         "played": 17,
         "won": 3,
@@ -655,18 +667,6 @@
         "goalsAgainst": 35,
         "goalDifference": -17,
         "points": 13
-      },
-      {
-        "position": 20,
-        "club": "Crystal Palace",
-        "played": 16,
-        "won": 3,
-        "drawn": 3,
-        "lost": 10,
-        "goalsFor": 22,
-        "goalsAgainst": 38,
-        "goalDifference": -16,
-        "points": 12
       }
     ]
   },

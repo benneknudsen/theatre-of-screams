@@ -12289,10 +12289,10 @@
   ],
   "density": {
     "current": {
-      "gap": 2,
+      "gap": 1,
       "rank17Points": 14,
       "rank18Points": 13,
-      "rank20Points": 12,
+      "rank20Points": 13,
       "clubsWithin3": 2,
       "clubsWithin6": 5
     },
@@ -12581,15 +12581,11 @@
     "minimumGap": 2,
     "medianClubsWithin3": 2,
     "medianClubsWithin6": 5,
-    "matchingSeasons": [
-      "2002/03",
-      "2017/18",
-      "2022/23"
-    ],
-    "matchingCount": 3,
-    "shared": true,
+    "matchingSeasons": [],
+    "matchingCount": 0,
+    "shared": false,
     "tightest": true,
-    "recordKind": "shared",
+    "recordKind": "new",
     "coverageComplete": true
   },
   "samePosition": {

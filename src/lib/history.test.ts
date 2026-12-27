@@ -963,10 +963,41 @@ test("history highlight shows the observed rate with dedicated copy in both lang
   }
 
   const committedFacts = historyFacts(history);
+  assert.match(
+    committedFacts.historyRelegated ?? "",
+    /^\d+$/,
+    "historyFacts must expose historyRelegated as a number",
+  );
+  assert.match(
+    committedFacts.historyClubsAtOrBelow ?? "",
+    /^\d+$/,
+    "historyFacts must expose historyClubsAtOrBelow as a number",
+  );
+  const expectedRelegated = committedFacts.historyRelegated;
+  const expectedClubsAtOrBelow = committedFacts.historyClubsAtOrBelow;
+  const relegated = Number(expectedRelegated);
+  const clubsAtOrBelow = Number(expectedClubsAtOrBelow);
+  const selectedLine =
+    history.lines.find((entry) => entry.pointsLine === history.current.pointsAtStage) ??
+    history.lines[0];
+  assert.ok(selectedLine, "committed history has a points line");
+  assert.equal(relegated, selectedLine.relegated);
+  assert.equal(clubsAtOrBelow, selectedLine.clubsAtOrBelow);
+  assert.ok(clubsAtOrBelow > 0, "historyClubsAtOrBelow must be positive");
+  assert.equal(
+    historyRelegationRate({ relegated, clubsAtOrBelow }),
+    Math.round((relegated / clubsAtOrBelow) * 100),
+  );
   const committedEn = fillTemplate(en.history.highlight.comparison, committedFacts);
   const committedDa = fillTemplate(da.history.highlight.comparison, committedFacts);
-  assert.ok(committedEn.includes("32 of 45"), committedEn);
-  assert.ok(committedDa.includes("32 af 45"), committedDa);
+  assert.ok(
+    committedEn.includes(`${expectedRelegated} of ${expectedClubsAtOrBelow}`),
+    committedEn,
+  );
+  assert.ok(
+    committedDa.includes(`${expectedRelegated} af ${expectedClubsAtOrBelow}`),
+    committedDa,
+  );
   for (const line of [committedEn, committedDa]) {
     assert.doesNotMatch(line, /completed seasons|after \d+ matches|efter \d+ kampe/i, line);
     assert.ok(!line.includes("after matchday") && !line.includes("efter spillerunde"), line);

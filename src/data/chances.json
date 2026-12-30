@@ -2,19 +2,19 @@
   "sourceEntity": "big_chance_missed",
   "compSeasonId": 841,
   "teamId": 12,
-  "total": 27,
+  "total": 28,
   "players": [
     {
       "name": "Bryan Mbeumo",
       "missed": 9
     },
     {
-      "name": "Amad Diallo",
+      "name": "Bruno Fernandes",
       "missed": 4
     },
     {
-      "name": "Bruno Fernandes",
-      "missed": 3
+      "name": "Amad Diallo",
+      "missed": 4
     },
     {
       "name": "Patrick Dorgu",

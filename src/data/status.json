@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T21:40:32.676Z",
+  "updatedAt": "2026-12-30T22:25:34.685Z",
   "gameweek": 18,
   "previousGameweek": 17,
   "played": 18,
@@ -466,6 +466,18 @@
       },
       {
         "position": 4,
+        "club": "Liverpool",
+        "played": 18,
+        "won": 9,
+        "drawn": 6,
+        "lost": 3,
+        "goalsFor": 29,
+        "goalsAgainst": 19,
+        "goalDifference": 10,
+        "points": 33
+      },
+      {
+        "position": 5,
         "club": "Leeds United",
         "played": 18,
         "won": 8,
@@ -474,18 +486,6 @@
         "goalsFor": 27,
         "goalsAgainst": 14,
         "goalDifference": 13,
-        "points": 30
-      },
-      {
-        "position": 5,
-        "club": "Liverpool",
-        "played": 17,
-        "won": 8,
-        "drawn": 6,
-        "lost": 3,
-        "goalsFor": 24,
-        "goalsAgainst": 17,
-        "goalDifference": 7,
         "points": 30
       },
       {
@@ -502,27 +502,27 @@
       },
       {
         "position": 7,
-        "club": "Aston Villa",
-        "played": 17,
-        "won": 7,
-        "drawn": 7,
-        "lost": 3,
-        "goalsFor": 31,
-        "goalsAgainst": 23,
-        "goalDifference": 8,
-        "points": 28
+        "club": "Chelsea",
+        "played": 18,
+        "won": 9,
+        "drawn": 2,
+        "lost": 7,
+        "goalsFor": 37,
+        "goalsAgainst": 30,
+        "goalDifference": 7,
+        "points": 29
       },
       {
         "position": 8,
-        "club": "Chelsea",
-        "played": 17,
-        "won": 8,
-        "drawn": 2,
-        "lost": 7,
+        "club": "Aston Villa",
+        "played": 18,
+        "won": 7,
+        "drawn": 7,
+        "lost": 4,
         "goalsFor": 33,
-        "goalsAgainst": 30,
-        "goalDifference": 3,
-        "points": 26
+        "goalsAgainst": 28,
+        "goalDifference": 5,
+        "points": 28
       },
       {
         "position": 9,
@@ -646,18 +646,6 @@
       },
       {
         "position": 19,
-        "club": "Ipswich Town",
-        "played": 17,
-        "won": 3,
-        "drawn": 4,
-        "lost": 10,
-        "goalsFor": 18,
-        "goalsAgainst": 35,
-        "goalDifference": -17,
-        "points": 13
-      },
-      {
-        "position": 20,
         "club": "Crystal Palace",
         "played": 18,
         "won": 3,
@@ -666,6 +654,18 @@
         "goalsFor": 23,
         "goalsAgainst": 41,
         "goalDifference": -18,
+        "points": 13
+      },
+      {
+        "position": 20,
+        "club": "Ipswich Town",
+        "played": 18,
+        "won": 3,
+        "drawn": 4,
+        "lost": 11,
+        "goalsFor": 18,
+        "goalsAgainst": 39,
+        "goalDifference": -21,
         "points": 13
       }
     ]
